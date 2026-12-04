@@ -17,7 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  QT_VERSION: "6.12.*"
+  # Newest Qt that aqtinstall (behind install-qt-action) can install: Qt 6.11+
+  # moved to a new download layout that its latest release (3.3.0) can't read
+  # yet (miurahr/aqtinstall#1048, #1060). Musica needs 6.5+; move this up once
+  # a release supports 6.12 with modules.
+  QT_VERSION: "6.10.2"
   # Same tag as vcpkg.json's builtin-baseline (2026.10.16).
   VCPKG_REF: 2026.10.16
   VCPKG_ROOT: ${{ github.workspace }}/../vcpkg
@@ -28,7 +32,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -46,7 +50,7 @@ jobs:
           New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
 
       - name: Cache vcpkg packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           key: vcpkg-${{ env.VCPKG_REF }}-${{ hashFiles('vcpkg.json') }}
@@ -64,7 +68,7 @@ jobs:
       - name: Make the runnable folder
         run: cmake --install build/windows-release --prefix dist/musica
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: musica-windows-x64
           path: dist/musica
