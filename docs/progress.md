@@ -9,7 +9,7 @@ list is `TODO.md`.
 |------|------------|------|
 | Window and library | Album grid and list views, album page, singles, empty state | `01-first-window.md`, `02-views-and-options.md` |
 | Library scanning | Scans folders into SQLite and reads tags and covers, including webm and mkv (Matroska attachment covers) | `01-first-window.md` |
-| Playback | FFmpeg decoding, `QAudioSink` output, play / pause / seek | `01-first-window.md` |
+| Playback | FFmpeg decoding, `QAudioSink` output, play / pause / seek, elapsed and remaining time beside the progress bar | `01-first-window.md` |
 | Queue | Queue panel, play next, add to queue, jump, remove, clear, right-click menu, "show metadata" popup | `03-queue.md` |
 | Audio options | Gapless playback, crossfade, global volume, output device | `05-audio-options.md` |
 | Hotkeys | In-app shortcuts that you can rebind in Options › hotkeys | `06-hotkeys.md` |

@@ -13,6 +13,22 @@ Rectangle {
     color: Theme.surface
     radius: Theme.barRadius
 
+    /// m:ss, or h:mm:ss for an hour or more.
+    function formatTime(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000))
+        const h = Math.floor(s / 3600)
+        const m = Math.floor(s / 60) % 60
+        const ss = String(s % 60).padStart(2, "0")
+        return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss
+    }
+
+    // Time labels either side of the progress bar: their width, and their gap to it.
+    readonly property real timeWidth: 56
+    readonly property real timeGap: 12
+    // Half the width of the middle block (title column, or bar plus times,
+    // whichever is wider), so the right-side controls can make room for it.
+    readonly property real centerHalfWidth: Math.max(481 / 2, progress.width / 2 + timeGap + timeWidth)
+
     // Transport: prev / play-pause / next, 32px icons, 34px apart, starting 55px from the left.
     Row {
         x: 55
@@ -70,7 +86,10 @@ Rectangle {
 
     Item {
         id: progress
-        width: 472
+        // 472 in the Figma; narrower on small windows so the times stay clear
+        // of the transport buttons and the right-side controls (256px with
+        // their margin, plus a 24px gap).
+        width: Math.max(120, Math.min(472, 2 * (root.width / 2 - 256 - 24 - root.timeGap - root.timeWidth)))
         height: 10
         anchors.horizontalCenter: parent.horizontalCenter
         y: 79
@@ -99,6 +118,30 @@ Rectangle {
         }
     }
 
+    // Elapsed time on the left of the bar, time left on the right. Whole
+    // seconds, so the two always add up to the song's length.
+    component TimeLabel: Text {
+        width: root.timeWidth
+        anchors.verticalCenter: progress.verticalCenter
+        visible: Player.hasTrack && Player.duration > 0
+        color: Theme.textSecondary
+        font.family: Theme.fontFamily
+        font.pixelSize: 14
+    }
+    TimeLabel {
+        anchors.right: progress.left
+        anchors.rightMargin: root.timeGap
+        horizontalAlignment: Text.AlignRight
+        text: root.formatTime(Player.position)
+    }
+    TimeLabel {
+        anchors.left: progress.right
+        anchors.leftMargin: root.timeGap
+        horizontalAlignment: Text.AlignLeft
+        text: "-" + root.formatTime(Math.floor(Player.duration / 1000) * 1000
+                                    - Math.floor(Player.position / 1000) * 1000)
+    }
+
     // Right side: volume, menu, settings.
     Row {
         id: rightControls
@@ -115,8 +158,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
 
-            // Room between the now-playing column and the menu/settings buttons.
-            readonly property real room: (root.width - 481) / 2 - 64 - 32 * 2 - 48 * 2 - 32 - 12 - 24
+            // Room between the middle block and the menu/settings buttons.
+            readonly property real room: root.width / 2 - root.centerHalfWidth - 64 - 32 * 2 - 48 * 2 - 32 - 12 - 24
             readonly property real sliderWidth: Math.min(120, room)
 
             IconButton {
