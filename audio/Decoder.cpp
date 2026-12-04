@@ -50,6 +50,15 @@ bool Decoder::open(const QString &path, int outRate, int outChannels, AVSampleFo
         return false;
     }
 
+    // Only the audio is played: have the demuxer drop every other stream.
+    // Otherwise FFmpeg keeps parsing the video of .webm/.mkv files (yt-dlp
+    // downloads) and, after a seek lands between keyframes, its AV1 decoder
+    // prints "Missing reference frame" errors. It also saves reading those
+    // packets at all.
+    for (unsigned i = 0; i < m_fmt->nb_streams; ++i)
+        if (int(i) != m_stream)
+            m_fmt->streams[i]->discard = AVDISCARD_ALL;
+
     AVStream *st = m_fmt->streams[m_stream];
     m_codec = avcodec_alloc_context3(codec);
     avcodec_parameters_to_context(m_codec, st->codecpar);
