@@ -66,7 +66,9 @@ jobs:
         run: cmake --build --preset windows-release
 
       - name: Make the runnable folder
-        run: cmake --install build/windows-release --prefix dist/musica
+        # Absolute prefix: Qt's deploy script refuses a relative one
+        # ("Given qt.conf path is not an absolute path").
+        run: cmake --install build/windows-release --prefix "${{ github.workspace }}/dist/musica"
 
       - uses: actions/upload-artifact@v7
         with:

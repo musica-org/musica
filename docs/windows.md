@@ -33,9 +33,11 @@ to `PATH` in that prompt, or make the runnable folder below.
 ```bat
 cmake --preset windows-release
 cmake --build --preset windows-release
-cmake --install build\windows-release --prefix dist\musica
+cmake --install build\windows-release --prefix "%CD%\dist\musica"
 dist\musica\bin\musica.exe
 ```
+The prefix must be an absolute path (`%CD%` makes it one): Qt's deploy step
+refuses a relative one.
 
 ## How FFmpeg is brought in
 - `vcpkg.json` asks for FFmpeg with only what Musica uses (`avcodec`,
