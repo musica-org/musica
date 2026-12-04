@@ -47,17 +47,35 @@ Status:
 - **Name = file name.** Names are unique ignoring case, so "Late Nights" and
   "late nights" can't both exist. `/ \ : * ? " < > |` and a leading dot are
   refused, so the folder can be synced to Windows.
-- **Picture = same-name image** beside the file (`late nights.jpg`; jpg, jpeg,
-  png or webp). Without one, a Spotify-like **mosaic** of the first four
-  different album covers; with fewer than four, the first cover.
+- **Picture = an `#EXTIMG:` line** in the file's header, pointing at any jpg,
+  jpeg, png or webp, wherever it is and whatever it's called. `#EXTIMG` is a
+  de facto extended-M3U tag, so the file stays a normal `.m3u8` and other
+  players just skip the line:
+  ```
+  #EXTM3U
+  #EXTIMG:covers/late nights.png
+  #EXTINF:254,Title Fight - Coxton Yard
+  ../Shed/01 Coxton Yard.flac
+  ```
+  The path is relative to the playlist when the image is inside the playlists
+  folder (so the folder can move as a whole), absolute otherwise; `file://`
+  URLs are read too. "choose picture" points at the image in place, nothing is
+  copied. If the image goes missing, the playlist shows the mosaic.
+  - **Fallback:** without the line, an image beside the playlist with the same
+    name (`late nights.jpg`), which is how earlier versions stored pictures
+    and how some other apps do it. Setting or removing a picture trashes these
+    same-name copies, since they'd otherwise come back as the fallback.
+  - Without either, a Spotify-like **mosaic** of the first four different
+    album covers; with fewer than four, the first cover.
 - **Paths are written relative** to the playlist file, so moving the music
   drive keeps playlists working. Absolute paths and `file://` URLs are read.
 - **Missing songs are kept** and shown dimmed as missing, since a later scan
   may find them again. Songs outside the library are allowed and still play.
 - **Duplicate songs are allowed, with a warning** (`countDuplicates`), and can
   be skipped when adding (`addTracks(…, skipDuplicates)`).
-- **Deleting moves to the system trash** (playlist and its picture), never a
-  permanent delete. Replaced pictures go to the trash too.
+- **Deleting moves to the system trash**, never a permanent delete. The
+  playlist's same-name picture goes with it; an `#EXTIMG` picture is never
+  deleted, replaced or trashed by Musica, because it's the user's file.
 - No smart playlists.
 
 ## Back end API (`Playlists`)

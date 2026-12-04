@@ -14,8 +14,14 @@ class Library;
 /// made elsewhere show up here; nothing about playlists is stored in the database.
 ///
 /// - Name = file name without extension; names are unique, ignoring case.
-/// - Picture = an image beside the file with the same name ("late nights.jpg").
-///   Without one, the grid shows a mosaic of the first four album covers.
+/// - Picture = the image named on an `#EXTIMG:` line in the file's header (a
+///   de facto extended-M3U tag that other players skip), anywhere on disk:
+///   relative to the playlist file when it's inside the playlists folder,
+///   absolute otherwise. Musica never deletes that image; it's yours.
+///   Without the line, an image beside the file with the same name
+///   ("late nights.jpg", how earlier versions stored pictures). Without either,
+///   or when the image is gone, the grid shows a mosaic of the first four
+///   album covers.
 /// - Paths are written relative to the playlist file. Songs that can't be found
 ///   are kept (shown as missing), since they may come back on the next scan.
 class Playlists : public QObject
@@ -76,16 +82,28 @@ private:
         QString extTitle; ///< from \#EXTINF, used when the file can't be read
     };
 
+    /// A playlist file: its songs and the picture from its header.
+    struct File
+    {
+        QList<Entry> entries;
+        QString image; ///< absolute path from \#EXTIMG ("" = none)
+    };
+
     void reload();
     /// Emits failed(message) and returns `message`.
     QString fail(const QString &message);
     void scheduleReload();
     void updateWatcher();
-    QList<Entry> readEntries(const QString &playlistPath) const;
-    bool writeEntries(const QString &playlistPath, const QList<Entry> &entries) const;
+    File readFile(const QString &playlistPath) const;
+    bool writeFile(const QString &playlistPath, const File &file) const;
     QVariantList resolveTracks(const QList<Entry> &entries) const;
     QString pictureFor(const QString &playlistPath) const;
+    /// Same-name images beside the playlist (made by earlier versions).
     QStringList existingPictures(const QString &playlistPath) const;
+    /// Writes the playlist back with `image` as its picture ("" = none), and
+    /// trashes same-name pictures, which would otherwise come back as the
+    /// fallback.
+    QString writePicture(const QString &playlistPath, const QString &image);
 
     Library *m_library;
     QVariantList m_list;
