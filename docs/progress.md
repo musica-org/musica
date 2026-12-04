@@ -13,14 +13,13 @@ list is `TODO.md`.
 | Queue | Queue panel, play next, add to queue, jump, remove, clear, right-click menu, "show metadata" popup | `03-queue.md` |
 | Audio options | Gapless playback, crossfade, global volume, output device | `05-audio-options.md` |
 | Hotkeys | In-app shortcuts that you can rebind in Options › hotkeys | `06-hotkeys.md` |
-| Playlists | m3u8 storage, playlists grid and list, playlist page, new playlist, add songs to a playlist | `04-playlists.md` |
+| Playlists | m3u8 storage, playlists grid and list, playlist page, new playlist, add songs to a playlist, save the queue as a playlist | `04-playlists.md` |
 | Options | Files, audio, hotkeys and credits tabs | `02-views-and-options.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 
 ## In progress
 Playlists, the rest of `04-playlists.md`:
-- Save the queue as a playlist
 - Rename a playlist, change or remove its picture, delete it
 - Drag to reorder songs, remove a song from a playlist
 

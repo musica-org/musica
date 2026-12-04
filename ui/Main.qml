@@ -251,10 +251,7 @@ Window {
             confirmLabel: "create"
             validate: (name) => name.trim() ? Playlists.checkName(name) : ""
             onAccepted: (name) => {
-                const error = Playlists.create(name)
-                if (error)
-                    toast.show(error)
-                else
+                if (!Playlists.create(name)) // errors show in the pill (Playlists.failed)
                     window.openPlaylist(Playlists.pathForName(name))
             }
         }
@@ -278,6 +275,21 @@ Window {
             open: window.queueOpen && window.page !== "options"
             y: divider.y + divider.height + 101
             height: parent.height - y
+            onSaveRequested: saveQueuePopup.ask("")
+        }
+
+        // Saves the whole queue (played songs too) as a new playlist.
+        NamePopup {
+            id: saveQueuePopup
+            title: "save queue as playlist"
+            confirmLabel: "save"
+            validate: (name) => name.trim() ? Playlists.checkName(name) : ""
+            onAccepted: (name) => {
+                // create() has already shown "added N songs to …" or the error;
+                // replace the former with wording that fits a save.
+                if (!Playlists.create(name, Player.queue))
+                    toast.show("saved queue as “" + name + "”")
+            }
         }
 
         // "added to queue" pill (style of the Figma notification pills, Frame 13).
@@ -309,6 +321,7 @@ Window {
                 function onAdded(name, count) {
                     toast.show("added " + (count === 1 ? "1 song" : count + " songs") + " to “" + name + "”")
                 }
+                function onFailed(message) { toast.show(message) }
             }
             Connections {
                 target: Player

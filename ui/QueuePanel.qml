@@ -10,6 +10,9 @@ Rectangle {
     property bool open: false
     property real bottomInset: Theme.playerBarHeight // covered by the player bar
 
+    /// "save" was clicked: ask for a name and save the queue as a playlist.
+    signal saveRequested()
+
     width: 303
     color: Theme.surface
     topLeftRadius: 36
@@ -33,21 +36,38 @@ Rectangle {
         font.pixelSize: Theme.fontNowPlaying
     }
 
-    Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 24
-        anchors.verticalCenter: heading.verticalCenter
-        visible: Player.currentIndex >= 0 && Player.currentIndex + 1 < Player.queue.length
-        text: "clear"
-        color: clearMouse.containsMouse ? Theme.textPrimary : Theme.textSecondary
+    // Text links at the right of the heading: "save" (the whole queue as a
+    // playlist) and "clear" (the songs after the current one).
+    component HeadingLink: Text {
+        id: link
+        signal clicked()
+        color: linkMouse.containsMouse ? Theme.textPrimary : Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontBody
         MouseArea {
-            id: clearMouse
+            id: linkMouse
             anchors.fill: parent
             anchors.margins: -6
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onClicked: link.clicked()
+        }
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.rightMargin: 24
+        anchors.verticalCenter: heading.verticalCenter
+        spacing: 18
+
+        HeadingLink {
+            visible: Player.queue.length > 0
+            text: "save"
+            onClicked: root.saveRequested()
+        }
+        HeadingLink {
+            visible: Player.currentIndex >= 0 && Player.currentIndex + 1 < Player.queue.length
+            text: "clear"
             onClicked: Player.clearUpcoming()
         }
     }

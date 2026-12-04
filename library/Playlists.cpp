@@ -328,12 +328,16 @@ QString Playlists::checkName(const QString &rawName, const QString &ignorePath) 
 
 QString Playlists::create(const QString &rawName, const QVariantList &tracks, const QUrl &picture)
 {
+    const auto fail = [this](const QString &message) {
+        emit failed(message);
+        return message;
+    };
     const QString error = checkName(rawName);
     if (!error.isEmpty())
-        return error;
+        return fail(error);
     const QString folder = m_library->playlistsFolder();
     if (!QDir().mkpath(folder))
-        return QStringLiteral("couldn't create the playlists folder.");
+        return fail(QStringLiteral("couldn't create the playlists folder."));
     const QString path = folder + QLatin1Char('/') + rawName.trimmed() + QStringLiteral(".m3u8");
 
     QList<Entry> entries;
@@ -343,7 +347,7 @@ QString Playlists::create(const QString &rawName, const QVariantList &tracks, co
             entries.append(Entry{p, p, {}});
     }
     if (!writeEntries(path, entries))
-        return QStringLiteral("couldn't write the playlist file.");
+        return fail(QStringLiteral("couldn't write the playlist file."));
     if (!picture.isEmpty())
         setPicture(path, picture); // a failed picture still leaves a usable playlist
 
@@ -457,8 +461,10 @@ int Playlists::addTracks(const QString &playlistPath, const QVariantList &tracks
         entries.append(Entry{p, p, {}});
         ++added;
     }
-    if (added > 0 && !writeEntries(playlistPath, entries))
+    if (added > 0 && !writeEntries(playlistPath, entries)) {
+        emit failed(QStringLiteral("couldn't write the playlist file."));
         return -1;
+    }
     reload();
     if (added > 0)
         emit this->added(playlistName(playlistPath), added);

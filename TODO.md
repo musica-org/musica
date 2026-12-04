@@ -3,7 +3,7 @@
 ## Next time
 
 ### Playlists (see `docs/steps/04-playlists.md`)
-- [ ] Save the queue as a playlist ("save" in the queue panel)
+- [x] Save the queue as a playlist ("save" in the queue panel)
 - [ ] Rename a playlist
 - [ ] Change or remove a playlist's picture
 - [ ] Delete a playlist (to the trash, with confirmation)

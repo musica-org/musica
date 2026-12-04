@@ -64,6 +64,8 @@ signals:
     void renamed(const QString &oldPath, const QString &newPath);
     /// For the "added N songs to …" pill.
     void added(const QString &name, int count);
+    /// create() or addTracks() failed; `message` is for the user (shown in the pill).
+    void failed(const QString &message);
 
 private:
     struct Entry

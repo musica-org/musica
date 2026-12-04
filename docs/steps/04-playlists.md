@@ -19,8 +19,11 @@ Status:
   confirms "added N songs to …".
 - **List view:** the playlists tab has the grid/list toggle too (saved
   separately as `ui/playlistView`), the + sits next to it.
-- **Still to do:** save queue as playlist; editing (rename, picture, delete,
-  reorder, remove from playlist).
+- **Save queue as playlist:** done. A "save" link next to "clear" in the queue
+  panel heading (not in the Figma, styled like "clear") asks for a name and
+  saves the whole queue, played songs included; the pill confirms it.
+- **Still to do:** editing (rename, picture, delete, reorder, remove from
+  playlist).
 
 ## Decisions
 - **One `.m3u8` file per playlist** in the playlists folder
