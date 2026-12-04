@@ -25,9 +25,15 @@ Rectangle {
     // Time labels either side of the progress bar: their width, and their gap to it.
     readonly property real timeWidth: 56
     readonly property real timeGap: 12
-    // Half the width of the middle block (title column, or bar plus times,
-    // whichever is wider), so the right-side controls can make room for it.
-    readonly property real centerHalfWidth: Math.max(481 / 2, progress.width / 2 + timeGap + timeWidth)
+    // Shuffle and repeat sit outside the times (not in the Figma, which has
+    // no design for them): their size, and their gap to the times.
+    readonly property real modeSize: 24
+    readonly property real modeGap: 12
+    readonly property real sideWidth: timeGap + timeWidth + modeGap + modeSize
+    // Half the width of the middle block (title column, or bar plus times and
+    // shuffle / repeat, whichever is wider), so the right-side controls can
+    // make room for it.
+    readonly property real centerHalfWidth: Math.max(481 / 2, progress.width / 2 + sideWidth)
 
     // Transport: prev / play-pause / next, 32px icons, 34px apart, starting 55px from the left.
     Row {
@@ -86,10 +92,10 @@ Rectangle {
 
     Item {
         id: progress
-        // 472 in the Figma; narrower on small windows so the times stay clear
-        // of the transport buttons and the right-side controls (256px with
-        // their margin, plus a 24px gap).
-        width: Math.max(120, Math.min(472, 2 * (root.width / 2 - 256 - 24 - root.timeGap - root.timeWidth)))
+        // 472 in the Figma; narrower on small windows so the times and
+        // shuffle / repeat stay clear of the transport buttons and the
+        // right-side controls (256px with their margin, plus a 24px gap).
+        width: Math.max(120, Math.min(472, 2 * (root.width / 2 - 256 - 24 - root.sideWidth)))
         height: 10
         anchors.horizontalCenter: parent.horizontalCenter
         y: 79
@@ -129,17 +135,43 @@ Rectangle {
         font.pixelSize: 14
     }
     TimeLabel {
+        id: elapsed
         anchors.right: progress.left
         anchors.rightMargin: root.timeGap
         horizontalAlignment: Text.AlignRight
         text: root.formatTime(Player.position)
     }
     TimeLabel {
+        id: remaining
         anchors.left: progress.right
         anchors.leftMargin: root.timeGap
         horizontalAlignment: Text.AlignLeft
         text: "-" + root.formatTime(Math.floor(Player.duration / 1000) * 1000
                                     - Math.floor(Player.position / 1000) * 1000)
+    }
+
+    // Shuffle (left of the times) and repeat (right). Accent-colored when on.
+    IconButton {
+        anchors.right: elapsed.left
+        anchors.rightMargin: root.modeGap
+        anchors.verticalCenter: progress.verticalCenter
+        size: root.modeSize
+        source: Player.shuffle ? "assets/icons/shuffle_on.svg" : "assets/icons/shuffle.svg"
+        toolTip: Player.shuffle ? "shuffle: on" : "shuffle: off"
+        onClicked: Player.shuffle = !Player.shuffle
+    }
+    IconButton {
+        anchors.left: remaining.right
+        anchors.leftMargin: root.modeGap
+        anchors.verticalCenter: progress.verticalCenter
+        size: root.modeSize
+        source: Player.repeat === Player.RepeatOne ? "assets/icons/repeat_one_on.svg"
+                : Player.repeat === Player.RepeatAll ? "assets/icons/repeat_on.svg"
+                : "assets/icons/repeat.svg"
+        toolTip: Player.repeat === Player.RepeatOne ? "repeat: this song"
+                 : Player.repeat === Player.RepeatAll ? "repeat: the queue"
+                 : "repeat: off"
+        onClicked: Player.cycleRepeat()
     }
 
     // Right side: volume, menu, settings.

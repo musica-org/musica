@@ -89,6 +89,11 @@ qt_add_qml_module(musica
         ui/assets/icons/play_arrow_filled.svg
         ui/assets/icons/skip_next_filled.svg
         ui/assets/icons/skip_previous_filled.svg
+        ui/assets/icons/shuffle.svg
+        ui/assets/icons/shuffle_on.svg
+        ui/assets/icons/repeat.svg
+        ui/assets/icons/repeat_on.svg
+        ui/assets/icons/repeat_one_on.svg
         ui/assets/icons/menu.svg
         ui/assets/icons/settings.svg
         ui/assets/icons/view_grid.svg

@@ -20,7 +20,7 @@
 ### Still waiting from earlier
 - [x] Fix the launcher's "could not find the program musica" error
       (`Exec=musica` isn't found when `~/.local/bin` isn't on the desktop's PATH)
-- [ ] Shuffle / repeat
+- [x] Shuffle / repeat
 - [ ] Media keys (system-wide)
 - [ ] Options tabs: themes, plugins, updates
 

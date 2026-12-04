@@ -201,7 +201,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Player.playTracks(root.playable, 0)
+                        onClicked: Player.playTracks(root.playable)
                     }
                 }
                 IconButton {

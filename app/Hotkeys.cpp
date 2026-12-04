@@ -18,6 +18,8 @@ const QList<Hotkeys::Action> &Hotkeys::actionList()
         {"volumeUp", "volume up", "Ctrl+Up"},
         {"volumeDown", "volume down", "Ctrl+Down"},
         {"mute", "mute", "M"},
+        {"shuffle", "shuffle on / off", "S"},
+        {"repeat", "repeat: off / queue / song", "R"},
         {"queue", "show / hide queue", "Q"},
         {"options", "options", "Ctrl+,"},
         {"goBack", "go back", "Esc"},

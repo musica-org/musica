@@ -20,6 +20,8 @@ shortcut, "reset all" in the `#595959` popup-button style.
 | skip forward / back 5s | → / ← |
 | volume up / down | Ctrl+↑ / Ctrl+↓ |
 | mute | M |
+| shuffle on / off | S |
+| repeat: off / queue / song | R |
 | show / hide queue | Q |
 | options | Ctrl+, |
 | go back | Esc |

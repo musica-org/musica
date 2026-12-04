@@ -361,6 +361,8 @@ Window {
     Hotkey { action: "volumeUp"; onActivated: Player.volume += 0.05 }
     Hotkey { action: "volumeDown"; onActivated: Player.volume -= 0.05 }
     Hotkey { action: "mute"; onActivated: Player.toggleMute() }
+    Hotkey { action: "shuffle"; onActivated: Player.shuffle = !Player.shuffle }
+    Hotkey { action: "repeat"; onActivated: Player.cycleRepeat() }
     Hotkey {
         action: "queue"
         enabled: !Hotkeys.recording && sequence !== "" && window.page !== "options"

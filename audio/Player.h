@@ -35,7 +35,22 @@ class Player : public QObject
     Q_PROPERTY(QVariantList outputDevices READ outputDevices NOTIFY outputDevicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY outputDevicesChanged)
 
+    // Play order, saved between runs.
+    /// Shuffle: the current song moves to the top of the queue and the rest
+    /// follow in random order. Turning it off puts the queue back in its
+    /// original order (songs added meanwhile keep their place), and playback
+    /// carries on from the current song.
+    Q_PROPERTY(bool shuffle READ shuffle WRITE setShuffle NOTIFY shuffleChanged)
+    Q_PROPERTY(RepeatMode repeat READ repeat WRITE setRepeat NOTIFY repeatChanged)
+
 public:
+    enum RepeatMode {
+        RepeatOff, ///< stop after the last song
+        RepeatAll, ///< after the last song, start the queue again
+        RepeatOne, ///< play the current song again; next / previous still move on
+    };
+    Q_ENUM(RepeatMode)
+
     explicit Player(QObject *parent = nullptr);
 
     bool isPlaying() const;
@@ -60,9 +75,17 @@ public:
     QVariantList outputDevices() const;
     QString outputDevice() const { return m_outputDevice; }
     void setOutputDevice(const QString &id);
+    bool shuffle() const { return m_shuffle; }
+    void setShuffle(bool on);
+    RepeatMode repeat() const { return m_repeat; }
+    void setRepeat(RepeatMode mode);
+    /// off → all → one → off (the player-bar button).
+    Q_INVOKABLE void cycleRepeat();
 
-    /// tracks: list of { path, title, artist, album } maps (see Library::tracksForAlbum)
-    Q_INVOKABLE void playTracks(const QVariantList &tracks, int startIndex = 0);
+    /// tracks: list of { path, title, artist, album } maps (see Library::tracksForAlbum).
+    /// startIndex -1 means "from the top": the first song, or a random one when
+    /// shuffle is on (the album and playlist play buttons).
+    Q_INVOKABLE void playTracks(const QVariantList &tracks, int startIndex = -1);
     Q_INVOKABLE void playNext(const QVariantList &tracks);   ///< insert right after the current song
     Q_INVOKABLE void addToQueue(const QVariantList &tracks); ///< append to the end
     Q_INVOKABLE void jumpTo(int index);
@@ -84,12 +107,25 @@ signals:
     void volumeChanged();
     void crossfadeChanged();
     void outputDevicesChanged();
+    void shuffleChanged();
+    void repeatChanged();
     /// Emitted by playNext/addToQueue, for UI feedback.
     void queued(int count, bool next);
 
 private:
     void playIndex(int index, bool autoplay = true);
     void startQueuePaused(const QVariantList &tracks);
+    /// Replaces the queue and starts at `start` (-1 = from the top), in
+    /// shuffled order when shuffle is on.
+    void setQueue(const QVariantList &tracks, int start, bool autoplay);
+    /// The song after the current one in play order, wrapping around when
+    /// repeat is on (`manual`: the next button, which also wraps under
+    /// repeat one); -1 for none.
+    int nextIndex(bool manual = false) const;
+    /// Reorders the queue: entry i becomes old entry perm[i].
+    void reorder(const QList<int> &perm, int newIndex);
+    void shuffleQueue();
+    void unshuffleQueue();
     void stopAll();
     void updateNext();
     void applyVolume();
@@ -98,7 +134,12 @@ private:
     AudioEngine *m_engine;
     QTimer m_positionTimer;
     QVariantList m_queue;
+    /// Each queue entry's place in the original (unshuffled) order, parallel
+    /// to m_queue. Gaps are fine; only the ordering matters.
+    QList<int> m_order;
     int m_index = -1;
+    bool m_shuffle = false;
+    RepeatMode m_repeat = RepeatOff;
 
     qreal m_volume = 1.0;
     qreal m_globalVolume = 1.0;

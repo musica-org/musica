@@ -10,9 +10,10 @@ Third-party assets bundled with Musica.
 ## Icons
 - **Material Symbols** by Google, Apache License 2.0.
   Most icons in `ui/assets/icons/` are exported from the Material 3 Design Kit
-  used in the Figma design; `playlist_play`, `playlist_add` and `info` come
-  from https://github.com/google/material-design-icons. All are recolored to
-  `#E7E0E8`.
+  used in the Figma design; `playlist_play`, `playlist_add`, `info`, `shuffle`,
+  `repeat` and `repeat_one` come from
+  https://github.com/google/material-design-icons. All are recolored to
+  `#E7E0E8`; the `*_on` variants of shuffle and repeat use the accent `#C054FF`.
 
 ## Images
 - **GitHub mark** (`ui/assets/images/github.png`), from the Figma design, used
