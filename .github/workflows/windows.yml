@@ -1,0 +1,70 @@
+# Builds Musica for Windows (MSVC, Qt, FFmpeg from vcpkg) on every push and
+# uploads a zip that runs on its own: musica.exe with the Qt and FFmpeg DLLs.
+# Download it from the run's "Artifacts" section.
+name: windows
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.12.*"
+  # Same tag as vcpkg.json's builtin-baseline (2026.10.16).
+  VCPKG_REF: 2026.10.16
+  VCPKG_ROOT: ${{ github.workspace }}/../vcpkg
+  # Built packages (FFmpeg) are cached here, so only the first run compiles them.
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/../vcpkg-cache
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+
+      - name: Get vcpkg
+        shell: pwsh
+        run: |
+          git clone --branch $env:VCPKG_REF https://github.com/microsoft/vcpkg $env:VCPKG_ROOT
+          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+
+      - name: Cache vcpkg packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ env.VCPKG_REF }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ env.VCPKG_REF }}-
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset windows-release
+
+      - name: Build
+        run: cmake --build --preset windows-release
+
+      - name: Make the runnable folder
+        run: cmake --install build/windows-release --prefix dist/musica
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musica-windows-x64
+          path: dist/musica

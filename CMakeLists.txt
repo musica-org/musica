@@ -10,9 +10,24 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg)
 qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0004 NEW)
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
-    libavformat libavcodec libavutil libswresample)
+# FFmpeg (avformat, avcodec, avutil, swresample), always as shared libraries:
+# FFmpeg is LGPL and Musica MIT, so it must stay dynamically linked.
+# - Linux (and macOS for now): the system FFmpeg, through pkg-config.
+# - Windows: vcpkg builds it from vcpkg.json (configure with the vcpkg
+#   toolchain, see CMakePresets.json and docs/windows.md) and copies its DLLs
+#   next to musica.exe.
+add_library(musica_ffmpeg INTERFACE)
+if(VCPKG_TOOLCHAIN)
+    find_package(FFMPEG REQUIRED)
+    target_include_directories(musica_ffmpeg INTERFACE ${FFMPEG_INCLUDE_DIRS})
+    target_link_directories(musica_ffmpeg INTERFACE ${FFMPEG_LIBRARY_DIRS})
+    target_link_libraries(musica_ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
+        libavformat libavcodec libavutil libswresample)
+    target_link_libraries(musica_ffmpeg INTERFACE PkgConfig::FFMPEG)
+endif()
 
 qt_add_executable(musica
     app/main.cpp
@@ -112,8 +127,14 @@ target_link_libraries(musica PRIVATE
     Qt6::Sql
     Qt6::Concurrent
     Qt6::Svg
-    PkgConfig::FFMPEG
+    musica_ffmpeg
 )
+
+if(MSVC)
+    # Sources are UTF-8 (string literals like "←" and "“"); without this MSVC
+    # reads them in the Windows code page and garbles them.
+    target_compile_options(musica PRIVATE /utf-8)
+endif()
 
 set_target_properties(musica PROPERTIES
     WIN32_EXECUTABLE TRUE
@@ -162,6 +183,21 @@ include(GNUInstallDirs)
 install(TARGETS musica
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE DESTINATION .)
+if(WIN32 OR APPLE)
+    # A folder (or .app) that runs on its own: windeployqt / macdeployqt add
+    # Qt's libraries, plugins and the QML modules the UI imports. On Windows
+    # the vcpkg toolchain (X_VCPKG_APPLOCAL_DEPS_INSTALL) adds the FFmpeg DLLs.
+    qt_generate_deploy_qml_app_script(
+        TARGET musica
+        OUTPUT_SCRIPT MUSICA_DEPLOY_SCRIPT
+        NO_TRANSLATIONS)
+    install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
+endif()
+if(VCPKG_TOOLCHAIN)
+    # FFmpeg's license travels with its DLLs (LGPL), see CREDITS.md.
+    install(FILES "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/ffmpeg/copyright"
+        DESTINATION licenses RENAME ffmpeg.txt)
+endif()
 if(UNIX AND NOT APPLE)
     install(FILES platform/linux/musica.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

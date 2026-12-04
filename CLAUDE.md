@@ -12,7 +12,8 @@ UI source of truth: Figma — https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLw
 - Audio decoding: FFmpeg (all formats)
 - Audio output: Qt Multimedia `QAudioSink` (fed with FFmpeg-decoded PCM)
 - Library storage: SQLite via Qt Sql
-- Build system: CMake + Ninja, C++20, Qt >= 6.5; FFmpeg found via pkg-config
+- Build system: CMake + Ninja, C++20, Qt >= 6.5; FFmpeg via pkg-config (Linux)
+  or vcpkg (Windows, `vcpkg.json`), always LGPL and dynamically linked
 
 ## Features
 - Playback: gapless, crossfade, equalizer, ReplayGain, shuffle, repeat.
@@ -38,6 +39,9 @@ cmake --install build --prefix ~/.local
 # optional: API docs with Doxygen (target exists only if doxygen is installed)
 cmake --build build --target docs   # -> build/docs/html/index.html
 ```
+Windows (MSVC + vcpkg for FFmpeg): see `docs/windows.md`
+(`cmake --preset windows-debug`). CI builds a Windows zip on every push.
+
 Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 
 ## Conventions

@@ -22,3 +22,8 @@ Third-party assets bundled with Musica.
 ## Libraries
 - **Qt 6** (LGPL v3), **FFmpeg** (LGPL v2.1+, or GPL depending on the build),
   **SQLite** (public domain).
+- On Windows the app folder ships **FFmpeg** as DLLs built by vcpkg
+  (`vcpkg.json`): LGPL v2.1+, no GPL parts, dynamically linked so it can be
+  swapped. Its license is installed as `licenses/ffmpeg.txt`, and the source is
+  at https://ffmpeg.org (version pinned by the vcpkg baseline). The Qt DLLs
+  that windeployqt adds are LGPL v3 (https://www.qt.io/licensing).

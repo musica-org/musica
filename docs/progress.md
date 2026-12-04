@@ -19,7 +19,8 @@ list is `TODO.md`.
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 
 ## In progress
-Nothing right now: playlists (`04-playlists.md`) are done.
+- **Windows port** (`docs/windows.md`): builds with MSVC, FFmpeg from vcpkg,
+  CI zip on every push. Not yet run on a real Windows machine.
 
 ## Not started
 - **Playback:** shuffle, repeat, equalizer, ReplayGain
