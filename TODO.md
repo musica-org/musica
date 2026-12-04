@@ -22,3 +22,6 @@
       Neutral Sans, Musica colors and icon, so they look like the app)
 - [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
 - [X] Confirm Neutral Sans's license (the font files carry none)
+- [ ] Check whether "show metadata" also shows up when albums are put on the
+      player (right-click on an album, e.g. a one-song album, in the albums
+      grid/list)
