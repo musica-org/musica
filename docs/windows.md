@@ -47,6 +47,8 @@ dist\musica\bin\musica.exe
   feature (or linking FFmpeg statically) would change what we can ship.
 - `CMakeLists.txt` uses vcpkg's FFmpeg when configured with the vcpkg
   toolchain, and pkg-config (the system FFmpeg) otherwise, so Linux builds are
-  unchanged.
+  unchanged. Under vcpkg it finds the four libraries one by one rather than
+  with `find_package(FFMPEG)`: Qt's own `FindFFMPEG.cmake` would be picked up
+  instead of vcpkg's, and it leaves out swresample (`swr_init` unresolved).
 - To update FFmpeg, move `builtin-baseline` (and `VCPKG_REF` in
   `.github/workflows/windows.yml`) to a newer vcpkg release.

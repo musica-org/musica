@@ -18,10 +18,16 @@ qt_policy(SET QTP0004 NEW)
 #   next to musica.exe.
 add_library(musica_ffmpeg INTERFACE)
 if(VCPKG_TOOLCHAIN)
-    find_package(FFMPEG REQUIRED)
-    target_include_directories(musica_ffmpeg INTERFACE ${FFMPEG_INCLUDE_DIRS})
-    target_link_directories(musica_ffmpeg INTERFACE ${FFMPEG_LIBRARY_DIRS})
-    target_link_libraries(musica_ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+    # Not find_package(FFMPEG): Qt puts its own FindFFMPEG.cmake on the module
+    # path, which shadows vcpkg's and only finds avcodec/avformat/avutil, so
+    # swresample went unlinked. Look up each library in vcpkg's tree instead
+    # (the toolchain points find_* at it, and at debug/ in Debug builds).
+    find_path(FFMPEG_INCLUDE_DIR libavcodec/avcodec.h REQUIRED)
+    target_include_directories(musica_ffmpeg INTERFACE ${FFMPEG_INCLUDE_DIR})
+    foreach(lib avformat avcodec swresample avutil)
+        find_library(FFMPEG_${lib}_LIBRARY NAMES ${lib} REQUIRED)
+        target_link_libraries(musica_ffmpeg INTERFACE ${FFMPEG_${lib}_LIBRARY})
+    endforeach()
 else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
