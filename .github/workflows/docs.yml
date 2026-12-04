@@ -25,6 +25,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y doxygen graphviz
       - name: Generate docs
         run: |
+          # Doxygen won't create build/ itself on a fresh checkout.
+          mkdir -p build/docs
           version=$(sed -n 's/^project(Musica VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           ( cat docs/Doxyfile
             echo "PROJECT_NUMBER = $version"
