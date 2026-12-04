@@ -14,7 +14,14 @@ Item {
     readonly property int cellH: Theme.coverSize + Theme.captionHeight + Theme.coverGapY
     readonly property int columns: Math.max(1, Math.floor((width + Theme.coverGapX) / cellW))
 
-    TrackMenu { id: menu }
+    // Right-click: play / queue / add to playlist, then delete.
+    TrackMenu {
+        id: menu
+        property string path
+        deleteLabel: "delete playlist"
+        onDeleteRequested: deletePopup.ask(path)
+    }
+    DeletePlaylistPopup { id: deletePopup }
 
     GridView {
         id: grid
@@ -92,10 +99,9 @@ Item {
                         if (mouse.button === Qt.LeftButton)
                             root.newPlaylist()
                     } else if (mouse.button === Qt.RightButton) {
-                        const tracks = (Playlists.details(cell.modelData.path).tracks || [])
-                                       .filter(t => !t.missing)
-                        if (tracks.length > 0)
-                            menu.openFor(tracks, 0, tracks, "play")
+                        const tracks = (Playlists.details(cell.modelData.path).tracks || []).filter(t => !t.missing)
+                        menu.path = cell.modelData.path
+                        menu.openFor(tracks, 0, tracks, "play")
                     } else {
                         root.playlistActivated(cell.modelData.path)
                     }

@@ -14,7 +14,14 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     model: Playlists.list.concat([{ isNew: true }])
 
-    TrackMenu { id: menu }
+    // Right-click: play / queue / add to playlist, then delete.
+    TrackMenu {
+        id: menu
+        property string path
+        deleteLabel: "delete playlist"
+        onDeleteRequested: deletePopup.ask(path)
+    }
+    DeletePlaylistPopup { id: deletePopup }
 
     function formatTotal(ms) {
         if (ms < 60000)
@@ -110,8 +117,8 @@ ListView {
                         root.newPlaylist()
                 } else if (mouse.button === Qt.RightButton) {
                     const tracks = (Playlists.details(row.modelData.path).tracks || []).filter(t => !t.missing)
-                    if (tracks.length > 0)
-                        menu.openFor(tracks, 0, tracks, "play")
+                    menu.path = row.modelData.path
+                    menu.openFor(tracks, 0, tracks, "play")
                 } else {
                     root.playlistActivated(row.modelData.path)
                 }

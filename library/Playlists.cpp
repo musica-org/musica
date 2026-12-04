@@ -326,12 +326,14 @@ QString Playlists::checkName(const QString &rawName, const QString &ignorePath) 
     return {};
 }
 
+QString Playlists::fail(const QString &message)
+{
+    emit failed(message);
+    return message;
+}
+
 QString Playlists::create(const QString &rawName, const QVariantList &tracks, const QUrl &picture)
 {
-    const auto fail = [this](const QString &message) {
-        emit failed(message);
-        return message;
-    };
     const QString error = checkName(rawName);
     if (!error.isEmpty())
         return fail(error);
@@ -365,7 +367,7 @@ QString Playlists::rename(const QString &playlistPath, const QString &rawName)
         return {};
     const QString error = checkName(name, playlistPath);
     if (!error.isEmpty())
-        return error;
+        return fail(error);
 
     const QString dir = fi.absolutePath() + QLatin1Char('/');
     const QString newPath = dir + name + QLatin1Char('.') + fi.suffix();
@@ -378,7 +380,7 @@ QString Playlists::rename(const QString &playlistPath, const QString &rawName)
         return QFile::rename(from, tmp) && QFile::rename(tmp, to);
     };
     if (!move(playlistPath, newPath))
-        return QStringLiteral("couldn't rename the playlist file.");
+        return fail(QStringLiteral("couldn't rename the playlist file."));
     for (const QString &pic : pictures)
         move(pic, dir + name + QLatin1Char('.') + QFileInfo(pic).suffix());
 
@@ -392,7 +394,7 @@ QString Playlists::setPicture(const QString &playlistPath, const QUrl &picture)
     const QString src = picture.toLocalFile();
     const QString suffix = QFileInfo(src).suffix().toLower();
     if (!kPictureSuffixes.contains(suffix))
-        return QStringLiteral("pick a jpg, png or webp image.");
+        return fail(QStringLiteral("pick a jpg, png or webp image."));
     const QFileInfo pfi(playlistPath);
     const QString dest = pfi.absolutePath() + QLatin1Char('/') + pfi.completeBaseName()
                          + QLatin1Char('.') + suffix;
@@ -403,12 +405,12 @@ QString Playlists::setPicture(const QString &playlistPath, const QUrl &picture)
     const QString tmp = dest + QStringLiteral(".new");
     QFile::remove(tmp);
     if (!QFile::copy(src, tmp))
-        return QStringLiteral("couldn't copy the picture.");
+        return fail(QStringLiteral("couldn't copy the picture."));
     for (const QString &old : existingPictures(playlistPath))
         QFile::moveToTrash(old) || QFile::remove(old);
     if (!QFile::rename(tmp, dest)) {
         QFile::remove(tmp);
-        return QStringLiteral("couldn't save the picture.");
+        return fail(QStringLiteral("couldn't save the picture."));
     }
     reload();
     return {};
@@ -418,7 +420,7 @@ QString Playlists::clearPicture(const QString &playlistPath)
 {
     for (const QString &pic : existingPictures(playlistPath))
         if (!QFile::moveToTrash(pic))
-            return QStringLiteral("couldn't move the picture to the trash.");
+            return fail(QStringLiteral("couldn't move the picture to the trash."));
     reload();
     return {};
 }
@@ -426,7 +428,7 @@ QString Playlists::clearPicture(const QString &playlistPath)
 QString Playlists::remove(const QString &playlistPath)
 {
     if (!QFile::moveToTrash(playlistPath))
-        return QStringLiteral("couldn't move the playlist to the trash.");
+        return fail(QStringLiteral("couldn't move the playlist to the trash."));
     for (const QString &pic : existingPictures(playlistPath))
         QFile::moveToTrash(pic);
     reload();
@@ -462,7 +464,7 @@ int Playlists::addTracks(const QString &playlistPath, const QVariantList &tracks
         ++added;
     }
     if (added > 0 && !writeEntries(playlistPath, entries)) {
-        emit failed(QStringLiteral("couldn't write the playlist file."));
+        fail(QStringLiteral("couldn't write the playlist file."));
         return -1;
     }
     reload();
@@ -478,6 +480,8 @@ bool Playlists::removeAt(const QString &playlistPath, int index)
         return false;
     entries.removeAt(index);
     const bool ok = writeEntries(playlistPath, entries);
+    if (!ok)
+        fail(QStringLiteral("couldn't write the playlist file."));
     reload();
     return ok;
 }
@@ -489,6 +493,8 @@ bool Playlists::move(const QString &playlistPath, int from, int to)
         return false;
     entries.move(from, to);
     const bool ok = writeEntries(playlistPath, entries);
+    if (!ok)
+        fail(QStringLiteral("couldn't write the playlist file."));
     reload();
     return ok;
 }

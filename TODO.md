@@ -4,11 +4,11 @@
 
 ### Playlists (see `docs/steps/04-playlists.md`)
 - [x] Save the queue as a playlist ("save" in the queue panel)
-- [ ] Rename a playlist
-- [ ] Change or remove a playlist's picture
-- [ ] Delete a playlist (to the trash, with confirmation)
-- [ ] Drag to reorder songs
-- [ ] Remove a song from a playlist (button and right-click)
+- [x] Rename a playlist
+- [x] Change or remove a playlist's picture
+- [x] Delete a playlist (to the trash, with confirmation)
+- [x] Drag to reorder songs
+- [x] Remove a song from a playlist (button and right-click)
 
 ### Still waiting from earlier
 - [ ] Fix the launcher's "could not find the program musica" error

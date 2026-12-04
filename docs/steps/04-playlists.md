@@ -13,7 +13,7 @@ Status:
   notification style) that refuses taken names as you type, then open the new
   playlist. The empty state uses the Figma text (Desktop - 25).
 - **Adding songs:** done. "add to playlist ›" submenu in every right-click
-  menu (your playlists + "new playlist…"), a 4th row button and a header
+  menu (your playlists + "new playlist"), a 4th row button and a header
   button on album and playlist pages (`library_add`). Songs already in the
   playlist ask first ("add anyway", or "add all" / "skip duplicates"); a pill
   confirms "added N songs to …".
@@ -22,8 +22,21 @@ Status:
 - **Save queue as playlist:** done. A "save" link next to "clear" in the queue
   panel heading (not in the Figma, styled like "clear") asks for a name and
   saves the whole queue, played songs included; the pill confirms it.
-- **Still to do:** editing (rename, picture, delete, reorder, remove from
-  playlist).
+- **Editing:** done. Not in the Figma, styled like the rest of the page.
+  Header: a divider after the play buttons, then rename (`edit`), picture
+  (`add_photo_alternate`) and delete (`delete`). Clicking the cover also opens
+  the picture menu: "choose/change picture" (file dialog) and "remove
+  picture". Delete asks first and moves the playlist and its picture to the
+  trash. Rows: a "remove from playlist" button (`playlist_remove`) and
+  right-click entry (missing songs get a menu with only that), and a drag
+  handle (`drag_indicator`) in place of the number on hover; drop between
+  rows, and the list scrolls near its edges. Every failed change shows in the
+  pill (`Playlists.failed`).
+- **Delete from the playlists tab:** right-click a playlist in the grid or
+  list › "delete playlist" (after a divider; empty playlists get a menu with
+  only that). Same confirmation as the page (`DeletePlaylistPopup`).
+- **Labels:** menu entries don't end in "…" ("new playlist", "change
+  picture"); only progress text does ("scanning…").
 
 ## Decisions
 - **One `.m3u8` file per playlist** in the playlists folder
@@ -64,8 +77,7 @@ Status:
 4. "save" in the queue panel (save queue as playlist).
 5. "added N songs to …" pill.
 
-Placeholder icons for these are in `ui/assets/icons/` (Material Symbols,
-recolored `#E7E0E8`) but **not registered in CMakeLists.txt**, so they aren't
-built into the app yet: `library_add`, `playlist_remove`, `edit`,
-`add_photo_alternate`, `delete`, `drag_indicator`, `add`. Register them when
-the screens land.
+Icons for these (Material Symbols, recolored `#E7E0E8`, placeholders until
+the Figma has its own) are in `ui/assets/icons/` and registered in
+CMakeLists.txt: `library_add`, `playlist_remove`, `edit`,
+`add_photo_alternate`, `delete`, `drag_indicator`, `add`.

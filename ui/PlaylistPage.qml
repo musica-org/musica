@@ -1,10 +1,18 @@
 import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import Musica.Core
 
 // Playlist page, in the album page's style: picture (or mosaic), name, song
 // count and length, play / play next / add to queue, and the song list.
 // Songs that can't be found are shown dimmed as "missing" and are skipped
 // when playing. Like the album page, a single click only selects a song.
+//
+// Editing (not in the Figma, styled like the rest of the page): rename,
+// picture and delete buttons in the header (the picture also by clicking the
+// cover); per row a "remove from playlist" button and right-click entry, and
+// a drag handle in place of the number to reorder. Changes go straight to the
+// .m3u8 file; errors show in the pill (Playlists.failed).
 Item {
     id: root
 
@@ -16,6 +24,29 @@ Item {
     readonly property var tracks: playlist.tracks || []
     // What actually plays: the songs that exist.
     readonly property var playable: tracks.filter(t => !t.missing)
+    // `cover` is the playlist's own picture (a url, empty without one).
+    readonly property bool hasPicture: String(playlist.cover || "") !== ""
+
+    // Drag to reorder: the row being dragged, and the gap it would drop into
+    // (0 = before the first row, tracks.length = after the last), or -1.
+    property int dragFrom: -1
+    property int dropIndex: -1
+    readonly property int rowHeight: 64
+
+    function removeRow(index) {
+        Playlists.removeAt(root.playlistPath, index)
+        list.currentIndex = -1
+    }
+    function finishDrag() {
+        const from = root.dragFrom, gap = root.dropIndex
+        root.dragFrom = -1
+        root.dropIndex = -1
+        if (from < 0 || gap < 0)
+            return
+        const to = gap > from ? gap - 1 : gap
+        if (to !== from && Playlists.move(root.playlistPath, from, to))
+            list.currentIndex = to
+    }
 
     function reload() {
         const y = list.contentY
@@ -71,6 +102,27 @@ Item {
         height: 220
         picture: root.playlist.cover || ""
         mosaic: root.playlist.mosaic || []
+
+        // Click to change the picture: dim it and show the picture icon on hover.
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+            opacity: coverMouse.containsMouse ? 0.45 : 0
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+            Image {
+                anchors.centerIn: parent
+                width: 48; height: 48
+                source: "assets/icons/add_photo_alternate.svg"
+                sourceSize: Qt.size(48, 48)
+            }
+        }
+        MouseArea {
+            id: coverMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pictureMenu.popup()
+        }
     }
 
     Column {
@@ -116,61 +168,157 @@ Item {
         Item { width: 1; height: 8 }
         Row {
             spacing: 20
-            opacity: root.playable.length > 0 ? 1.0 : 0.4
-            enabled: root.playable.length > 0
 
-            Rectangle { // play pill
-                width: 160
-                height: 52
-                radius: Theme.tabRadius
-                color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
-                Row {
-                    anchors.centerIn: parent
-                    spacing: 8
-                    Image {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 28; height: 28
-                        source: "assets/icons/play_arrow_filled.svg"
-                        sourceSize: Qt.size(28, 28)
+            Row { // playing: needs songs that exist
+                spacing: 20
+                opacity: root.playable.length > 0 ? 1.0 : 0.4
+                enabled: root.playable.length > 0
+
+                Rectangle { // play pill
+                    width: 160
+                    height: 52
+                    radius: Theme.tabRadius
+                    color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 8
+                        Image {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 28; height: 28
+                            source: "assets/icons/play_arrow_filled.svg"
+                            sourceSize: Qt.size(28, 28)
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "play"
+                            color: Theme.textPrimary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontField
+                        }
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "play"
-                        color: Theme.textPrimary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontField
+                    MouseArea {
+                        id: playMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Player.playTracks(root.playable, 0)
                     }
                 }
-                MouseArea {
-                    id: playMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Player.playTracks(root.playable, 0)
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "assets/icons/playlist_play.svg"
+                    toolTip: "play playlist next"
+                    onClicked: Player.playNext(root.playable)
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "assets/icons/playlist_add.svg"
+                    toolTip: "add playlist to queue"
+                    onClicked: Player.addToQueue(root.playable)
+                }
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "assets/icons/library_add.svg"
+                    toolTip: "add to another playlist"
+                    onClicked: playlistMenu.openFor(root.playable)
                 }
             }
-            IconButton {
+
+            Rectangle { // between playing and editing
                 anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/playlist_play.svg"
-                toolTip: "play playlist next"
-                onClicked: Player.playNext(root.playable)
+                width: 1
+                height: 32
+                color: "#5a5a5a"
             }
-            IconButton {
+
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/playlist_add.svg"
-                toolTip: "add playlist to queue"
-                onClicked: Player.addToQueue(root.playable)
-            }
-            IconButton {
-                anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/library_add.svg"
-                toolTip: "add to another playlist"
-                onClicked: playlistMenu.openFor(root.playable)
+                spacing: 20
+                IconButton {
+                    source: "assets/icons/edit.svg"
+                    toolTip: "rename"
+                    onClicked: renamePopup.ask(root.playlist.name || "")
+                }
+                IconButton {
+                    source: "assets/icons/add_photo_alternate.svg"
+                    toolTip: "change picture"
+                    onClicked: pictureMenu.popup()
+                }
+                IconButton {
+                    source: "assets/icons/delete.svg"
+                    toolTip: "delete playlist"
+                    onClicked: deletePopup.ask(root.playlistPath)
+                }
             }
         }
     }
 
-    TrackMenu { id: menu }
+    // ---- Editing ----
+    NamePopup {
+        id: renamePopup
+        title: "rename playlist"
+        confirmLabel: "rename"
+        validate: (name) => name.trim() ? Playlists.checkName(name, root.playlistPath) : ""
+        onAccepted: (name) => Playlists.rename(root.playlistPath, name) // the page follows (onRenamed)
+    }
+
+    // The page goes back by itself once the file is gone (reload()).
+    DeletePlaylistPopup { id: deletePopup }
+
+    Menu {
+        id: pictureMenu
+        topPadding: 8
+        bottomPadding: 8
+        background: Rectangle {
+            implicitWidth: 220
+            radius: Theme.tabRadius
+            color: Theme.surfaceHigh
+            border.color: "#505050"
+        }
+        MenuEntry {
+            text: root.hasPicture ? "change picture" : "choose picture"
+            iconSource: "assets/icons/add_photo_alternate.svg"
+            onTriggered: pictureDialog.open()
+        }
+        MenuEntry {
+            visible: root.hasPicture
+            text: "remove picture"
+            iconSource: "assets/icons/delete.svg"
+            onTriggered: Playlists.clearPicture(root.playlistPath)
+        }
+    }
+
+    FileDialog {
+        id: pictureDialog
+        title: "choose a picture for “" + (root.playlist.name || "") + "”"
+        nameFilters: ["images (*.jpg *.jpeg *.png *.webp)"]
+        onAccepted: Playlists.setPicture(root.playlistPath, selectedFile)
+    }
+
+    TrackMenu {
+        id: menu
+        property int row: -1
+        removeLabel: "remove from playlist"
+        onRemoveRequested: root.removeRow(row)
+    }
+    // Missing songs can't play: their right-click menu only removes them.
+    Menu {
+        id: missingMenu
+        property int row: -1
+        topPadding: 8
+        bottomPadding: 8
+        background: Rectangle {
+            implicitWidth: 220
+            radius: Theme.tabRadius
+            color: Theme.surfaceHigh
+            border.color: "#505050"
+        }
+        MenuEntry {
+            text: "remove from playlist"
+            iconSource: "assets/icons/playlist_remove.svg"
+            onTriggered: root.removeRow(missingMenu.row)
+        }
+    }
     PlaylistMenu { id: playlistMenu }
 
     // ---- Song list ----
@@ -205,6 +353,48 @@ Item {
             model: root.tracks
             currentIndex: -1
             onCountChanged: currentIndex = -1
+            // Keep every row alive while dragging, so scrolling away doesn't
+            // destroy the dragged row (and its mouse grab).
+            cacheBuffer: root.dragFrom >= 0 ? root.tracks.length * root.rowHeight : 320
+
+            // Where the dragged row would land.
+            Rectangle {
+                parent: list.contentItem
+                z: 10
+                visible: root.dragFrom >= 0 && root.dropIndex >= 0
+                         && root.dropIndex !== root.dragFrom && root.dropIndex !== root.dragFrom + 1
+                x: 8
+                width: list.width - 16
+                height: 3
+                radius: 1.5
+                y: root.dropIndex * root.rowHeight - 1.5
+                color: Theme.accent
+            }
+
+            // While dragging near the top or bottom edge, scroll that way.
+            property real dragViewY: -1 // pointer y within the list, while dragging
+            function updateDrop() {
+                const y = list.dragViewY + list.contentY
+                root.dropIndex = Math.max(0, Math.min(list.count, Math.round(y / root.rowHeight)))
+            }
+            Timer {
+                interval: 16
+                repeat: true
+                running: root.dragFrom >= 0
+                onTriggered: {
+                    const edge = 48
+                    let step = 0
+                    if (list.dragViewY < edge)
+                        step = -Math.ceil((edge - list.dragViewY) / 4)
+                    else if (list.dragViewY > list.height - edge)
+                        step = Math.ceil((list.dragViewY - list.height + edge) / 4)
+                    if (step === 0)
+                        return
+                    const maxY = Math.max(0, list.contentHeight - list.height)
+                    list.contentY = Math.max(0, Math.min(maxY, list.contentY + step))
+                    list.updateDrop()
+                }
+            }
 
             delegate: Item {
                 id: row
@@ -213,10 +403,14 @@ Item {
                 readonly property bool missing: modelData.missing
                 readonly property bool current: !missing && Player.currentPath === modelData.path
                 readonly property bool selected: ListView.isCurrentItem
-                readonly property bool hovered: rowMouse.containsMouse || (!missing && buttons.anyHovered)
+                readonly property bool dragging: root.dragFrom === index
+                readonly property bool hovered: root.dragFrom < 0
+                                                && (rowMouse.containsMouse || handleMouse.containsMouse
+                                                    || removeButton.hovered || (!missing && buttons.anyHovered))
 
                 width: ListView.view.width
-                height: 64
+                height: root.rowHeight
+                opacity: dragging ? 0.4 : 1.0
 
                 Rectangle {
                     anchors.fill: parent
@@ -232,9 +426,16 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: (mouse) => {
                         list.currentIndex = row.index
-                        if (mouse.button === Qt.RightButton && !row.missing)
+                        if (mouse.button !== Qt.RightButton)
+                            return
+                        if (row.missing) {
+                            missingMenu.row = row.index
+                            missingMenu.popup()
+                        } else {
+                            menu.row = row.index
                             menu.openFor(root.playable, root.playableIndex(row.index),
                                          [row.modelData], "play from here")
+                        }
                     }
                     onDoubleClicked: (mouse) => {
                         if (mouse.button === Qt.LeftButton && !row.missing)
@@ -247,10 +448,43 @@ Item {
                     width: 48
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
+                    visible: !handle.visible
                     text: row.current ? "♪" : row.index + 1
                     color: row.current ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontField
+                }
+
+                // Drag handle, in place of the number while the row is hovered.
+                Image {
+                    id: handle
+                    x: 16 + (48 - width) / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 28; height: 28
+                    visible: row.hovered || row.dragging
+                    source: "assets/icons/drag_indicator.svg"
+                    sourceSize: Qt.size(28, 28)
+                }
+                MouseArea {
+                    id: handleMouse
+                    x: 16
+                    width: 48
+                    height: parent.height
+                    hoverEnabled: true
+                    preventStealing: true
+                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    onPressed: {
+                        list.currentIndex = row.index
+                        root.dragFrom = row.index
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed)
+                            return
+                        list.dragViewY = mapToItem(list, mouse.x, mouse.y).y
+                        list.updateDrop()
+                    }
+                    onReleased: root.finishDrag()
+                    onCanceled: { root.dragFrom = -1; root.dropIndex = -1 }
                 }
 
                 CoverArt {
@@ -293,8 +527,8 @@ Item {
                 TrackButtons {
                     id: buttons
                     visible: !row.missing
-                    anchors.right: duration.left
-                    anchors.rightMargin: 32
+                    anchors.right: removeButton.left
+                    anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     playLabel: "play from here"
                     opacity: row.hovered || row.selected ? 1.0 : 0.45
@@ -302,6 +536,18 @@ Item {
                     onPlayNext: Player.playNext([row.modelData])
                     onAddToQueue: Player.addToQueue([row.modelData])
                     onAddToPlaylist: playlistMenu.openFor([row.modelData])
+                }
+
+                IconButton {
+                    id: removeButton
+                    anchors.right: duration.left
+                    anchors.rightMargin: 32
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 28
+                    source: "assets/icons/playlist_remove.svg"
+                    toolTip: "remove from playlist"
+                    opacity: row.hovered || row.selected ? 1.0 : 0.45
+                    onClicked: root.removeRow(row.index)
                 }
 
                 Text {

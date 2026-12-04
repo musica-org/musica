@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Musica.Core
 
-// "add to playlist": your playlists, then "new playlist…". Used as a submenu
+// "add to playlist": your playlists, then "new playlist". Used as a submenu
 // of the right-click menu and on its own from the row/header buttons.
 // Songs already in the chosen playlist trigger a question first.
 Menu {
@@ -67,7 +67,7 @@ Menu {
         contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
     }
     MenuEntry {
-        text: "new playlist…"
+        text: "new playlist"
         iconSource: "assets/icons/add.svg"
         onTriggered: namePopup.ask("")
     }

@@ -64,7 +64,8 @@ signals:
     void renamed(const QString &oldPath, const QString &newPath);
     /// For the "added N songs to …" pill.
     void added(const QString &name, int count);
-    /// create() or addTracks() failed; `message` is for the user (shown in the pill).
+    /// A change (create, rename, picture, delete, add, remove, move) failed;
+    /// `message` is for the user (shown in the pill).
     void failed(const QString &message);
 
 private:
@@ -76,6 +77,8 @@ private:
     };
 
     void reload();
+    /// Emits failed(message) and returns `message`.
+    QString fail(const QString &message);
     void scheduleReload();
     void updateWatcher();
     QList<Entry> readEntries(const QString &playlistPath) const;

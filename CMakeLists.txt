@@ -59,6 +59,7 @@ qt_add_qml_module(musica
         ui/PlaylistPage.qml
         ui/NamePopup.qml
         ui/ConfirmPopup.qml
+        ui/DeletePlaylistPopup.qml
         ui/MenuEntry.qml
         ui/PlaylistMenu.qml
         ui/PlaylistList.qml
@@ -90,6 +91,11 @@ qt_add_qml_module(musica
         ui/assets/icons/volume_down.svg
         ui/assets/icons/volume_mute.svg
         ui/assets/icons/volume_off.svg
+        ui/assets/icons/edit.svg
+        ui/assets/icons/add_photo_alternate.svg
+        ui/assets/icons/delete.svg
+        ui/assets/icons/drag_indicator.svg
+        ui/assets/icons/playlist_remove.svg
         ui/assets/fonts/NeutralSans_Regular.ttf
         ui/assets/fonts/NeutralSans_Meidum.ttf
         ui/assets/fonts/NeutralSans_Bold.ttf
