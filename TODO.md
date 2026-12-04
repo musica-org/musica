@@ -18,7 +18,7 @@
 - [ ] Windows-specific bits still to do: media keys, tray, installer
 
 ### Still waiting from earlier
-- [ ] Fix the launcher's "could not find the program musica" error
+- [x] Fix the launcher's "could not find the program musica" error
       (`Exec=musica` isn't found when `~/.local/bin` isn't on the desktop's PATH)
 - [ ] Shuffle / repeat
 - [ ] Media keys (system-wide)

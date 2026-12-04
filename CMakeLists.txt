@@ -199,8 +199,20 @@ if(VCPKG_TOOLCHAIN)
         DESTINATION licenses RENAME ffmpeg.txt)
 endif()
 if(UNIX AND NOT APPLE)
-    install(FILES platform/linux/musica.desktop
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    # The launcher points at the installed binary by its full path: desktops
+    # start apps with the session's PATH, which often lacks ~/.local/bin even
+    # when the shell has it ("could not find the program musica"). The prefix
+    # is only final at install time (--prefix), so the Exec line is written then.
+    set(MUSICA_DESKTOP_SRC ${CMAKE_CURRENT_SOURCE_DIR}/platform/linux/musica.desktop)
+    string(CONFIGURE [[
+        set(desktop_dir "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@CMAKE_INSTALL_DATADIR@/applications")
+        set(exe "${CMAKE_INSTALL_PREFIX}/@CMAKE_INSTALL_BINDIR@/musica")
+        file(READ "@MUSICA_DESKTOP_SRC@" desktop)
+        string(REPLACE "\nExec=musica " "\nExec=\"${exe}\" " desktop "${desktop}")
+        message(STATUS "Installing: ${desktop_dir}/musica.desktop (Exec=\"${exe}\")")
+        file(WRITE "${desktop_dir}/musica.desktop" "${desktop}")
+    ]] MUSICA_DESKTOP_INSTALL @ONLY)
+    install(CODE "${MUSICA_DESKTOP_INSTALL}")
     install(FILES ui/assets/images/musica.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endif()

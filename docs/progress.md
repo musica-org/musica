@@ -30,6 +30,4 @@ list is `TODO.md`.
 - **Packaging:** only dev builds for now
 
 ## Known issues
-- The Linux launcher fails with "could not find the program musica" when
-  `~/.local/bin` isn't on the desktop's `PATH` (`Exec=musica` in
-  `platform/linux/musica.desktop`).
+None right now.
