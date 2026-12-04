@@ -85,12 +85,13 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
     QSqlQuery upsert(db);
     upsert.prepare(QStringLiteral(
         "INSERT INTO tracks (path, mtime, title, artist, album, album_artist, album_key,"
-        "                    track_no, disc_no, duration_ms, cover_path)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+        "                    track_no, disc_no, duration_ms, cover_path, track_total, release_type)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
         " ON CONFLICT(path) DO UPDATE SET mtime=excluded.mtime, title=excluded.title,"
         "   artist=excluded.artist, album=excluded.album, album_artist=excluded.album_artist,"
         "   album_key=excluded.album_key, track_no=excluded.track_no, disc_no=excluded.disc_no,"
-        "   duration_ms=excluded.duration_ms, cover_path=excluded.cover_path"));
+        "   duration_ms=excluded.duration_ms, cover_path=excluded.cover_path,"
+        "   track_total=excluded.track_total, release_type=excluded.release_type"));
 
     QSet<QString> seen;
     QHash<QString, QString> dirCoverCache;
@@ -112,7 +113,10 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
             const QString artist = t.artist.isEmpty() ? QStringLiteral("Unknown artist") : t.artist;
             // A song without an album tag is a "single": its own entry keyed by path,
             // so untagged downloads don't all collapse into one "Unknown album".
-            const QString album = t.album;
+            // Some downloaders tag albums as "Album - <name>".
+            static const QRegularExpression albumPrefix(QStringLiteral("^album\\s+-\\s+(?=\\S)"),
+                                                        QRegularExpression::CaseInsensitiveOption);
+            const QString album = QString(t.album).remove(albumPrefix);
             const QString albumArtist = t.albumArtist.isEmpty() ? artist : t.albumArtist;
             const QString albumKey = album.isEmpty()
                 ? QStringLiteral("single") + QChar(0x1f) + path
@@ -147,6 +151,8 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
             upsert.addBindValue(t.discNo);
             upsert.addBindValue(t.durationMs);
             upsert.addBindValue(coverPath);
+            upsert.addBindValue(t.trackTotal);
+            upsert.addBindValue(t.releaseType);
             upsert.exec();
         }
     }
@@ -308,14 +314,15 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
 {
     QSqlQuery q(Database::open(QStringLiteral("main")));
     q.prepare(QStringLiteral("SELECT path, title, artist, album, album_artist, duration_ms,"
-                             "       track_no, cover_path"
+                             "       track_no, cover_path, track_total, release_type"
                              " FROM tracks WHERE album_key = ?"
                              " ORDER BY disc_no, track_no, path"));
     q.addBindValue(albumKey);
     q.exec();
 
     QVariantList tracks;
-    QString album, albumArtist, cover;
+    QString album, albumArtist, cover, releaseType;
+    int trackTotal = 0;
     qint64 totalMs = 0;
     while (q.next()) {
         const qint64 ms = q.value(5).toLongLong();
@@ -326,6 +333,9 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
         }
         if (cover.isEmpty())
             cover = q.value(7).toString();
+        trackTotal = qMax(trackTotal, q.value(8).toInt());
+        if (releaseType.isEmpty())
+            releaseType = q.value(9).toString();
         tracks.append(QVariantMap{{QStringLiteral("path"), q.value(0)},
                                   {QStringLiteral("title"), q.value(1)},
                                   {QStringLiteral("artist"), q.value(2)},
@@ -344,11 +354,12 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
         t = m;
     }
 
-    const bool single = album.isEmpty();
+    const QString firstTitle = tracks.first().toMap().value(QStringLiteral("title")).toString();
+    const bool single = AlbumModel::isSingle(album, int(tracks.size()), firstTitle, trackTotal, releaseType);
     return {
         {QStringLiteral("key"), albumKey},
         {QStringLiteral("isSingle"), single},
-        {QStringLiteral("title"), single ? tracks.first().toMap().value(QStringLiteral("title")) : album},
+        {QStringLiteral("title"), album.isEmpty() ? firstTitle : album},
         {QStringLiteral("artist"), albumArtist},
         {QStringLiteral("cover"), coverUrl},
         {QStringLiteral("totalMs"), totalMs},

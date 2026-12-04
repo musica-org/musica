@@ -51,6 +51,14 @@ QSqlDatabase open(const QString &connectionName)
         q.exec(QStringLiteral("UPDATE tracks SET mtime = -1"));
         q.exec(QStringLiteral("PRAGMA user_version = 2"));
     }
+    if (version < 3) {
+        // v3: track total and release type, to tell singles from albums; and
+        // album tags lose a downloader's "Album - " prefix. Re-read every file.
+        q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN track_total INTEGER"));
+        q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN release_type TEXT"));
+        q.exec(QStringLiteral("UPDATE tracks SET mtime = -1"));
+        q.exec(QStringLiteral("PRAGMA user_version = 3"));
+    }
     return db;
 }
 

@@ -12,6 +12,8 @@ struct TrackTags
     QString albumArtist;
     int trackNo = 0;
     int discNo = 0;
+    int trackTotal = 0;  ///< tracks on the release ("3/12" or a TRACKTOTAL tag), 0 = unknown
+    QString releaseType; ///< lowercase release type (MusicBrainz), e.g. "single", "album; live"
     qint64 durationMs = 0;
     QByteArray coverData; ///< embedded picture, encoded (JPEG/PNG)
 };

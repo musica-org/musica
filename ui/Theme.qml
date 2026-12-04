@@ -38,7 +38,7 @@ QtObject {
     readonly property int coverSize: 177
     readonly property int coverGapX: 55
     readonly property int coverGapY: 38
-    readonly property int captionHeight: 64        // title / album / artist under grid covers
+    readonly property int captionHeight: 64        // caption lines under grid covers
     readonly property int listCoverSize: 142
     readonly property int listRowPitch: 167
 }

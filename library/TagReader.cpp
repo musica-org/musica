@@ -27,9 +27,25 @@ QString tag(AVFormatContext *fmt, AVStream *audio, const char *key)
     return {};
 }
 
+/// The first of `keys` that is set.
+QString anyTag(AVFormatContext *fmt, AVStream *audio, std::initializer_list<const char *> keys)
+{
+    for (const char *key : keys) {
+        const QString v = tag(fmt, audio, key);
+        if (!v.isEmpty())
+            return v;
+    }
+    return {};
+}
+
 int leadingNumber(const QString &s) // "3/12" -> 3
 {
     return s.section(QLatin1Char('/'), 0, 0).trimmed().toInt();
+}
+
+int totalAfterSlash(const QString &s) // "3/12" -> 12
+{
+    return s.section(QLatin1Char('/'), 1, 1).trimmed().toInt();
 }
 
 } // namespace
@@ -60,7 +76,14 @@ bool read(const QString &path, TrackTags &out)
     out.albumArtist = tag(fmt, audio, "album_artist");
     if (out.albumArtist.isEmpty())
         out.albumArtist = tag(fmt, audio, "albumartist");
-    out.trackNo = leadingNumber(tag(fmt, audio, "track"));
+    const QString track = tag(fmt, audio, "track");
+    out.trackNo = leadingNumber(track);
+    out.trackTotal = totalAfterSlash(track);
+    if (out.trackTotal <= 0)
+        out.trackTotal = anyTag(fmt, audio, {"tracktotal", "totaltracks"}).toInt();
+    // Picard writes RELEASETYPE (Vorbis, APE) or "MusicBrainz Album Type" (ID3, MP4).
+    out.releaseType = anyTag(fmt, audio, {"releasetype", "MusicBrainz Album Type", "musicbrainz_albumtype"})
+                          .toLower();
     out.discNo = leadingNumber(tag(fmt, audio, "disc"));
 
     if (audio->duration != AV_NOPTS_VALUE)

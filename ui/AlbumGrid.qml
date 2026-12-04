@@ -3,7 +3,7 @@ import Musica.Core
 
 // Album cover grid (Figma: Rectangle 4–18). 177px covers, 55px column gap,
 // centered horizontally; the column count follows the window width.
-// Under each cover: first song title, then album, then artist.
+// Under each cover: the album's name (a single's song name), then the artist.
 Item {
     id: root
 
@@ -34,8 +34,6 @@ Item {
             required property string albumKey
             required property string title
             required property string artist
-            required property string firstTrackTitle
-            required property bool isSingle
             required property url cover
 
             width: grid.cellWidth
@@ -58,18 +56,10 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: cell.firstTrackTitle
+                    text: cell.title
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: parent.width
-                    text: cell.isSingle ? "single" : cell.title
-                    color: Theme.textSecondary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 14
                     elide: Text.ElideRight
                 }
                 Text {
