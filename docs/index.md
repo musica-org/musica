@@ -10,6 +10,9 @@ in C++ with Qt Quick (QML), FFmpeg decoding and a SQLite library.
 - `ui/`: QML views and components (not covered by Doxygen)
 - `platform/`: per-OS integration
 
+## Current progress
+What's done, in progress and not started: see @ref progress.
+
 ## Build plans
 The step-by-step plans are under **Related Pages**, starting with
 `docs/steps/01-first-window.md`.

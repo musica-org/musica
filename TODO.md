@@ -18,5 +18,7 @@
 - [ ] Options tabs: themes, plugins, updates
 
 ## Reminders
+- [ ] Stylize the shit out of the Doxygen docs (custom CSS, header and footer,
+      Neutral Sans, Musica colors and icon, so they look like the app)
 - [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
 - [X] Confirm Neutral Sans's license (the font files carry none)
