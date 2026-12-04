@@ -6,7 +6,7 @@ import QtQuick
 Item {
     id: root
 
-    readonly property url repositoryUrl: "https://github.com/anesth3siaaa/musica-mp3"
+    readonly property url repositoryUrl: "https://github.com/musica-org/musica"
     readonly property string signature:
         "made with <font color=\"#c93b3b\">&lt;3</font>"
     // At small window sizes the signature moves from the bottom-right corner to

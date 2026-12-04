@@ -3,7 +3,7 @@ The header comments now show up in the docs, and I've added a GitHub Actions wor
 **Showing it on GitHub:** GitHub won't render Doxygen HTML in the repo view, so you host it on GitHub Pages instead:
 1. Commit and push to `master`.
 2. One-time setup: on the repo page go to **Settings → Pages → Source: "GitHub Actions"**.
-3. The `docs` workflow then runs Doxygen on every push to `master` and deploys the result. The site will be at **https://anesth3siaaa.github.io/musica-mp3/**. Your repo is public, so Pages is free.
+3. The `docs` workflow then runs Doxygen on every push to `master` and deploys the result. The site will be at **https://musica-org.github.io/musica/**. Your repo is public, so Pages is free.
 4. Optional: in the repo's About panel (the gear icon), set that URL as the website so it appears at the top of the repo.
 
 **What changed:**
