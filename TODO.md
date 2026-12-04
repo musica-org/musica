@@ -12,7 +12,7 @@
 
 ### Windows port (see `docs/windows.md`)
 - [x] FFmpeg from vcpkg, CMake presets, MSVC /utf-8, deploy step, CI zip
-- [ ] First green run of the `windows` workflow
+- [x] First green run of the `windows` workflow
 - [ ] Build and run on the Windows partition; go through the app
       (frameless window, fonts, playback, playlists, trash, hotkeys)
 - [ ] Windows-specific bits still to do: media keys, tray, installer
