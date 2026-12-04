@@ -19,6 +19,7 @@ Item {
         id: menu
         property string path
         deleteLabel: "delete playlist"
+        metadataEntry: false
         onDeleteRequested: deletePopup.ask(path)
     }
     DeletePlaylistPopup { id: deletePopup }

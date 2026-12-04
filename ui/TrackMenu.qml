@@ -26,7 +26,10 @@ Menu {
     // An empty playlist has nothing to play or add: only its delete entry shows.
     readonly property bool hasTracks: queueTracks.length > 0
 
-    readonly property bool singleSong: queueTracks.length === 1
+    /// Off where the menu is for a whole playlist: one song in it doesn't
+    /// make the playlist a song.
+    property bool metadataEntry: true
+    readonly property bool singleSong: metadataEntry && queueTracks.length === 1
 
     // Opens at the mouse with the given tracks.
     function openFor(playTracks, playIndex, queueTracks, playLabel) {
