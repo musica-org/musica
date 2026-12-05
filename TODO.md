@@ -12,7 +12,19 @@
 
 ### Windows port (see `docs/windows.md`)
 - [x] FFmpeg from vcpkg, CMake presets, MSVC /utf-8, deploy step, CI zip
-- [x] First green run of the `windows` workflow
+- [x] First green run of the `windows` workflow (2026-12-04, run 47407207336,
+      zip `musica-windows-x64` in its Artifacts). Took two fixes:
+  - [x] Link swresample: Qt's FindFFMPEG.cmake only finds avcodec, avformat
+        and avutil, so FFmpeg's libraries are looked up directly (`0a3b4dc`)
+  - [x] `cmake --install` needs an absolute `--prefix`: Qt's deploy script
+        refuses a relative one ("Given qt.conf path is not an absolute path");
+        fixed in the workflow and `docs/windows.md` (`326b4fc`)
+- [ ] CI warning: `ilammy/msvc-dev-cmd@v1` targets Node 20 (deprecated, forced
+      onto Node 24); bump or replace it when a newer version is out
+- [ ] Move CI to Qt 6.12 once aqtinstall can read the new download layout
+      (pinned to 6.10.2 in `windows.yml`, see the comment there)
+- [ ] Local Windows build setup: only CMake is installed so far; still need
+      VS Build Tools (MSVC), Ninja, Qt 6.10.2 + qtmultimedia, vcpkg
 - [ ] Build and run on the Windows partition; go through the app
       (frameless window, fonts, playback, playlists, trash, hotkeys)
 - [ ] Windows-specific bits still to do: media keys, tray, installer
