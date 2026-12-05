@@ -29,8 +29,11 @@
       installs to `dist\musica` and the window opens (2026-12-05)
 - [ ] Go through the app on Windows (frameless window, fonts, playback,
       playlists, trash, hotkeys)
-- [ ] Default paths per OS (library, database, playlists, settings): check
-      they don't depend on the dev build or the current user's folders
+- [x] Default paths per OS (`app/Paths.h`): one `Musica` folder instead of
+      `Musica/Musica`, Windows data in Local (not Roaming), settings.ini on
+      every OS, old files moved over on first start (checked on Windows)
+- [ ] Check that move on Linux (`~/.local/share/Musica/Musica`,
+      `~/.config/Musica/Musica.conf`) with the real library
 - [ ] Maybe drop Qt Multimedia's own FFmpeg (`ffmpegmediaplugin.dll`, the
       `*-61` DLLs) from the deploy: Musica decodes with its own FFmpeg
 - [ ] Windows-specific bits still to do: media keys, tray, installer

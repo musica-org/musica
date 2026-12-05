@@ -6,7 +6,7 @@
 #include <QDebug>
 #include <QMediaDevices>
 #include <QRandomGenerator>
-#include <QSettings>
+#include "app/Paths.h"
 #include <QtMultimedia/qaudio.h> // QAudio (Qt 6.5+; an alias of QtAudio from 6.7)
 
 #include <algorithm>
@@ -22,7 +22,7 @@ Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this
     m_positionTimer.setInterval(200);
     connect(&m_positionTimer, &QTimer::timeout, this, &Player::positionChanged);
 
-    QSettings settings;
+    Settings settings;
     if (settings.contains(key("volumeMax"))) {
         // Earlier versions saved a slider maximum and an absolute volume under it.
         const qreal max = qBound(0.1, settings.value(key("volumeMax")).toReal(), 1.0);
@@ -108,7 +108,7 @@ void Player::setVolume(qreal v)
     if (qFuzzyCompare(v + 1, m_volume + 1))
         return;
     m_volume = v;
-    QSettings().setValue(key("volume"), v);
+    Settings().setValue(key("volume"), v);
     applyVolume();
     emit volumeChanged();
 }
@@ -119,7 +119,7 @@ void Player::setGlobalVolume(qreal v)
     if (qFuzzyCompare(v, m_globalVolume))
         return;
     m_globalVolume = v;
-    QSettings().setValue(key("globalVolume"), v);
+    Settings().setValue(key("globalVolume"), v);
     applyVolume();
     emit volumeChanged();
 }
@@ -136,7 +136,7 @@ void Player::setCrossfade(bool on)
     if (on == m_crossfade)
         return;
     m_crossfade = on;
-    QSettings().setValue(key("crossfade"), on);
+    Settings().setValue(key("crossfade"), on);
     applyCrossfade();
     emit crossfadeChanged();
 }
@@ -147,7 +147,7 @@ void Player::setCrossfadeSeconds(qreal sec)
     if (qFuzzyCompare(sec + 1, m_crossfadeSeconds + 1))
         return;
     m_crossfadeSeconds = sec;
-    QSettings().setValue(key("crossfadeSeconds"), sec);
+    Settings().setValue(key("crossfadeSeconds"), sec);
     applyCrossfade();
     emit crossfadeChanged();
 }
@@ -174,7 +174,7 @@ void Player::setOutputDevice(const QString &id)
     if (id == m_outputDevice)
         return;
     m_outputDevice = id;
-    QSettings().setValue(key("outputDevice"), id);
+    Settings().setValue(key("outputDevice"), id);
     m_engine->setPreferredDevice(id.toUtf8());
     emit outputDevicesChanged();
 }
@@ -184,7 +184,7 @@ void Player::setShuffle(bool on)
     if (on == m_shuffle)
         return;
     m_shuffle = on;
-    QSettings().setValue(playbackKey("shuffle"), on);
+    Settings().setValue(playbackKey("shuffle"), on);
     if (hasTrack()) {
         if (on)
             shuffleQueue();
@@ -199,7 +199,7 @@ void Player::setRepeat(RepeatMode mode)
     if (mode == m_repeat)
         return;
     m_repeat = mode;
-    QSettings().setValue(playbackKey("repeat"), int(mode));
+    Settings().setValue(playbackKey("repeat"), int(mode));
     updateNext(); // the preloaded song may change (wrap around, or the same song again)
     emit repeatChanged();
 }

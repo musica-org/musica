@@ -58,7 +58,8 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ./build/musica
 ```
-Library DB: `$XDG_DATA_HOME/Musica/Musica/library.db` (Linux). Covers cache: `$XDG_CACHE_HOME/Musica/Musica/covers/`.
+Library DB: `$XDG_DATA_HOME/Musica/library.db` (Linux). Covers cache: `$XDG_CACHE_HOME/Musica/covers/`.
+Settings: `$XDG_CONFIG_HOME/Musica/settings.ini`. All OSes: see `app/Paths.h`.
 
 ## Next steps (candidates for step 02)
 - Settings screen from Figma (folders management first).

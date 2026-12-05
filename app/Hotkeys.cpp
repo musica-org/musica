@@ -1,7 +1,7 @@
 #include "app/Hotkeys.h"
 
 #include <QKeySequence>
-#include <QSettings>
+#include "app/Paths.h"
 
 namespace {
 QString key(const QString &id) { return QStringLiteral("hotkeys/") + id; }
@@ -29,7 +29,7 @@ const QList<Hotkeys::Action> &Hotkeys::actionList()
 
 Hotkeys::Hotkeys(QObject *parent) : QObject(parent)
 {
-    QSettings settings;
+    Settings settings;
     for (const Action &a : actionList()) {
         const QString id = QLatin1String(a.id);
         m_bindings.insert(id, settings.value(key(id), QLatin1String(a.defaultSequence)).toString());
@@ -123,7 +123,7 @@ bool Hotkeys::isDefault(const QString &id) const
 
 void Hotkeys::save(const QString &id)
 {
-    QSettings settings;
+    Settings settings;
     if (isDefault(id))
         settings.remove(key(id));
     else
@@ -164,6 +164,6 @@ void Hotkeys::resetAll()
 {
     for (const Action &a : actionList())
         m_bindings.insert(QLatin1String(a.id), QLatin1String(a.defaultSequence));
-    QSettings().remove(QStringLiteral("hotkeys"));
+    Settings().remove(QStringLiteral("hotkeys"));
     emit bindingsChanged();
 }

@@ -1,18 +1,16 @@
 #include "library/Database.h"
 
-#include <QDir>
+#include "app/Paths.h"
+
 #include <QSqlError>
 #include <QSqlQuery>
-#include <QStandardPaths>
 #include <QDebug>
 
 namespace Database {
 
 QString path()
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QDir().mkpath(dir);
-    return dir + QStringLiteral("/library.db");
+    return Paths::dataDir() + QStringLiteral("/library.db");
 }
 
 QSqlDatabase open(const QString &connectionName)

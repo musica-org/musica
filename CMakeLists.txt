@@ -38,6 +38,8 @@ endif()
 qt_add_executable(musica
     app/main.cpp
     app/Hotkeys.h          app/Hotkeys.cpp
+    app/Paths.h            app/Paths.cpp
+    platform/LegacySettings.h platform/LegacySettings.cpp
     audio/Decoder.h        audio/Decoder.cpp
     audio/AudioEngine.h    audio/AudioEngine.cpp
     audio/Player.h         audio/Player.cpp

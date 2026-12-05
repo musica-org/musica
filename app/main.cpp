@@ -2,6 +2,7 @@
 #include "library/Library.h"
 #include "library/Playlists.h"
 #include "app/Hotkeys.h"
+#include "app/Paths.h"
 
 #include <QDirIterator>
 #include <QFont>
@@ -9,6 +10,8 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QUrl>
 #include <QQmlEngine>
 
 extern "C" {
@@ -18,9 +21,10 @@ extern "C" {
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setOrganizationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    // Data, cache and settings locations; moves files from older versions.
+    Paths::init();
     // Wayland matches the window to platform/linux/musica.desktop by this name
     // to pick the icon; X11, Windows and some Wayland desktops use the window
     // icon directly.
@@ -47,6 +51,10 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
     QQmlApplicationEngine engine;
+    // For the Settings element in Main.qml: without a location it would use the
+    // OS-native store under an unknown organization.
+    engine.rootContext()->setContextProperty(QStringLiteral("musicaSettingsFile"),
+                                             QUrl::fromLocalFile(Paths::settingsFile()));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
     engine.loadFromModule("Musica", "Main");

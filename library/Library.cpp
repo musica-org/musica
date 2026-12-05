@@ -12,7 +12,7 @@
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
-#include <QSettings>
+#include "app/Paths.h"
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QtConcurrent>
@@ -51,8 +51,7 @@ const QStringList kCoverNames = {
 
 QString coverCacheDir()
 {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
-                        + QStringLiteral("/covers");
+    const QString dir = Paths::cacheDir() + QStringLiteral("/covers");
     QDir().mkpath(dir);
     return dir;
 }
@@ -197,7 +196,7 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
 
     const QString defaultMusic =
         QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
-    m_albumsFolder = QSettings().value(settingsKeyAlbumsFolder(), defaultMusic).toString();
+    m_albumsFolder = Settings().value(settingsKeyAlbumsFolder(), defaultMusic).toString();
 
     loadFolders();
     m_albums->reload();
@@ -295,7 +294,7 @@ void Library::setAlbumsFolder(const QUrl &folder)
     if (path.isEmpty() || !QFileInfo(path).isDir() || path == m_albumsFolder)
         return;
     m_albumsFolder = path;
-    QSettings().setValue(settingsKeyAlbumsFolder(), path);
+    Settings().setValue(settingsKeyAlbumsFolder(), path);
     loadFolders();
     rescan();
 }

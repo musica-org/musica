@@ -41,6 +41,7 @@ Window {
 
     Settings {
         id: appSettings
+        location: musicaSettingsFile   // app/Paths.h, set in main.cpp
         category: "ui"
         property int startupTab: 0     // 0 = albums, 1 = playlists
         property int libraryView: 0    // 0 = grid, 1 = list
