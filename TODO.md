@@ -23,10 +23,16 @@
       onto Node 24); bump or replace it when a newer version is out
 - [ ] Move CI to Qt 6.12 once aqtinstall can read the new download layout
       (pinned to 6.10.2 in `windows.yml`, see the comment there)
-- [ ] Local Windows build setup: only CMake is installed so far; still need
-      VS Build Tools (MSVC), Ninja, Qt 6.10.2 + qtmultimedia, vcpkg
-- [ ] Build and run on the Windows partition; go through the app
-      (frameless window, fonts, playback, playlists, trash, hotkeys)
+- [x] Local Windows build setup: VS 2022 Build Tools, Ninja, Qt 6.10.2 +
+      qtmultimedia (aqtinstall, `C:\Qt`), vcpkg 2026.10.16
+- [x] Build and run on the Windows partition: `windows-release` builds,
+      installs to `dist\musica` and the window opens (2026-12-05)
+- [ ] Go through the app on Windows (frameless window, fonts, playback,
+      playlists, trash, hotkeys)
+- [ ] Default paths per OS (library, database, playlists, settings): check
+      they don't depend on the dev build or the current user's folders
+- [ ] Maybe drop Qt Multimedia's own FFmpeg (`ffmpegmediaplugin.dll`, the
+      `*-61` DLLs) from the deploy: Musica decodes with its own FFmpeg
 - [ ] Windows-specific bits still to do: media keys, tray, installer
 
 ### Still waiting from earlier
