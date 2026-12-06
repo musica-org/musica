@@ -15,6 +15,39 @@ QString avError(int code)
     av_strerror(code, buf, sizeof(buf));
     return QString::fromUtf8(buf);
 }
+
+/// The first number in tag `key` ("-6.20 dB", "0.988"), looking in the
+/// stream's tags first (Ogg, Opus keep them there) and then the file's.
+/// Tag names are matched case-insensitively. NaN if missing.
+double tagNumber(const AVFormatContext *fmt, const AVStream *st, const char *key)
+{
+    for (const AVDictionary *dict : {st->metadata, fmt->metadata}) {
+        const AVDictionaryEntry *e = av_dict_get(dict, key, nullptr, 0);
+        if (!e)
+            continue;
+        bool ok = false;
+        const double v = QString::fromUtf8(e->value).trimmed().section(QLatin1Char(' '), 0, 0).toDouble(&ok);
+        if (ok && std::isfinite(v))
+            return v;
+    }
+    return NAN;
+}
+
+ReplayGainTags readReplayGain(const AVFormatContext *fmt, const AVStream *st)
+{
+    ReplayGainTags rg;
+    rg.trackGain = tagNumber(fmt, st, "REPLAYGAIN_TRACK_GAIN");
+    rg.trackPeak = tagNumber(fmt, st, "REPLAYGAIN_TRACK_PEAK");
+    rg.albumGain = tagNumber(fmt, st, "REPLAYGAIN_ALBUM_GAIN");
+    rg.albumPeak = tagNumber(fmt, st, "REPLAYGAIN_ALBUM_PEAK");
+    // Opus (RFC 7845): Q7.8 dB relative to -23 LUFS; +5 dB reaches the
+    // ReplayGain reference. No peaks there.
+    if (std::isnan(rg.trackGain))
+        rg.trackGain = tagNumber(fmt, st, "R128_TRACK_GAIN") / 256.0 + 5.0;
+    if (std::isnan(rg.albumGain))
+        rg.albumGain = tagNumber(fmt, st, "R128_ALBUM_GAIN") / 256.0 + 5.0;
+    return rg;
+}
 } // namespace
 
 Decoder::~Decoder()
@@ -71,6 +104,8 @@ bool Decoder::open(const QString &path, int outRate, int outChannels, AVSampleFo
     m_packet = av_packet_alloc();
     m_frame = av_frame_alloc();
 
+    m_replayGain = readReplayGain(m_fmt, st);
+
     if (st->duration != AV_NOPTS_VALUE)
         m_durationMs = av_rescale_q(st->duration, st->time_base, AVRational{1, 1000});
     else if (m_fmt->duration != AV_NOPTS_VALUE)
@@ -90,6 +125,7 @@ void Decoder::close()
     m_stream = -1;
     m_flushing = false;
     m_durationMs = 0;
+    m_replayGain = {};
 }
 
 bool Decoder::decodeNext(QByteArray &out)

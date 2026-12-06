@@ -6,6 +6,7 @@
 #include <QAudioFormat>
 #include <QObject>
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <memory>
@@ -24,12 +25,21 @@ class PcmStream;
 ///   in the same audio callback, with no silence in between.
 /// - Crossfade: over the last `crossfadeMs` of a song, it fades out while the
 ///   next song fades in (equal-power curve, so loudness stays even).
+/// - ReplayGain: each song is scaled by its own gain while mixing, so it also
+///   holds during a crossfade.
+/// - Equalizer: 10 peaking filters on the mixed output.
 /// - Everything is decoded to interleaved stereo float at the device rate, and
 ///   converted to 16-bit at the very end if the device needs it.
 class AudioEngine : public QObject
 {
     Q_OBJECT
 public:
+    enum ReplayGainMode { ReplayGainOff, ReplayGainTrack, ReplayGainAlbum };
+    static constexpr int kEqBands = 10;
+    /// Band centres in Hz: 31 Hz … 16 kHz, an octave apart.
+    static constexpr std::array<float, kEqBands> kEqFrequencies{31.25f, 62.5f, 125, 250, 500,
+                                                                1000, 2000, 4000, 8000, 16000};
+
     explicit AudioEngine(QObject *parent = nullptr);
     ~AudioEngine() override;
 
@@ -48,10 +58,17 @@ public:
     /// Device id ("" = follow the system default). Falls back to the default if
     /// the device isn't connected, and switches back when it returns.
     void setPreferredDevice(const QByteArray &id);
+    /// Applies at once, also to the song playing.
+    void setReplayGainMode(ReplayGainMode mode);
+    /// `gainsDb`: one per band, -12..12. Off, or all 0, skips the filters.
+    void setEqualizer(bool enabled, const std::array<float, kEqBands> &gainsDb);
 
     bool isPlaying() const { return m_playing; }
     qint64 positionMs() const;
     qint64 durationMs() const;
+    /// The ReplayGain applied to the current song, in dB (after the peak
+    /// limit); NaN when it has no tags or ReplayGain is off.
+    double currentReplayGainDb() const;
 
 signals:
     /// The preloaded next song took over (gapless or after a crossfade).
@@ -74,6 +91,9 @@ private:
         bool retired = false; ///< finished song, waiting for the thread to close it
         quint64 epoch = 0;    ///< bumped on seek/reopen; stale decoded chunks are dropped
         qint64 durationMs = 0;
+        ReplayGainTags replayGain; ///< copied from the decoder when opened
+        float gain = 1.0f;         ///< linear ReplayGain factor
+        double gainDb = NAN;       ///< the same in dB; NaN = none applied
         qsizetype bufferedFrames() const { return (buffer.size() - readOffset) / qsizetype(sizeof(float) * 2); }
         void reset()
         {
@@ -83,10 +103,30 @@ private:
             readOffset = 0;
             open = eof = retired = false;
             durationMs = 0;
+            replayGain = {};
+            gain = 1.0f;
+            gainDb = NAN;
             ++epoch;
         }
     };
 
+    /// One peaking filter per band, per channel (transposed direct form II).
+    struct Equalizer
+    {
+        struct Band
+        {
+            double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+            double z1[2] = {}, z2[2] = {};
+        };
+        std::array<Band, kEqBands> bands;
+        float preamp = 1.0f; ///< lowers the output by the largest boost
+        bool active = false;
+        void design(bool enabled, const std::array<float, kEqBands> &gainsDb, int sampleRate);
+        void process(float *interleaved, qsizetype frames);
+    };
+
+    /// Sets the slot's gain from its tags and m_replayGainMode (under m_mutex).
+    void updateGain(Slot &slot) const;
     qint64 readPcm(char *data, qint64 maxSize);
     void decodeLoop();
     void startDecoder();
@@ -122,6 +162,13 @@ private:
     qsizetype m_nextConsumed = 0;   ///< frames of the next song already played (fading in)
     qint64 m_framesPlayed = 0;
     std::atomic<int> m_crossfadeMs{0};
+    ReplayGainMode m_replayGainMode = ReplayGainTrack;
+    bool m_eqEnabled = false;
+    std::array<float, kEqBands> m_eqGains{};
+    bool m_eqDirty = true; ///< the audio thread redesigns the filters
+
+    // Audio thread only
+    Equalizer m_eq;
 
     bool m_playing = false;
     bool m_loaded = false;

@@ -60,6 +60,10 @@ void AudioEngine::setupOutput()
         m_int16Output = true;
     }
     m_bytesPerFrame = m_format.bytesPerFrame();
+    {
+        std::lock_guard lock(m_mutex);
+        m_eqDirty = true; // the filters depend on the sample rate
+    }
 
     delete m_sink;
     m_sink = new QAudioSink(m_device, m_format, this);
@@ -119,6 +123,116 @@ void AudioEngine::setVolume(qreal linear)
     m_sink->setVolume(m_volume);
 }
 
+void AudioEngine::setReplayGainMode(ReplayGainMode mode)
+{
+    std::lock_guard lock(m_mutex);
+    m_replayGainMode = mode;
+    updateGain(*m_cur);
+    updateGain(*m_next);
+}
+
+void AudioEngine::updateGain(Slot &slot) const
+{
+    const ReplayGainTags &rg = slot.replayGain;
+    double db = NAN, peak = NAN;
+    if (m_replayGainMode == ReplayGainAlbum && !std::isnan(rg.albumGain)) {
+        db = rg.albumGain;
+        peak = rg.albumPeak;
+    } else if (m_replayGainMode != ReplayGainOff) {
+        // Track mode, or album mode on a song without an album gain; and
+        // the other way round.
+        db = !std::isnan(rg.trackGain) ? rg.trackGain : rg.albumGain;
+        peak = !std::isnan(rg.trackGain) ? rg.trackPeak : rg.albumPeak;
+    }
+    if (std::isnan(db)) {
+        slot.gain = 1.0f;
+        slot.gainDb = NAN;
+        return;
+    }
+    double linear = std::pow(10.0, db / 20.0);
+    if (peak > 0 && linear * peak > 1.0)
+        linear = 1.0 / peak; // keep the loudest sample under full scale
+    slot.gain = float(linear);
+    slot.gainDb = 20.0 * std::log10(linear);
+}
+
+double AudioEngine::currentReplayGainDb() const
+{
+    std::lock_guard lock(m_mutex);
+    return m_cur->open ? m_cur->gainDb : NAN;
+}
+
+void AudioEngine::setEqualizer(bool enabled, const std::array<float, kEqBands> &gainsDb)
+{
+    std::lock_guard lock(m_mutex);
+    m_eqEnabled = enabled;
+    m_eqGains = gainsDb;
+    m_eqDirty = true;
+}
+
+void AudioEngine::Equalizer::design(bool enabled, const std::array<float, kEqBands> &gainsDb,
+                                    int sampleRate)
+{
+    const bool wasActive = active;
+    active = enabled && std::any_of(gainsDb.begin(), gainsDb.end(), [](float g) { return g != 0.0f; });
+    if (!active)
+        return;
+    if (!wasActive)
+        for (Band &b : bands) // stale state from the last time it was on
+            for (int c = 0; c < kChannels; ++c)
+                b.z1[c] = b.z2[c] = 0.0;
+
+    // Peaking EQ from the RBJ Audio EQ Cookbook, one octave wide (Q = √2).
+    // The state (z1, z2) is kept, so moving a slider doesn't click.
+    const double q = std::numbers::sqrt2;
+    float maxBoost = 0;
+    for (int i = 0; i < kEqBands; ++i) {
+        Band &b = bands[size_t(i)];
+        const double f = kEqFrequencies[size_t(i)];
+        const float g = gainsDb[size_t(i)];
+        maxBoost = std::max(maxBoost, g);
+        if (g == 0.0f || f >= sampleRate * 0.45) { // flat, or too close to Nyquist
+            b.b0 = 1, b.b1 = b.b2 = b.a1 = b.a2 = 0;
+            continue;
+        }
+        const double A = std::pow(10.0, g / 40.0);
+        const double w0 = 2 * std::numbers::pi * f / sampleRate;
+        const double alpha = std::sin(w0) / (2 * q);
+        const double cw = std::cos(w0);
+        const double a0 = 1 + alpha / A;
+        b.b0 = (1 + alpha * A) / a0;
+        b.b1 = -2 * cw / a0;
+        b.b2 = (1 - alpha * A) / a0;
+        b.a1 = -2 * cw / a0;
+        b.a2 = (1 - alpha / A) / a0;
+    }
+    preamp = float(std::pow(10.0, -maxBoost / 20.0));
+}
+
+void AudioEngine::Equalizer::process(float *interleaved, qsizetype frames)
+{
+    for (Band &b : bands) {
+        if (b.b0 == 1 && b.b1 == 0 && b.b2 == 0 && b.a1 == 0 && b.a2 == 0)
+            continue;
+        for (int c = 0; c < kChannels; ++c) {
+            double z1 = b.z1[c], z2 = b.z2[c];
+            for (qsizetype i = 0; i < frames; ++i) {
+                float &s = interleaved[i * kChannels + c];
+                const double x = s;
+                const double y = b.b0 * x + z1;
+                z1 = b.b1 * x - b.a1 * y + z2;
+                z2 = b.b2 * x - b.a2 * y;
+                s = float(y);
+            }
+            b.z1[c] = z1;
+            b.z2[c] = z2;
+        }
+    }
+    if (preamp != 1.0f)
+        for (qsizetype i = 0; i < frames * kChannels; ++i)
+            interleaved[i] *= preamp;
+}
+
 void AudioEngine::setCrossfadeMs(int ms)
 {
     m_crossfadeMs = std::max(0, ms);
@@ -147,6 +261,8 @@ bool AudioEngine::load(const QString &path)
     m_cur->eof = false;
     m_cur->retired = false;
     m_cur->durationMs = m_cur->decoder.durationMs();
+    m_cur->replayGain = m_cur->decoder.replayGain();
+    updateGain(*m_cur);
 
     m_nextRequest.clear();
     m_seekPending = false;
@@ -282,6 +398,8 @@ void AudioEngine::decodeLoop()
             slot->eof = !ok;
             slot->retired = false;
             slot->durationMs = ok ? slot->decoder.durationMs() : 0;
+            slot->replayGain = ok ? slot->decoder.replayGain() : ReplayGainTags{};
+            updateGain(*slot);
             ++slot->epoch;
             continue;
         }
@@ -338,9 +456,18 @@ qint64 AudioEngine::readPcm(char *data, qint64 maxSize)
     std::vector<float> out(size_t(frames) * kChannels, 0.0f);
     qsizetype produced = 0;
     const qsizetype fadeFrames = qsizetype(m_crossfadeMs.load()) * m_format.sampleRate() / 1000;
+    bool redesignEq = false;
+    bool eqEnabled = false;
+    std::array<float, kEqBands> eqGains{};
 
     {
         std::lock_guard lock(m_mutex);
+        if (m_eqDirty) {
+            redesignEq = true;
+            eqEnabled = m_eqEnabled;
+            eqGains = m_eqGains;
+            m_eqDirty = false;
+        }
         while (produced < frames && m_cur->open) {
             Slot &cur = *m_cur;
             Slot &next = *m_next;
@@ -358,11 +485,12 @@ qint64 AudioEngine::readPcm(char *data, qint64 maxSize)
                 const qsizetype nextAvail = next.bufferedFrames();
                 const float *a = reinterpret_cast<const float *>(cur.buffer.constData() + cur.readOffset);
                 const float *b = reinterpret_cast<const float *>(next.buffer.constData() + next.readOffset);
+                const float ga = cur.gain, gb = next.gain; // ReplayGain, per song
                 float *o = out.data() + produced * kChannels;
                 for (qsizetype i = 0; i < n; ++i) {
                     const double t = 1.0 - double(curAvail - i) / double(m_fadeTotal);
-                    const float gOut = float(std::cos(t * std::numbers::pi / 2));
-                    const float gIn = float(std::sin(t * std::numbers::pi / 2));
+                    const float gOut = float(std::cos(t * std::numbers::pi / 2)) * ga;
+                    const float gIn = float(std::sin(t * std::numbers::pi / 2)) * gb;
                     for (int c = 0; c < kChannels; ++c) {
                         const float in = i < nextAvail ? b[i * kChannels + c] : 0.0f;
                         o[i * kChannels + c] = a[i * kChannels + c] * gOut + in * gIn;
@@ -379,8 +507,13 @@ qint64 AudioEngine::readPcm(char *data, qint64 maxSize)
                 qsizetype n = std::min(frames - produced, curAvail);
                 if (canFade && !m_fading)
                     n = std::min(n, curAvail - fadeFrames);
-                std::memcpy(out.data() + produced * kChannels, cur.buffer.constData() + cur.readOffset,
-                            size_t(n * kFloatFrame));
+                const float *src = reinterpret_cast<const float *>(cur.buffer.constData() + cur.readOffset);
+                float *dst = out.data() + produced * kChannels;
+                if (cur.gain == 1.0f)
+                    std::memcpy(dst, src, size_t(n * kFloatFrame));
+                else
+                    for (qsizetype i = 0; i < n * kChannels; ++i)
+                        dst[i] = src[i] * cur.gain;
                 cur.readOffset += n * kFloatFrame;
                 m_framesPlayed += n;
                 produced += n;
@@ -409,12 +542,21 @@ qint64 AudioEngine::readPcm(char *data, qint64 maxSize)
     }
     m_cv.notify_all();
 
+    if (redesignEq)
+        m_eq.design(eqEnabled, eqGains, m_format.sampleRate());
+    if (m_eq.active)
+        m_eq.process(out.data(), frames);
+
     // Rest of the buffer (underrun or end) stays silent.
     if (m_int16Output) {
         auto *dst = reinterpret_cast<qint16 *>(data);
         for (size_t i = 0; i < out.size(); ++i)
             dst[i] = qint16(std::lround(std::clamp(out[i], -1.0f, 1.0f) * 32767.0f));
     } else {
+        // ReplayGain and the equalizer can push past full scale: clip here
+        // rather than let the device wrap or distort unpredictably.
+        for (float &s : out)
+            s = std::clamp(s, -1.0f, 1.0f);
         std::memcpy(data, out.data(), out.size() * sizeof(float));
     }
     return frames * m_bytesPerFrame;

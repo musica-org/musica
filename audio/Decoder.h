@@ -7,11 +7,23 @@ extern "C" {
 #include <libavutil/samplefmt.h>
 }
 
+#include <cmath>
+
 struct AVFormatContext;
 struct AVCodecContext;
 struct AVPacket;
 struct AVFrame;
 struct SwrContext;
+
+/// A song's ReplayGain tags, in dB relative to ReplayGain's -18 LUFS
+/// reference (NaN = not tagged). Peaks are linear, 1.0 = full scale.
+struct ReplayGainTags
+{
+    double trackGain = NAN;
+    double trackPeak = NAN;
+    double albumGain = NAN;
+    double albumPeak = NAN;
+};
 
 /// Decodes one audio file with FFmpeg and converts it to a fixed
 /// interleaved output format (sample rate / channels / sample format).
@@ -33,6 +45,8 @@ public:
     bool seek(qint64 ms);
 
     qint64 durationMs() const { return m_durationMs; }
+    /// Read when the file is opened.
+    ReplayGainTags replayGain() const { return m_replayGain; }
     QString errorString() const { return m_error; }
 
 private:
@@ -51,5 +65,6 @@ private:
     AVSampleFormat m_outFormat = AV_SAMPLE_FMT_FLT;
 
     qint64 m_durationMs = 0;
+    ReplayGainTags m_replayGain;
     QString m_error;
 };

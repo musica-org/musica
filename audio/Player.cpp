@@ -15,6 +15,26 @@
 namespace {
 QString key(const char *name) { return QStringLiteral("audio/") + QLatin1String(name); }
 QString playbackKey(const char *name) { return QStringLiteral("playback/") + QLatin1String(name); }
+
+using EqGains = std::array<float, AudioEngine::kEqBands>;
+
+/// Equalizer presets, 31 Hz … 16 kHz in dB. The first is the default.
+const QList<std::pair<QString, EqGains>> &eqPresets()
+{
+    static const QList<std::pair<QString, EqGains>> list = {
+        {QStringLiteral("flat"), {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral("bass boost"), {6, 5, 4, 2, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral("bass cut"), {-6, -5, -4, -2, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral("treble boost"), {0, 0, 0, 0, 0, 1, 2, 4, 5, 6}},
+        {QStringLiteral("vocal"), {-2, -2, -1, 1, 3, 4, 3, 1, 0, -1}},
+        {QStringLiteral("loudness"), {5, 4, 2, 0, -1, -1, 0, 2, 4, 5}},
+        {QStringLiteral("rock"), {4, 3, 2, 0, -1, -1, 0, 2, 3, 4}},
+        {QStringLiteral("electronic"), {5, 4, 1, 0, -2, 0, 1, 2, 4, 5}},
+        {QStringLiteral("classical"), {0, 0, 0, 0, 0, 0, -2, -3, -3, -4}},
+    };
+    return list;
+}
+const QString kCustomPreset = QStringLiteral("custom");
 }
 
 Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this))
@@ -37,8 +57,18 @@ Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this
     m_outputDevice = settings.value(key("outputDevice")).toString();
     m_shuffle = settings.value(playbackKey("shuffle"), false).toBool();
     m_repeat = RepeatMode(qBound(int(RepeatOff), settings.value(playbackKey("repeat"), 0).toInt(), int(RepeatOne)));
+    m_replayGain = qBound(0, settings.value(key("replayGain"), 1).toInt(), 2);
+    m_equalizer = settings.value(key("equalizer"), false).toBool();
+    m_equalizerPreset = settings.value(key("equalizerPreset"), eqPresets().first().first).toString();
+    const QVariantList gains = settings.value(key("equalizerGains")).toList();
+    for (int i = 0; i < AudioEngine::kEqBands && i < gains.size(); ++i)
+        m_equalizerGains[size_t(i)] = float(qBound(-12.0, gains[i].toReal(), 12.0));
     applyVolume();
     applyCrossfade();
+    m_engine->setReplayGainMode(AudioEngine::ReplayGainMode(m_replayGain));
+    applyEqualizer();
+    // The gain shown in options › audio follows the song.
+    connect(this, &Player::currentChanged, this, &Player::replayGainChanged);
     m_engine->setPreferredDevice(m_outputDevice.toUtf8());
 
     auto *devices = new QMediaDevices(this);
@@ -156,6 +186,82 @@ void Player::applyCrossfade()
 {
     // Off still means gapless: the next song is preloaded either way.
     m_engine->setCrossfadeMs(m_crossfade ? int(m_crossfadeSeconds * 1000) : 0);
+}
+
+void Player::setReplayGain(int mode)
+{
+    mode = qBound(0, mode, 2);
+    if (mode == m_replayGain)
+        return;
+    m_replayGain = mode;
+    Settings().setValue(key("replayGain"), mode);
+    m_engine->setReplayGainMode(AudioEngine::ReplayGainMode(mode));
+    emit replayGainChanged();
+}
+
+qreal Player::currentReplayGain() const
+{
+    return m_engine->currentReplayGainDb();
+}
+
+void Player::setEqualizer(bool on)
+{
+    if (on == m_equalizer)
+        return;
+    m_equalizer = on;
+    Settings().setValue(key("equalizer"), on);
+    applyEqualizer();
+    emit equalizerChanged();
+}
+
+QVariantList Player::equalizerGains() const
+{
+    QVariantList list;
+    for (float g : m_equalizerGains)
+        list.append(qreal(g));
+    return list;
+}
+
+QStringList Player::equalizerPresets() const
+{
+    QStringList names;
+    for (const auto &p : eqPresets())
+        names.append(p.first);
+    return names;
+}
+
+void Player::setEqualizerPreset(const QString &name)
+{
+    for (const auto &p : eqPresets()) {
+        if (p.first != name)
+            continue;
+        m_equalizerPreset = name;
+        m_equalizerGains = p.second;
+        applyEqualizer();
+        emit equalizerChanged();
+        return;
+    }
+}
+
+void Player::setEqualizerGain(int band, qreal db)
+{
+    if (band < 0 || band >= AudioEngine::kEqBands)
+        return;
+    const float g = float(qBound(-12.0, db, 12.0));
+    if (g == m_equalizerGains[size_t(band)])
+        return;
+    m_equalizerGains[size_t(band)] = g;
+    m_equalizerPreset = kCustomPreset;
+    applyEqualizer();
+    emit equalizerChanged();
+}
+
+void Player::applyEqualizer()
+{
+    Settings settings;
+    settings.setValue(key("equalizerGains"), equalizerGains());
+    settings.setValue(key("equalizerPreset"), m_equalizerPreset);
+    m_engine->setEqualizer(m_equalizer, m_equalizerGains);
 }
 
 QVariantList Player::outputDevices() const

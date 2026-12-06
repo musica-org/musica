@@ -4,6 +4,8 @@
 #include <QTimer>
 #include <QVariantList>
 
+#include <array>
+
 class AudioEngine;
 
 /// QML-facing playback controller: owns the play queue and drives AudioEngine.
@@ -34,6 +36,17 @@ class Player : public QObject
     /// [{ id, name }]; the first entry (id "") follows the system default.
     Q_PROPERTY(QVariantList outputDevices READ outputDevices NOTIFY outputDevicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY outputDevicesChanged)
+    /// 0 off, 1 track, 2 album (AudioEngine::ReplayGainMode).
+    Q_PROPERTY(int replayGain READ replayGain WRITE setReplayGain NOTIFY replayGainChanged)
+    /// The gain the playing song gets, in dB; NaN when it has no tags or
+    /// ReplayGain is off.
+    Q_PROPERTY(qreal currentReplayGain READ currentReplayGain NOTIFY replayGainChanged)
+    Q_PROPERTY(bool equalizer READ equalizer WRITE setEqualizer NOTIFY equalizerChanged)
+    /// 10 values in dB, -12..12, for 31 Hz … 16 kHz.
+    Q_PROPERTY(QVariantList equalizerGains READ equalizerGains NOTIFY equalizerChanged)
+    /// One of equalizerPresets, or "custom" once a band is moved by hand.
+    Q_PROPERTY(QString equalizerPreset READ equalizerPreset WRITE setEqualizerPreset NOTIFY equalizerChanged)
+    Q_PROPERTY(QStringList equalizerPresets READ equalizerPresets CONSTANT)
 
     // Play order, saved between runs.
     /// Shuffle: the current song moves to the top of the queue and the rest
@@ -75,6 +88,17 @@ public:
     QVariantList outputDevices() const;
     QString outputDevice() const { return m_outputDevice; }
     void setOutputDevice(const QString &id);
+    int replayGain() const { return m_replayGain; }
+    void setReplayGain(int mode);
+    qreal currentReplayGain() const;
+    bool equalizer() const { return m_equalizer; }
+    void setEqualizer(bool on);
+    QVariantList equalizerGains() const;
+    QString equalizerPreset() const { return m_equalizerPreset; }
+    void setEqualizerPreset(const QString &name);
+    QStringList equalizerPresets() const;
+    /// Moves one band (0 = 31 Hz); the preset becomes "custom".
+    Q_INVOKABLE void setEqualizerGain(int band, qreal db);
     bool shuffle() const { return m_shuffle; }
     void setShuffle(bool on);
     RepeatMode repeat() const { return m_repeat; }
@@ -107,6 +131,8 @@ signals:
     void volumeChanged();
     void crossfadeChanged();
     void outputDevicesChanged();
+    void replayGainChanged();
+    void equalizerChanged();
     void shuffleChanged();
     void repeatChanged();
     /// Emitted by playNext/addToQueue, for UI feedback.
@@ -130,6 +156,7 @@ private:
     void updateNext();
     void applyVolume();
     void applyCrossfade();
+    void applyEqualizer();
 
     AudioEngine *m_engine;
     QTimer m_positionTimer;
@@ -147,4 +174,8 @@ private:
     bool m_crossfade = false;
     qreal m_crossfadeSeconds = 2.0;
     QString m_outputDevice;
+    int m_replayGain = 1;
+    bool m_equalizer = false;
+    std::array<float, 10> m_equalizerGains{};
+    QString m_equalizerPreset;
 };
