@@ -10,8 +10,14 @@ beets, Picard, `rsgain`, …) wrote into the file, or, for songs without tags,
 the loudness Musica measured itself (see "Measuring" below).
 
 - **replaygain** row: dropdown with *off*, *track* (every song at the same
-  loudness) and *album* (albums keep their own quiet and loud songs; the album
-  gain moves the whole album together). Default: *track*.
+  loudness), *album* (albums keep their own quiet and loud songs; the album
+  gain moves the whole album together) and *global* (Musica decides: the album
+  gain while an album plays in order, the track gain when the queue mixes
+  songs). Default: *track*.
+- *global* counts a song as played in its album when shuffle is off and the
+  song before or after it in the queue has the same album name; singles never
+  are. It's worked out again whenever the queue changes, so turning shuffle on
+  switches the playing song to its track gain at once.
 - A song without the chosen gain uses the other one (album → track and back);
   a song with neither, and not measured (yet), plays unchanged. Under the
   dropdown: what the playing song gets ("this song: −6.2 dB", "this song isn't
@@ -67,7 +73,7 @@ Most downloaded music has no ReplayGain tags, so the library measures it:
 
 ## Settings
 Saved under `audio/` like the rest of the tab: `replayGain` (0 off, 1 track,
-2 album), `equalizer` (bool), `equalizerGains` (10 dB values),
+2 album, 3 global), `equalizer` (bool), `equalizerGains` (10 dB values),
 `equalizerPreset`.
 
 ## Out of scope
