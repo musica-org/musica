@@ -2,6 +2,8 @@
 
 #include "app/Paths.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QDebug>
@@ -56,6 +58,29 @@ QSqlDatabase open(const QString &connectionName)
         q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN release_type TEXT"));
         q.exec(QStringLiteral("UPDATE tracks SET mtime = -1"));
         q.exec(QStringLiteral("PRAGMA user_version = 3"));
+    }
+    if (version < 4) {
+        // v4: Paths::init() moved the cover thumbnails out of the old nested
+        // cache folder, but tracks still point at it. Re-aim every cover that
+        // is gone from its stored path but sits in today's covers folder.
+        const QDir covers(Paths::cacheDir() + QStringLiteral("/covers"));
+        QSqlQuery stale(db);
+        stale.exec(QStringLiteral("SELECT DISTINCT cover_path FROM tracks"
+                                  " WHERE cover_path IS NOT NULL AND cover_path <> ''"));
+        QSqlQuery fix(db);
+        fix.prepare(QStringLiteral("UPDATE tracks SET cover_path = ? WHERE cover_path = ?"));
+        db.transaction();
+        while (stale.next()) {
+            const QString old = stale.value(0).toString();
+            const QString moved = covers.filePath(QFileInfo(old).fileName());
+            if (!QFileInfo::exists(old) && QFileInfo::exists(moved)) {
+                fix.addBindValue(moved);
+                fix.addBindValue(old);
+                fix.exec();
+            }
+        }
+        db.commit();
+        q.exec(QStringLiteral("PRAGMA user_version = 4"));
     }
     return db;
 }
