@@ -27,8 +27,12 @@
       qtmultimedia (aqtinstall, `C:\Qt`), vcpkg 2026.10.16
 - [x] Build and run on the Windows partition: `windows-release` builds,
       installs to `dist\musica` and the window opens (2026-12-05)
-- [ ] Go through the app on Windows (frameless window, fonts, playback,
-      playlists, trash, hotkeys)
+- [x] Go through the app on Windows (frameless window, fonts, playback,
+      playlists, trash, hotkeys): all fine (2026-12-06)
+- [ ] Low priority: Win+Left/Right don't snap the frameless window to half
+      the screen (Win+Up/Down maximize and minimize fine). Probably needs the
+      native `WS_THICKFRAME` / `WS_MAXIMIZEBOX` styles kept on the window
+      under `platform/windows/`
 - [x] Default paths per OS (`app/Paths.h`): one `Musica` folder instead of
       `Musica/Musica`, Windows data in Local (not Roaming), settings.ini on
       every OS, old files moved over on first start (checked on Windows)
