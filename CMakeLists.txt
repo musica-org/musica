@@ -215,6 +215,13 @@ if(WIN32 OR APPLE)
         ${MUSICA_DEPLOY_OPTIONS})
     install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
 endif()
+# Musica's own license (MIT wants it in every copy) and the third-party credits:
+# next to bin/ in the Windows folder, in the usual doc folder on Linux.
+if(WIN32)
+    install(FILES LICENSE CREDITS.md DESTINATION .)
+elseif(UNIX AND NOT APPLE)
+    install(FILES LICENSE CREDITS.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
+endif()
 if(VCPKG_TOOLCHAIN)
     # FFmpeg's license travels with its DLLs (LGPL), see CREDITS.md.
     install(FILES "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/ffmpeg/copyright"
