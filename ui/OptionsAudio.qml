@@ -148,16 +148,20 @@ Flickable {
             anchors.verticalCenter: undefined
             y: rgBox.height + 6
             font.pixelSize: Theme.fontBody
+            // Songs without tags are measured in the background after a scan.
+            readonly property int songsLeft: Library.loudnessLeft
+            readonly property string progress: songsLeft > 0 ? " · measuring loudness, " + songsLeft
+                                                               + (songsLeft === 1 ? " song" : " songs") + " to go" : ""
             text: {
                 if (Player.replayGain === 0)
                     return "off: every song plays at its own loudness"
                 if (!Player.hasTrack)
-                    return Player.replayGain === 1 ? "every song at about the same loudness"
-                                                   : "albums keep their quiet and loud songs"
+                    return (Player.replayGain === 1 ? "every song at about the same loudness"
+                                                    : "albums keep their quiet and loud songs") + progress
                 const g = Player.currentReplayGain
                 if (isNaN(g))
-                    return "this song has no ReplayGain tags"
-                return "this song: " + (g > 0 ? "+" : "") + g.toFixed(1) + " dB"
+                    return (songsLeft > 0 ? "this song isn't measured yet" : "this song couldn't be measured") + progress
+                return "this song: " + (g > 0 ? "+" : "") + g.toFixed(1) + " dB" + progress
             }
         }
     }
