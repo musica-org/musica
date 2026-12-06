@@ -35,7 +35,9 @@ class AudioEngine : public QObject
 {
     Q_OBJECT
 public:
-    enum ReplayGainMode { ReplayGainOff, ReplayGainTrack, ReplayGainAlbum };
+    /// Global: album gain for a song played as part of its album (see
+    /// load()/setNext()'s `inAlbum`), track gain otherwise.
+    enum ReplayGainMode { ReplayGainOff, ReplayGainTrack, ReplayGainAlbum, ReplayGainGlobal };
     static constexpr int kEqBands = 10;
     /// Band centres in Hz: 31 Hz … 16 kHz, an octave apart.
     static constexpr std::array<float, kEqBands> kEqFrequencies{31.25f, 62.5f, 125, 250, 500,
@@ -45,10 +47,13 @@ public:
     ~AudioEngine() override;
 
     /// Loads `path` as the current song (paused). Clears the preloaded next song.
-    bool load(const QString &path);
+    /// `inAlbum`: played as part of its album, for ReplayGainGlobal.
+    bool load(const QString &path, bool inAlbum = false);
     /// The song to play after the current one ("" = none), preloaded for
     /// gapless playback and crossfade.
-    void setNext(const QString &path);
+    void setNext(const QString &path, bool inAlbum = false);
+    /// The current song's `inAlbum` changed (e.g. shuffle was turned on).
+    void setCurrentInAlbum(bool inAlbum);
     void play();
     void pause();
     void stop();
@@ -99,6 +104,7 @@ private:
         ReplayGainTags replayGain; ///< copied from the decoder when opened
         float gain = 1.0f;         ///< linear ReplayGain factor
         double gainDb = NAN;       ///< the same in dB; NaN = none applied
+        bool inAlbum = false;      ///< played as part of its album (ReplayGainGlobal)
         qsizetype bufferedFrames() const { return (buffer.size() - readOffset) / qsizetype(sizeof(float) * 2); }
         void reset()
         {
@@ -111,6 +117,7 @@ private:
             replayGain = {};
             gain = 1.0f;
             gainDb = NAN;
+            inAlbum = false;
             ++epoch;
         }
     };
@@ -160,6 +167,7 @@ private:
     std::unique_ptr<Slot> m_cur;
     std::unique_ptr<Slot> m_next;
     QString m_nextRequest;
+    bool m_nextInAlbum = false;
     bool m_quit = false;
     bool m_seekPending = false;
     qint64 m_seekTarget = 0;

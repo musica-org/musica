@@ -39,7 +39,9 @@ class Player : public QObject
     /// [{ id, name }]; the first entry (id "") follows the system default.
     Q_PROPERTY(QVariantList outputDevices READ outputDevices NOTIFY outputDevicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY outputDevicesChanged)
-    /// 0 off, 1 track, 2 album (AudioEngine::ReplayGainMode).
+    /// 0 off, 1 track, 2 album, 3 global (AudioEngine::ReplayGainMode):
+    /// global uses the album gain while an album plays in order, the track
+    /// gain when the queue mixes songs (shuffle, playlists, singles).
     Q_PROPERTY(int replayGain READ replayGain WRITE setReplayGain NOTIFY replayGainChanged)
     /// The gain the playing song gets, in dB; NaN when it has no tags or
     /// ReplayGain is off.
@@ -162,6 +164,9 @@ private:
     void applyVolume();
     void applyCrossfade();
     void applyEqualizer();
+    /// Whether queue entry `index` plays as part of its album: shuffle is off
+    /// and the song before or after it is from the same album.
+    bool inAlbum(int index) const;
 
     AudioEngine *m_engine;
     QTimer m_positionTimer;

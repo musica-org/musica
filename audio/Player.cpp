@@ -57,7 +57,7 @@ Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this
     m_outputDevice = settings.value(key("outputDevice")).toString();
     m_shuffle = settings.value(playbackKey("shuffle"), false).toBool();
     m_repeat = RepeatMode(qBound(int(RepeatOff), settings.value(playbackKey("repeat"), 0).toInt(), int(RepeatOne)));
-    m_replayGain = qBound(0, settings.value(key("replayGain"), 1).toInt(), 2);
+    m_replayGain = qBound(0, settings.value(key("replayGain"), 1).toInt(), 3);
     m_equalizer = settings.value(key("equalizer"), false).toBool();
     m_equalizerPreset = settings.value(key("equalizerPreset"), eqPresets().first().first).toString();
     const QVariantList gains = settings.value(key("equalizerGains")).toList();
@@ -190,7 +190,7 @@ void Player::applyCrossfade()
 
 void Player::setReplayGain(int mode)
 {
-    mode = qBound(0, mode, 2);
+    mode = qBound(0, mode, 3);
     if (mode == m_replayGain)
         return;
     m_replayGain = mode;
@@ -335,7 +335,24 @@ void Player::updateNext()
     // m_index can briefly point past a queue that just shrank or was replaced.
     const int next = m_index >= m_queue.size() ? -1 : m_repeat == RepeatOne ? m_index : nextIndex();
     m_engine->setNext(next >= 0 ? m_queue.at(next).toMap().value(QStringLiteral("path")).toString()
-                                : QString());
+                                : QString(),
+                      next >= 0 && inAlbum(next));
+    // Shuffle or a queue change can turn the current song's album play into a
+    // mix (or back), which changes its gain under ReplayGain "global".
+    if (m_index >= 0 && m_index < m_queue.size())
+        m_engine->setCurrentInAlbum(inAlbum(m_index));
+}
+
+bool Player::inAlbum(int index) const
+{
+    if (m_shuffle || index < 0 || index >= m_queue.size())
+        return false;
+    // By album name only: compilations mix artists.
+    const auto albumOf = [this](int i) { return m_queue.at(i).toMap().value(QStringLiteral("album")).toString(); };
+    const QString album = albumOf(index);
+    if (album.isEmpty())
+        return false; // a single
+    return (index > 0 && albumOf(index - 1) == album) || (index + 1 < m_queue.size() && albumOf(index + 1) == album);
 }
 
 void Player::reorder(const QList<int> &perm, int newIndex)
@@ -557,7 +574,7 @@ void Player::playIndex(int index, bool autoplay)
     // Skip over files that fail to open.
     while (index < m_queue.size()) {
         const QString path = m_queue.at(index).toMap().value(QStringLiteral("path")).toString();
-        if (m_engine->load(path)) {
+        if (m_engine->load(path, inAlbum(index))) {
             m_index = index;
             if (autoplay) {
                 m_engine->play();

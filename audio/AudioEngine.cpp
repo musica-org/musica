@@ -149,7 +149,9 @@ void AudioEngine::updateGain(Slot &slot) const
 {
     const ReplayGainTags &rg = slot.replayGain;
     double db = NAN, peak = NAN;
-    if (m_replayGainMode == ReplayGainAlbum && !std::isnan(rg.albumGain)) {
+    const bool album = m_replayGainMode == ReplayGainAlbum
+                       || (m_replayGainMode == ReplayGainGlobal && slot.inAlbum);
+    if (album && !std::isnan(rg.albumGain)) {
         db = rg.albumGain;
         peak = rg.albumPeak;
     } else if (m_replayGainMode != ReplayGainOff) {
@@ -253,7 +255,7 @@ void AudioEngine::setCrossfadeMs(int ms)
     m_cv.notify_all(); // the read-ahead depends on it
 }
 
-bool AudioEngine::load(const QString &path)
+bool AudioEngine::load(const QString &path, bool inAlbum)
 {
     m_sink->stop();
     m_playing = false;
@@ -276,6 +278,7 @@ bool AudioEngine::load(const QString &path)
     m_cur->retired = false;
     m_cur->durationMs = m_cur->decoder.durationMs();
     m_cur->replayGain = replayGainFor(m_cur->decoder, path);
+    m_cur->inAlbum = inAlbum;
     updateGain(*m_cur);
 
     m_nextRequest.clear();
@@ -290,13 +293,27 @@ bool AudioEngine::load(const QString &path)
     return true;
 }
 
-void AudioEngine::setNext(const QString &path)
+void AudioEngine::setNext(const QString &path, bool inAlbum)
 {
     {
         std::lock_guard lock(m_mutex);
         m_nextRequest = path;
+        m_nextInAlbum = inAlbum;
+        if (m_next->open && m_next->path == path && m_next->inAlbum != inAlbum) {
+            m_next->inAlbum = inAlbum; // already preloaded: only the gain changes
+            updateGain(*m_next);
+        }
     }
     m_cv.notify_all();
+}
+
+void AudioEngine::setCurrentInAlbum(bool inAlbum)
+{
+    std::lock_guard lock(m_mutex);
+    if (m_cur->inAlbum == inAlbum)
+        return;
+    m_cur->inAlbum = inAlbum;
+    updateGain(*m_cur);
 }
 
 void AudioEngine::play()
@@ -414,6 +431,7 @@ void AudioEngine::decodeLoop()
             slot->retired = false;
             slot->durationMs = ok ? slot->decoder.durationMs() : 0;
             slot->replayGain = rg;
+            slot->inAlbum = m_nextInAlbum;
             updateGain(*slot);
             ++slot->epoch;
             continue;
