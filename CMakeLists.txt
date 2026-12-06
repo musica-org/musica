@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg Widgets)
 qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0004 NEW)
 
@@ -149,6 +149,9 @@ target_link_libraries(musica PRIVATE
     Qt6::Sql
     Qt6::Concurrent
     Qt6::Svg
+    # The tray menu (Qt.labs.platform) falls back to a widgets QMenu where the
+    # platform has no native one (Windows, Linux without a StatusNotifier host).
+    Qt6::Widgets
     musica_ffmpeg
 )
 

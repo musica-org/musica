@@ -11,7 +11,7 @@
 #include <QDirIterator>
 #include <QFont>
 #include <QFontDatabase>
-#include <QGuiApplication>
+#include <QApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -24,7 +24,9 @@ extern "C" {
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    // QApplication, not QGuiApplication: the tray menu needs widgets where
+    // there is no native one (see Main.qml).
+    QApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
     // Data, cache and settings locations; moves files from older versions.
