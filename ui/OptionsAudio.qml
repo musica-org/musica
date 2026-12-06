@@ -4,8 +4,17 @@ import Musica.Core
 
 // Options > audio (Figma: Desktop - 13). The "input device" row is left out:
 // Musica never records. Row centres at 125 + n*87, as in the general tab.
-Item {
+// ReplayGain and the equalizer aren't in the Figma: they follow the rows
+// above (docs/steps/08-equalizer-replaygain.md). The tab scrolls when the
+// window is too short for all of it.
+Flickable {
     id: root
+
+    contentWidth: width
+    contentHeight: eqBands.y + eqBands.height + 48
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    ScrollBar.vertical: ScrollBar { policy: root.contentHeight > root.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
 
     component Value: Text {
         anchors.verticalCenter: parent.verticalCenter
@@ -122,6 +131,115 @@ Item {
             y: fadeSlider.y + fadeSlider.height / 2 - height / 2
             anchors.verticalCenter: undefined
             text: Player.crossfadeSeconds.toFixed(1) + "s"
+        }
+    }
+
+    OptionRow {
+        y: 473 - height / 2
+        label: "replaygain"
+        Dropdown {
+            id: rgBox
+            model: ["off", "track", "album"]
+            currentIndex: Player.replayGain
+            onActivated: (index) => Player.replayGain = index
+        }
+        Value {
+            // Under the dropdown: what the playing song gets.
+            anchors.verticalCenter: undefined
+            y: rgBox.height + 6
+            font.pixelSize: Theme.fontBody
+            text: {
+                if (Player.replayGain === 0)
+                    return "off: every song plays at its own loudness"
+                if (!Player.hasTrack)
+                    return Player.replayGain === 1 ? "every song at about the same loudness"
+                                                   : "albums keep their quiet and loud songs"
+                const g = Player.currentReplayGain
+                if (isNaN(g))
+                    return "this song has no ReplayGain tags"
+                return "this song: " + (g > 0 ? "+" : "") + g.toFixed(1) + " dB"
+            }
+        }
+    }
+
+    OptionRow {
+        y: 560 - height / 2
+        label: "equalizer?"
+        OptionCheckBox {
+            x: 238 - 551 // like crossfade?: right after the label
+            anchors.verticalCenter: parent.verticalCenter
+            checked: Player.equalizer
+            onToggled: (on) => Player.equalizer = on
+        }
+        Dropdown {
+            enabled: Player.equalizer
+            opacity: enabled ? 1.0 : 0.4
+            readonly property var presets: Player.equalizerPresets
+            model: presets
+            currentIndex: presets.indexOf(Player.equalizerPreset)
+            displayText: currentIndex < 0 ? Player.equalizerPreset : currentText // "custom"
+            onActivated: (index) => Player.equalizerPreset = presets[index]
+        }
+    }
+
+    // 10 bands, 31 Hz … 16 kHz, -12…+12 dB: the value above each slider, the
+    // frequency below. Double-click a slider to put it back to 0.
+    Row {
+        id: eqBands
+        x: 36
+        y: 560 + 41
+        width: 551 + 337 - x
+        height: 240
+        enabled: Player.equalizer
+        opacity: enabled ? 1.0 : 0.4
+
+        Repeater {
+            model: ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
+            delegate: Item {
+                id: band
+                required property int index
+                required property string modelData
+                readonly property real gain: Player.equalizerGains[index]
+                width: eqBands.width / 10
+                height: eqBands.height
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: (band.gain > 0 ? "+" : "") + band.gain
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontBody
+                }
+                Item {
+                    y: 32
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 44
+                    height: parent.height - 64
+                    OptionSlider {
+                        // The audio-tab slider, turned upright.
+                        anchors.centerIn: parent
+                        width: parent.height
+                        rotation: -90
+                        from: -12
+                        to: 12
+                        stepSize: 0.5
+                        snapMode: Slider.SnapAlways
+                        value: band.gain
+                        onMoved: Player.setEqualizerGain(band.index, value)
+                    }
+                    TapHandler {
+                        onDoubleTapped: Player.setEqualizerGain(band.index, 0)
+                    }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    text: band.modelData
+                    color: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontField
+                }
+            }
         }
     }
 }
