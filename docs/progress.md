@@ -16,7 +16,8 @@ list is `TODO.md`.
 | Shuffle and repeat | Shuffle that can be undone, repeat the queue or one song, gapless either way | `07-shuffle-repeat.md` |
 | Hotkeys | In-app shortcuts that you can rebind in Options › hotkeys | `06-hotkeys.md` |
 | Playlists | m3u8 storage, playlists grid and list, playlist page, new playlist, add songs to a playlist, save the queue as a playlist, rename, picture, delete, reorder and remove songs | `04-playlists.md` |
-| Options | Files, audio, hotkeys and credits tabs | `02-views-and-options.md` |
+| Options | Files, audio, hotkeys, themes and credits tabs | `02-views-and-options.md` |
+| Themes | JSON themes: four built-in (dark, light, OLED, Material Expressive) and the user's own, every colour and icon themed, own fonts and icons | `docs/themes.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
@@ -30,7 +31,7 @@ list is `TODO.md`.
 ## Not started
 - **Library:** watching folders for changes (today the library is scanned, not watched)
 - **Integrations:** system-wide media keys, system tray, mini player
-- **Options:** themes, plugins and updates tabs
+- **Options:** plugins and updates tabs
 - **Translations:** UI strings through `qsTr()`, one file per language
 - **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
 

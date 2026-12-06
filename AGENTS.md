@@ -30,9 +30,11 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 
 ## Architecture
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
-  settings paths (`Paths`), in-app hotkeys (`Hotkeys`)
-- `ui/` — QML views and components (match Figma); `Theme.qml` holds the
-  colours, fonts and sizes
+  settings paths (`Paths`), in-app hotkeys (`Hotkeys`), JSON themes and the
+  recoloured icons (`Themes`)
+- `ui/` — QML views and components (match Figma); `Theme.qml` exposes the
+  current theme's colours, fonts and sizes, `themes/` holds the built-in
+  themes (format: `docs/themes.md`)
 - `audio/` — FFmpeg decoding (`Decoder`), output with gapless, crossfade,
   ReplayGain and equalizer (`AudioEngine`), the queue and settings exposed to
   QML (`Player`), EBU R128 loudness measuring (`Loudness`)
@@ -73,6 +75,8 @@ note in `TODO.md`. Remove this section when told.
 
 ## Conventions
 - Follow the Figma design for all UI.
+- No hard-coded colours (or theme sizes) in QML: use `Theme.*`, and add a key
+  to `ui/themes/dark.json` (and `docs/themes.md`) for anything new.
 - UI font: Neutral Sans, bundled in `ui/assets/fonts/` (SIL OFL 1.1) and loaded at startup.
 - Record every bundled third-party asset (fonts, icons) in `CREDITS.md`.
 - App icon: `ui/assets/images/musica.svg` is the source; `platform/windows/musica.ico` and
@@ -84,9 +88,10 @@ note in `TODO.md`. Remove this section when told.
 
 ## Open questions
 - [ ] Tests and code style
-- [ ] Theme / dark mode
 - [x] Database choice: SQLite (Qt Sql)
 - [x] Build system: CMake
+- [x] Themes: JSON files (`docs/themes.md`), dark by default; no following
+  the system's light/dark mode
 - [x] Playlist format: `.m3u8` (UTF-8), `#EXTINF` lines, optional picture
   in an `#EXTIMG` line
 - [x] Tags and album art: tags read through FFmpeg (`TagReader`); covers from

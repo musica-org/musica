@@ -201,7 +201,7 @@ window has focus; system-wide media keys are on the roadmap.
 - [x] Equalizer and ReplayGain
 - [ ] Watching folders for changes (today the library is rescanned at start)
 - [ ] System-wide media keys, system tray, mini player
-- [ ] Themes
+- [x] Themes
 - [ ] macOS build, installers and Linux packages
 
 Full progress: [docs/progress.md](docs/progress.md).

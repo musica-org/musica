@@ -50,7 +50,8 @@
       (`Exec=musica` isn't found when `~/.local/bin` isn't on the desktop's PATH)
 - [x] Shuffle / repeat
 - [ ] Media keys (system-wide)
-- [ ] Options › themes (see the open "Theme / dark mode" question in `AGENTS.md`)
+- [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
+- [ ] Themes: make the layout themeable (sizes, spacing, radii)
 - [ ] Options › plugins
 - [ ] Options › updates
 
