@@ -200,10 +200,19 @@ if(WIN32 OR APPLE)
     # A folder (or .app) that runs on its own: windeployqt / macdeployqt add
     # Qt's libraries, plugins and the QML modules the UI imports. On Windows
     # the vcpkg toolchain (X_VCPKG_APPLOCAL_DEPS_INSTALL) adds the FFmpeg DLLs.
+    set(MUSICA_DEPLOY_OPTIONS)
+    if(WIN32)
+        # Qt Multimedia's FFmpeg backend brings its own, older FFmpeg DLLs
+        # (avcodec-61 and co.). Musica decodes with vcpkg's FFmpeg and only uses
+        # QAudioSink, which windowsmediaplugin covers, so skip both.
+        set(MUSICA_DEPLOY_OPTIONS DEPLOY_TOOL_OPTIONS
+            --exclude-plugins ffmpegmediaplugin --no-ffmpeg)
+    endif()
     qt_generate_deploy_qml_app_script(
         TARGET musica
         OUTPUT_SCRIPT MUSICA_DEPLOY_SCRIPT
-        NO_TRANSLATIONS)
+        NO_TRANSLATIONS
+        ${MUSICA_DEPLOY_OPTIONS})
     install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
 endif()
 if(VCPKG_TOOLCHAIN)
