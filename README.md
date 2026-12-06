@@ -72,7 +72,8 @@ It's built in C++ using Qt Quick, fully offline, and your playlists are plain `.
 - **Queue**: play next, add to queue, jump, remove and clear
 - **Output device and volume**: pick where the sound goes, with a global volume
 - **ReplayGain**: songs (or whole albums) play at about the same loudness,
-  using the gain your tagger wrote into the files
+  using the gain your tagger wrote into the files, or measuring the songs
+  that have none (in the background, without touching the files)
 - **Equalizer**: 10 bands with presets
 
 ### Playlists

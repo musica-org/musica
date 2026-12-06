@@ -12,7 +12,7 @@ list is `TODO.md`.
 | Playback | FFmpeg decoding, `QAudioSink` output, play / pause / seek, elapsed and remaining time beside the progress bar | `01-first-window.md` |
 | Queue | Queue panel, play next, add to queue, jump, remove, clear, right-click menu, "show metadata" popup | `03-queue.md` |
 | Audio options | Gapless playback, crossfade, global volume, output device | `05-audio-options.md` |
-| Equalizer and ReplayGain | 10-band equalizer with presets; ReplayGain (track or album) from the files' tags, Opus R128 included | `08-equalizer-replaygain.md` |
+| Equalizer and ReplayGain | 10-band equalizer with presets; ReplayGain (track or album) from the files' tags, Opus R128 included, or from loudness Musica measures in the background (EBU R128) | `08-equalizer-replaygain.md` |
 | Shuffle and repeat | Shuffle that can be undone, repeat the queue or one song, gapless either way | `07-shuffle-repeat.md` |
 | Hotkeys | In-app shortcuts that you can rebind in Options › hotkeys | `06-hotkeys.md` |
 | Playlists | m3u8 storage, playlists grid and list, playlist page, new playlist, add songs to a playlist, save the queue as a playlist, rename, picture, delete, reorder and remove songs | `04-playlists.md` |

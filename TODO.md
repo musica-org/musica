@@ -50,11 +50,15 @@
       (`Exec=musica` isn't found when `~/.local/bin` isn't on the desktop's PATH)
 - [x] Shuffle / repeat
 - [ ] Media keys (system-wide)
-- [ ] Options tabs: themes, plugins, updates
+- [ ] Options › themes (see the open "Theme / dark mode" question in `AGENTS.md`)
+- [ ] Options › plugins
+- [ ] Options › updates
 
 ### Now: equalizer and ReplayGain
 - [x] Equalizer (`docs/steps/08-equalizer-replaygain.md`)
 - [x] ReplayGain
+- [x] Measure the loudness of songs without ReplayGain tags (EBU R128, in the
+      background after a scan; stored in the library, files untouched)
 
 ### Translations
 - [ ] Add a language without touching the code: every UI string through
