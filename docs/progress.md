@@ -1,6 +1,6 @@
 # Current progress {#progress}
 
-Where Musica stands, as of 4 December 2026. Update this page when a feature
+Where Musica stands, as of 6 December 2026. Update this page when a feature
 lands. The detailed plans are under `docs/steps/`, and the short-term to-do
 list is `TODO.md`.
 
@@ -18,17 +18,20 @@ list is `TODO.md`.
 | Options | Files, audio, hotkeys and credits tabs | `02-views-and-options.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
+| Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
+| Data folders | One `Musica` folder per OS for the database, covers and `settings.ini`; earlier files moved over | n/a |
+| Release packaging | Windows zip from CI, Linux tarball from `platform/linux/package.sh` | n/a |
 
 ## In progress
-- **Windows port** (`docs/windows.md`): builds with MSVC, FFmpeg from vcpkg,
-  CI zip on every push. Not yet run on a real Windows machine.
+- **First dev build** (0.1.0-dev.1): draft release with the Windows zip and
+  the Linux tarball, not published yet.
 
 ## Not started
 - **Playback:** equalizer, ReplayGain
 - **Library:** watching folders for changes (today the library is scanned, not watched)
 - **Integrations:** system-wide media keys, system tray, mini player
 - **Options:** themes, plugins and updates tabs
-- **Packaging:** only dev builds for now
+- **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
 
 ## Known issues
-None right now.
+- Windows: Win+Left/Right don't snap the frameless window to half the screen.
