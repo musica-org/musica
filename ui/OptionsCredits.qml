@@ -119,11 +119,11 @@ Item {
             width: parent.width
             height: 67
             radius: Theme.tabRadius
-            color: repoMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+            color: repoMouse.containsMouse ? Theme.accentHover : Theme.accent
             Text {
                 anchors.centerIn: parent
                 text: "open repository"
-                color: Theme.textPrimary
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: 32
             }

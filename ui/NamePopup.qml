@@ -39,12 +39,12 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onOpened: field.forceActiveFocus()
 
-    Overlay.modal: Rectangle { color: "#80000000" }
+    Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
         radius: 19
         color: Theme.background
-        border.color: "#2b2b2b"
+        border.color: Theme.popupBorder
         border.width: 2
     }
 
@@ -60,7 +60,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 text: root.title
-                color: Theme.textPrimary
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
             }
@@ -76,17 +76,17 @@ Popup {
             leftPadding: 20
             rightPadding: 20
             placeholderText: "name"
-            placeholderTextColor: "#6b6b6b"
-            color: "black"
+            placeholderTextColor: Theme.fieldPlaceholder
+            color: Theme.fieldText
             selectionColor: Theme.accent
-            selectedTextColor: Theme.textPrimary
+            selectedTextColor: Theme.textOnAccent
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
             background: Rectangle {
                 radius: height / 2
                 color: Theme.field
                 border.width: root.problem && field.text.trim() ? 2 : 0
-                border.color: "#c93b3b"
+                border.color: Theme.error
             }
             Keys.onReturnPressed: root.confirm()
             Keys.onEnterPressed: root.confirm()
@@ -98,7 +98,7 @@ Popup {
             height: 30
             verticalAlignment: Text.AlignVCenter
             text: field.text.trim() ? root.problem : ""
-            color: "#ff7a7a"
+            color: Theme.errorText
             font.family: Theme.fontFamily
             font.pixelSize: 14
             elide: Text.ElideRight
@@ -117,12 +117,13 @@ Popup {
                 width: (parent.width - 2) / 2
                 height: 34
                 radius: 17
-                color: primary ? (enabled ? Theme.accent : "#6e4d85")
-                               : (pillMouse.containsMouse ? "#666666" : "#595959")
+                color: primary ? (enabled ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                                          : Theme.accentDisabled)
+                               : (pillMouse.containsMouse ? Theme.buttonHover : Theme.button)
                 Text {
                     anchors.centerIn: parent
                     text: pill.label
-                    color: pill.enabled ? Theme.textPrimary : "#bdbdbd"
+                    color: !pill.enabled ? Theme.textDisabled : pill.primary ? Theme.textOnAccent : Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontField
                 }

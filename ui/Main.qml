@@ -111,7 +111,7 @@ Window {
                 y: 30
                 anchors.right: parent.right
                 anchors.rightMargin: 48
-                source: libraryPage.listView ? "assets/icons/list.svg" : "assets/icons/view_grid.svg"
+                source: libraryPage.listView ? Theme.iconSource("list") : Theme.iconSource("view_grid")
                 mirror: libraryPage.listView // Figma flips the list icon horizontally
                 toolTip: libraryPage.listView ? "show as grid" : "show as list"
                 onClicked: {
@@ -129,7 +129,7 @@ Window {
                 anchors.right: viewToggle.left
                 anchors.rightMargin: 24
                 visible: !libraryPage.albumsTab
-                source: "assets/icons/add.svg"
+                source: Theme.iconSource("add")
                 toolTip: "new playlist"
                 onClicked: window.newPlaylist()
             }
@@ -313,7 +313,7 @@ Window {
                 id: toastText
                 anchors.centerIn: parent
                 text: toast.message
-                color: Theme.textPrimary
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
             }

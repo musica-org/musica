@@ -20,28 +20,28 @@ Row {
     IconButton {
         id: playButton
         size: root.size
-        source: "assets/icons/play_arrow_filled.svg"
+        source: Theme.iconSource("play_arrow_filled")
         toolTip: root.playLabel
         onClicked: root.play()
     }
     IconButton {
         id: nextButton
         size: root.size
-        source: "assets/icons/playlist_play.svg"
+        source: Theme.iconSource("playlist_play")
         toolTip: "play next"
         onClicked: root.playNext()
     }
     IconButton {
         id: queueButton
         size: root.size
-        source: "assets/icons/playlist_add.svg"
+        source: Theme.iconSource("playlist_add")
         toolTip: "add to queue"
         onClicked: root.addToQueue()
     }
     IconButton {
         id: playlistButton
         size: root.size
-        source: "assets/icons/library_add.svg"
+        source: Theme.iconSource("library_add")
         toolTip: "add to playlist"
         onClicked: root.addToPlaylist()
     }

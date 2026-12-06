@@ -42,17 +42,17 @@ Rectangle {
         spacing: 34
 
         IconButton {
-            source: "assets/icons/skip_previous_filled.svg"
+            source: Theme.iconSource("skip_previous_filled")
             enabled: Player.hasTrack
             onClicked: Player.previous()
         }
         IconButton {
-            source: Player.playing ? "assets/icons/pause.svg" : "assets/icons/play_arrow_filled.svg"
+            source: Player.playing ? Theme.iconSource("pause") : Theme.iconSource("play_arrow_filled")
             enabled: Player.hasTrack
             onClicked: Player.toggle()
         }
         IconButton {
-            source: "assets/icons/skip_next_filled.svg"
+            source: Theme.iconSource("skip_next_filled")
             enabled: Player.hasTrack
             onClicked: Player.next()
         }
@@ -156,7 +156,7 @@ Rectangle {
         anchors.rightMargin: root.modeGap
         anchors.verticalCenter: progress.verticalCenter
         size: root.modeSize
-        source: Player.shuffle ? "assets/icons/shuffle_on.svg" : "assets/icons/shuffle.svg"
+        source: Player.shuffle ? Theme.iconSource("shuffle_on") : Theme.iconSource("shuffle")
         toolTip: Player.shuffle ? "shuffle: on" : "shuffle: off"
         onClicked: Player.shuffle = !Player.shuffle
     }
@@ -165,9 +165,9 @@ Rectangle {
         anchors.leftMargin: root.modeGap
         anchors.verticalCenter: progress.verticalCenter
         size: root.modeSize
-        source: Player.repeat === Player.RepeatOne ? "assets/icons/repeat_one_on.svg"
-                : Player.repeat === Player.RepeatAll ? "assets/icons/repeat_on.svg"
-                : "assets/icons/repeat.svg"
+        source: Player.repeat === Player.RepeatOne ? Theme.iconSource("repeat_one_on")
+                : Player.repeat === Player.RepeatAll ? Theme.iconSource("repeat_on")
+                : Theme.iconSource("repeat")
         toolTip: Player.repeat === Player.RepeatOne ? "repeat: this song"
                  : Player.repeat === Player.RepeatAll ? "repeat: the queue"
                  : "repeat: off"
@@ -197,10 +197,10 @@ Rectangle {
             IconButton {
                 id: speaker
                 anchors.verticalCenter: parent.verticalCenter
-                source: Player.volume <= 0 ? "assets/icons/volume_off.svg"
-                        : Player.volume < 1 / 3 ? "assets/icons/volume_mute.svg"
-                        : Player.volume < 2 / 3 ? "assets/icons/volume_down.svg"
-                        : "assets/icons/volume_up.svg"
+                source: Player.volume <= 0 ? Theme.iconSource("volume_off")
+                        : Player.volume < 1 / 3 ? Theme.iconSource("volume_mute")
+                        : Player.volume < 2 / 3 ? Theme.iconSource("volume_down")
+                        : Theme.iconSource("volume_up")
                 toolTip: Player.volume <= 0 ? "unmute"
                          : "volume " + Math.round(Player.volume * 100) + "%"
                 onClicked: Player.toggleMute()
@@ -247,12 +247,12 @@ Rectangle {
         }
 
         IconButton {
-            source: root.queueOpen ? "assets/icons/menu_open.svg" : "assets/icons/menu.svg"
+            source: root.queueOpen ? Theme.iconSource("menu_open") : Theme.iconSource("menu")
             toolTip: root.queueOpen ? "hide queue" : "show queue"
             onClicked: root.menuClicked()
         }
         IconButton {
-            source: "assets/icons/settings.svg"
+            source: Theme.iconSource("settings")
             onClicked: root.settingsClicked()
         }
     }

@@ -27,12 +27,12 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    Overlay.modal: Rectangle { color: "#80000000" }
+    Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
         radius: 19
         color: Theme.background
-        border.color: "#2b2b2b"
+        border.color: Theme.popupBorder
         border.width: 2
     }
 
@@ -51,7 +51,7 @@ Popup {
                 width: parent.width - 32
                 horizontalAlignment: Text.AlignHCenter
                 text: "metadata"
-                color: Theme.textPrimary
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
                 elide: Text.ElideRight
@@ -128,6 +128,7 @@ Popup {
                                     readOnly: true
                                     selectByMouse: true
                                     selectionColor: Theme.accent
+                                    selectedTextColor: Theme.textOnAccent
                                 }
                             }
                         }
@@ -143,7 +144,7 @@ Popup {
             width: parent.width - 4
             height: 34
             radius: 17
-            color: closeMouse.containsMouse ? "#666666" : "#595959"
+            color: closeMouse.containsMouse ? Theme.buttonHover : Theme.button
             Text {
                 anchors.centerIn: parent
                 text: "close"

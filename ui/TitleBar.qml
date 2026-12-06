@@ -57,17 +57,17 @@ Rectangle {
 
         IconButton {
             size: 24
-            source: "assets/icons/keyboard_arrow_down.svg"
+            source: Theme.iconSource("keyboard_arrow_down")
             onClicked: root.window.showMinimized()
         }
         IconButton {
             size: 24
-            source: "assets/icons/keyboard_arrow_up.svg"
+            source: Theme.iconSource("keyboard_arrow_up")
             onClicked: root.toggleMaximized()
         }
         IconButton {
             size: 24
-            source: "assets/icons/close.svg"
+            source: Theme.iconSource("close")
             onClicked: root.window.close()
         }
     }

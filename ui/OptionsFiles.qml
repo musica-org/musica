@@ -81,7 +81,7 @@ Flickable {
             anchors.leftMargin: 20
             y: 37 - height / 2
             size: 24
-            source: "assets/icons/close.svg"
+            source: Theme.iconSource("close")
             onClicked: folderRow.removeClicked()
         }
     }

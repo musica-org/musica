@@ -16,7 +16,7 @@ Item {
         width: 18
         height: 18
         radius: 2
-        color: root.checked ? "#6b548d" : "transparent"
+        color: root.checked ? Theme.checkbox : "transparent"
         border.width: root.checked ? 0 : 2
         border.color: Theme.textSecondary
 
@@ -24,14 +24,14 @@ Item {
             anchors.centerIn: parent
             width: 24; height: 24
             visible: root.checked
-            source: "assets/icons/check_small.svg"
+            source: Theme.iconSource("check_small")
             sourceSize: Qt.size(24, 24)
         }
     }
     Rectangle { // hover state layer
         anchors.centerIn: parent
         width: 40; height: 40; radius: 20
-        color: "white"
+        color: Theme.hover
         opacity: mouse.containsMouse ? 0.08 : 0
     }
     MouseArea {

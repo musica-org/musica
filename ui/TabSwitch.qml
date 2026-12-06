@@ -42,7 +42,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
-                    color: Theme.textPrimary
+                    color: parent.index === root.currentIndex ? Theme.textOnAccent : Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
                 }

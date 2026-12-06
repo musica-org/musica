@@ -89,7 +89,7 @@ Item {
         x: 36
         y: 14
         size: 75
-        source: "assets/icons/chevron_backward.svg"
+        source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
 
@@ -106,13 +106,13 @@ Item {
         // Click to change the picture: dim it and show the picture icon on hover.
         Rectangle {
             anchors.fill: parent
-            color: "black"
+            color: Theme.coverDim
             opacity: coverMouse.containsMouse ? 0.45 : 0
             Behavior on opacity { NumberAnimation { duration: 120 } }
             Image {
                 anchors.centerIn: parent
                 width: 48; height: 48
-                source: "assets/icons/add_photo_alternate.svg"
+                source: Theme.iconSource("add_photo_alternate")
                 sourceSize: Qt.size(48, 48)
             }
         }
@@ -178,20 +178,20 @@ Item {
                     width: 160
                     height: 52
                     radius: Theme.tabRadius
-                    color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+                    color: playMouse.containsMouse ? Theme.accentHover : Theme.accent
                     Row {
                         anchors.centerIn: parent
                         spacing: 8
                         Image {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 28; height: 28
-                            source: "assets/icons/play_arrow_filled.svg"
+                            source: Theme.iconSource("play_arrow_filled", "textOnAccent")
                             sourceSize: Qt.size(28, 28)
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "play"
-                            color: Theme.textPrimary
+                            color: Theme.textOnAccent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontField
                         }
@@ -206,19 +206,19 @@ Item {
                 }
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    source: "assets/icons/playlist_play.svg"
+                    source: Theme.iconSource("playlist_play")
                     toolTip: "play playlist next"
                     onClicked: Player.playNext(root.playable)
                 }
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    source: "assets/icons/playlist_add.svg"
+                    source: Theme.iconSource("playlist_add")
                     toolTip: "add playlist to queue"
                     onClicked: Player.addToQueue(root.playable)
                 }
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    source: "assets/icons/library_add.svg"
+                    source: Theme.iconSource("library_add")
                     toolTip: "add to another playlist"
                     onClicked: playlistMenu.openFor(root.playable)
                 }
@@ -228,24 +228,24 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
                 height: 32
-                color: "#5a5a5a"
+                color: Theme.menuDivider
             }
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 20
                 IconButton {
-                    source: "assets/icons/edit.svg"
+                    source: Theme.iconSource("edit")
                     toolTip: "rename"
                     onClicked: renamePopup.ask(root.playlist.name || "")
                 }
                 IconButton {
-                    source: "assets/icons/add_photo_alternate.svg"
+                    source: Theme.iconSource("add_photo_alternate")
                     toolTip: "change picture"
                     onClicked: pictureMenu.popup()
                 }
                 IconButton {
-                    source: "assets/icons/delete.svg"
+                    source: Theme.iconSource("delete")
                     toolTip: "delete playlist"
                     onClicked: deletePopup.ask(root.playlistPath)
                 }
@@ -273,17 +273,17 @@ Item {
             implicitWidth: 220
             radius: Theme.tabRadius
             color: Theme.surfaceHigh
-            border.color: "#505050"
+            border.color: Theme.menuBorder
         }
         MenuEntry {
             text: root.hasPicture ? "change picture" : "choose picture"
-            iconSource: "assets/icons/add_photo_alternate.svg"
+            iconSource: Theme.iconSource("add_photo_alternate")
             onTriggered: pictureDialog.open()
         }
         MenuEntry {
             visible: root.hasPicture
             text: "remove picture"
-            iconSource: "assets/icons/delete.svg"
+            iconSource: Theme.iconSource("delete")
             onTriggered: Playlists.clearPicture(root.playlistPath)
         }
     }
@@ -311,11 +311,11 @@ Item {
             implicitWidth: 220
             radius: Theme.tabRadius
             color: Theme.surfaceHigh
-            border.color: "#505050"
+            border.color: Theme.menuBorder
         }
         MenuEntry {
             text: "remove from playlist"
-            iconSource: "assets/icons/playlist_remove.svg"
+            iconSource: Theme.iconSource("playlist_remove")
             onTriggered: root.removeRow(missingMenu.row)
         }
     }
@@ -415,7 +415,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.tabRadius
-                    color: "white"
+                    color: Theme.hover
                     opacity: row.selected ? 0.1 : row.hovered ? 0.06 : 0
                 }
 
@@ -462,7 +462,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 28; height: 28
                     visible: row.hovered || row.dragging
-                    source: "assets/icons/drag_indicator.svg"
+                    source: Theme.iconSource("drag_indicator")
                     sourceSize: Qt.size(28, 28)
                 }
                 MouseArea {
@@ -544,7 +544,7 @@ Item {
                     anchors.rightMargin: 32
                     anchors.verticalCenter: parent.verticalCenter
                     size: 28
-                    source: "assets/icons/playlist_remove.svg"
+                    source: Theme.iconSource("playlist_remove")
                     toolTip: "remove from playlist"
                     opacity: row.hovered || row.selected ? 1.0 : 0.45
                     onClicked: root.removeRow(row.index)

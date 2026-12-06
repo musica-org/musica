@@ -46,7 +46,7 @@ ListView {
             anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12
             anchors.topMargin: -6
             radius: 12
-            color: "white"
+            color: Theme.hover
             opacity: hover.containsMouse ? 0.05 : 0
         }
 
@@ -71,7 +71,7 @@ ListView {
             Image {
                 anchors.centerIn: parent
                 width: 56; height: 56
-                source: "assets/icons/add.svg"
+                source: Theme.iconSource("add")
                 sourceSize: Qt.size(56, 56)
             }
         }

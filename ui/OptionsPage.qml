@@ -17,7 +17,7 @@ Item {
         x: 36
         y: 14
         size: 75
-        source: "assets/icons/chevron_backward.svg"
+        source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
 
@@ -63,7 +63,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: parent.modelData
-                        color: Theme.textPrimary
+                        color: parent.index === root.currentTab ? Theme.textOnAccent : Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontBody
                     }

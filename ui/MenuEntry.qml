@@ -25,7 +25,9 @@ MenuItem {
             Image {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 24; height: 24
-                source: item.iconSource
+                // On the accent highlight, in the colour for things on accent.
+                source: item.highlighted && item.iconSource.toString().startsWith("image://icon/")
+                        ? item.iconSource + "&textOnAccent" : item.iconSource
                 sourceSize: Qt.size(24, 24)
             }
             Text {
@@ -34,7 +36,7 @@ MenuItem {
                 width: Math.min(implicitWidth, item.availableWidth - 36 - (item.subMenu ? 28 : 0))
                 elide: Text.ElideRight
                 text: item.text
-                color: Theme.textPrimary
+                color: item.highlighted ? Theme.textOnAccent : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
             }
@@ -44,7 +46,7 @@ MenuItem {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "›"
-            color: Theme.textPrimary
+            color: item.highlighted ? Theme.textOnAccent : Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
         }

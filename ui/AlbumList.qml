@@ -31,7 +31,7 @@ ListView {
             anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12
             anchors.topMargin: -6
             radius: 12
-            color: "white"
+            color: Theme.hover
             opacity: hover.containsMouse ? 0.05 : 0
         }
 

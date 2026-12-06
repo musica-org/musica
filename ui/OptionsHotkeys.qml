@@ -84,8 +84,8 @@ Item {
                             rightPadding: 20
                             verticalAlignment: Text.AlignVCenter
                             text: row.recording ? "press keys…" : Hotkeys.display(row.sequence)
-                            color: row.recording ? Theme.textPrimary
-                                   : row.sequence ? "black" : "#6b6b6b"
+                            color: row.recording ? Theme.textOnAccent
+                                   : row.sequence ? Theme.fieldText : Theme.fieldPlaceholder
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontField
                             elide: Text.ElideRight
@@ -149,7 +149,7 @@ Item {
                 width: 337
                 height: 34
                 radius: 17
-                color: resetMouse.containsMouse ? "#666666" : "#595959"
+                color: resetMouse.containsMouse ? Theme.buttonHover : Theme.button
                 Text {
                     anchors.centerIn: parent
                     text: "reset all"

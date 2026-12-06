@@ -28,13 +28,13 @@ Item {
         x: 28; y: 34
         width: 24; height: 6
         radius: 2
-        color: "white"
+        color: Theme.folderMark
     }
     Rectangle {
         visible: root.plus
         x: 37; y: 25
         width: 6; height: 24
         radius: 2
-        color: "white"
+        color: Theme.folderMark
     }
 }

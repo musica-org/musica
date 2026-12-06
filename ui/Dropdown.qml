@@ -21,7 +21,7 @@ ComboBox {
         rightPadding: root.indicator.width
         text: root.displayText
         font: root.font
-        color: "black"
+        color: Theme.fieldText
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -30,7 +30,7 @@ ComboBox {
         x: root.width - width
         width: root.height
         height: root.height
-        source: "assets/icons/dropdown_arrow.svg"
+        source: Theme.iconSource("dropdown_arrow")
         sourceSize: Qt.size(width, height)
     }
 
@@ -43,12 +43,12 @@ ComboBox {
         contentItem: Text {
             text: option.modelData
             font: root.font
-            color: "black"
+            color: Theme.fieldText
             leftPadding: 8
         }
         background: Rectangle {
             radius: 12
-            color: option.highlighted ? "#c4c4c4" : "transparent"
+            color: option.highlighted ? Theme.fieldHighlight : "transparent"
         }
     }
 

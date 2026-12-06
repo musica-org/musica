@@ -47,31 +47,31 @@ Menu {
         implicitWidth: 220
         radius: Theme.tabRadius
         color: Theme.surfaceHigh
-        border.color: "#505050"
+        border.color: Theme.menuBorder
     }
 
     // The "add to playlist" submenu's entry.
     delegate: MenuEntry {
-        iconSource: subMenu ? "assets/icons/library_add.svg" : ""
+        iconSource: subMenu ? Theme.iconSource("library_add") : ""
         visible: !subMenu || root.hasTracks
     }
 
     MenuEntry {
         visible: root.hasTracks
         text: root.playLabel
-        iconSource: "assets/icons/play_arrow_filled.svg"
+        iconSource: Theme.iconSource("play_arrow_filled")
         onTriggered: Player.playTracks(root.playTracks, root.playIndex)
     }
     MenuEntry {
         visible: root.hasTracks
         text: "play next"
-        iconSource: "assets/icons/playlist_play.svg"
+        iconSource: Theme.iconSource("playlist_play")
         onTriggered: Player.playNext(root.queueTracks)
     }
     MenuEntry {
         visible: root.hasTracks
         text: "add to queue"
-        iconSource: "assets/icons/playlist_add.svg"
+        iconSource: Theme.iconSource("playlist_add")
         onTriggered: Player.addToQueue(root.queueTracks)
     }
     PlaylistMenu {
@@ -80,30 +80,30 @@ Menu {
     MenuEntry {
         visible: root.removeLabel !== ""
         text: root.removeLabel
-        iconSource: "assets/icons/playlist_remove.svg"
+        iconSource: Theme.iconSource("playlist_remove")
         onTriggered: root.removeRequested()
     }
     MenuSeparator {
         visible: root.singleSong
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
+        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
     }
     MenuEntry {
         visible: root.singleSong
         text: "show metadata"
-        iconSource: "assets/icons/info.svg"
+        iconSource: Theme.iconSource("info")
         onTriggered: metadata.show(root.queueTracks[0])
     }
 
     MenuSeparator {
         visible: root.deleteLabel !== "" && root.hasTracks
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
+        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
     }
     MenuEntry {
         visible: root.deleteLabel !== ""
         text: root.deleteLabel
-        iconSource: "assets/icons/delete.svg"
+        iconSource: Theme.iconSource("delete")
         onTriggered: root.deleteRequested()
     }
 

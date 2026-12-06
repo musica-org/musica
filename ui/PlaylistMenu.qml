@@ -40,13 +40,13 @@ Menu {
     title: "add to playlist"
     topPadding: 8
     bottomPadding: 8
-    delegate: MenuEntry { iconSource: subMenu ? "assets/icons/library_add.svg" : "" }
+    delegate: MenuEntry { iconSource: subMenu ? Theme.iconSource("library_add") : "" }
 
     background: Rectangle {
         implicitWidth: 300
         radius: Theme.tabRadius
         color: Theme.surfaceHigh
-        border.color: "#505050"
+        border.color: Theme.menuBorder
     }
 
     Instantiator {
@@ -54,7 +54,7 @@ Menu {
         delegate: MenuEntry {
             required property var modelData
             text: modelData.name
-            iconSource: "assets/icons/library_add.svg"
+            iconSource: Theme.iconSource("library_add")
             onTriggered: root.addTo(modelData.path, modelData.name)
         }
         onObjectAdded: (index, object) => root.insertItem(index, object)
@@ -64,11 +64,11 @@ Menu {
     MenuSeparator {
         visible: Playlists.list.length > 0
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
+        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
     }
     MenuEntry {
         text: "new playlist"
-        iconSource: "assets/icons/add.svg"
+        iconSource: Theme.iconSource("add")
         onTriggered: namePopup.ask("")
     }
 

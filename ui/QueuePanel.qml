@@ -128,7 +128,7 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 radius: 12
-                color: "white"
+                color: Theme.hover
                 opacity: rowMouse.containsMouse ? 0.06 : 0
             }
 
@@ -180,7 +180,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 size: 20
                 toolTip: "remove from queue"
-                source: "assets/icons/close.svg"
+                source: Theme.iconSource("close")
                 opacity: rowMouse.containsMouse || hovered ? 1 : 0
                 onClicked: Player.removeAt(row.index)
             }

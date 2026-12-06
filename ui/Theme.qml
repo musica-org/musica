@@ -1,44 +1,83 @@
 pragma Singleton
 import QtQuick
+import Musica.Core
 
-// Design tokens from the Figma file (Musica-template, "Desktop - 1").
+// The current theme's values (app/Themes.cpp loads them from a JSON file;
+// ui/themes/dark.json lists every key and documents the format in
+// docs/themes.md). Names match the JSON keys. Changing the theme updates
+// every binding below at once.
 QtObject {
-    // Colors
-    readonly property color background: "#373737"   // window body
-    readonly property color surface: "#272727"      // title bar, player bar
-    readonly property color surfaceHigh: "#454545"  // tab switch track, placeholders
-    readonly property color accent: "#c054ff"       // selected tab, now playing, progress
-    readonly property color track: "#d9d9d9"        // progress bar background
-    readonly property color divider: "#cac4d0"      // M3 outline-variant
-    readonly property color textPrimary: "#ffffff"
-    readonly property color textSecondary: "#aeaeae"
-    readonly property color field: "#d9d9d9"        // dropdown background
-    readonly property color folder: "#ffd44b"       // folder icons (options > files)
-    readonly property color folderAdd: "#686454"    // "Add a folder" icon
+    readonly property var v: Themes.values
 
-    // Radii
-    readonly property real windowRadius: 41
-    readonly property real barRadius: 39.5
-    readonly property real tabRadius: 17
+    /// URL of a bundled icon (ui/assets/icons/<name>.svg) in the theme's colours,
+    /// or the theme's own icons/<name>.svg. `colorKey` (optional) draws it all
+    /// in that colour, e.g. "textOnAccent" for an icon on an accent button.
+    function iconSource(name, colorKey) {
+        return "image://icon/" + name + "?" + Themes.revision + (colorKey ? "&" + colorKey : "")
+    }
+
+    // Colors
+    readonly property color background: v.background
+    readonly property color surface: v.surface
+    readonly property color surfaceHigh: v.surfaceHigh
+    readonly property color textPrimary: v.textPrimary
+    readonly property color textSecondary: v.textSecondary
+    readonly property color textDisabled: v.textDisabled
+    readonly property color accent: v.accent
+    readonly property color accentHover: v.accentHover
+    readonly property color accentDisabled: v.accentDisabled
+    readonly property color textOnAccent: v.textOnAccent
+    readonly property color icon: v.icon
+    readonly property color iconWindow: v.iconWindow
+    readonly property color iconActive: v.iconActive
+    readonly property color hover: v.hover
+    readonly property color coverDim: v.coverDim
+    readonly property color track: v.track
+    readonly property color divider: v.divider
+    readonly property color field: v.field
+    readonly property color fieldText: v.fieldText
+    readonly property color fieldPlaceholder: v.fieldPlaceholder
+    readonly property color fieldHighlight: v.fieldHighlight
+    readonly property color fieldIcon: v.fieldIcon
+    readonly property color button: v.button
+    readonly property color buttonHover: v.buttonHover
+    readonly property color popupBorder: v.popupBorder
+    readonly property color scrim: v.scrim
+    readonly property color menuBorder: v.menuBorder
+    readonly property color menuDivider: v.menuDivider
+    readonly property color error: v.error
+    readonly property color errorText: v.errorText
+    readonly property color checkbox: v.checkbox
+    readonly property color checkmark: v.checkmark
+    readonly property color sliderActive: v.sliderActive
+    readonly property color sliderInactive: v.sliderInactive
+    readonly property color folder: v.folder
+    readonly property color folderAdd: v.folderAdd
+    readonly property color folderMark: v.folderMark
 
     // Typography
-    readonly property string fontFamily: "Neutral Sans" // bundled, see ui/assets/fonts
-    readonly property int fontLogo: 36
-    readonly property int fontHeading: 66
-    readonly property int fontEmptyTitle: 48
-    readonly property int fontListTitle: 40
-    readonly property int fontSection: 36           // options labels / section headings
-    readonly property int fontField: 20
-    readonly property int fontNowPlaying: 24
-    readonly property int fontBody: 16
+    readonly property string fontFamily: v.fontFamily
+    readonly property int fontLogo: v.fontLogo
+    readonly property int fontHeading: v.fontHeading
+    readonly property int fontEmptyTitle: v.fontEmptyTitle
+    readonly property int fontListTitle: v.fontListTitle
+    readonly property int fontSection: v.fontSection
+    readonly property int fontField: v.fontField
+    readonly property int fontNowPlaying: v.fontNowPlaying
+    readonly property int fontBody: v.fontBody
+
+    // Shapes
+    readonly property real windowRadius: v.windowRadius
+    readonly property real barRadius: v.barRadius
+    readonly property real tabRadius: v.tabRadius
 
     // Layout
-    readonly property int titleBarHeight: 79
-    readonly property int playerBarHeight: 115
-    readonly property int coverSize: 177
-    readonly property int coverGapX: 55
-    readonly property int coverGapY: 38
-    readonly property int captionHeight: 64        // caption lines under grid covers
-    readonly property int listCoverSize: 142
-    readonly property int listRowPitch: 167
+    readonly property int titleBarHeight: v.titleBarHeight
+    readonly property int playerBarHeight: v.playerBarHeight
+    readonly property int coverSize: v.coverSize
+    readonly property int coverGapX: v.coverGapX
+    readonly property int coverGapY: v.coverGapY
+    readonly property int captionHeight: v.captionHeight
+    readonly property int listCoverSize: v.listCoverSize
+    readonly property int listRowPitch: v.listRowPitch
 }

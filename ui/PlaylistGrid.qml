@@ -58,7 +58,7 @@ Item {
                 Image {
                     anchors.centerIn: parent
                     width: 64; height: 64
-                    source: "assets/icons/add.svg"
+                    source: Theme.iconSource("add")
                     sourceSize: Qt.size(64, 64)
                 }
             }

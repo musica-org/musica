@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-// Clickable Material icon exported from Figma (icons already carry their color).
+// Clickable Material icon; pass Theme.iconSource("name") as the source.
 Item {
     id: root
 
@@ -33,7 +33,7 @@ Item {
         width: root.size + 12
         height: width
         radius: width / 2
-        color: "white"
+        color: Theme.hover
         opacity: mouse.containsMouse ? 0.08 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }

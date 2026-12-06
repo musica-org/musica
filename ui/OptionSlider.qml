@@ -8,8 +8,8 @@ Slider {
     id: root
 
     property bool showStop: false
-    readonly property color activeColor: "#6750a4"   // M3 primary (Figma)
-    readonly property color inactiveColor: "#e8def8" // M3 secondary-container (Figma)
+    readonly property color activeColor: Theme.sliderActive
+    readonly property color inactiveColor: Theme.sliderInactive
 
     implicitWidth: 344
     implicitHeight: 44

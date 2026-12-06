@@ -20,12 +20,12 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    Overlay.modal: Rectangle { color: "#80000000" }
+    Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
         radius: 19
         color: Theme.background
-        border.color: "#2b2b2b"
+        border.color: Theme.popupBorder
         border.width: 2
     }
 
@@ -39,7 +39,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 text: root.title
-                color: Theme.textPrimary
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
             }
@@ -71,12 +71,12 @@ Popup {
                     width: (buttonRow.width - 2 * (root.buttons.length - 1)) / root.buttons.length
                     height: 34
                     radius: 17
-                    color: primary ? (mouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-                                   : (mouse.containsMouse ? "#666666" : "#595959")
+                    color: primary ? (mouse.containsMouse ? Theme.accentHover : Theme.accent)
+                                   : (mouse.containsMouse ? Theme.buttonHover : Theme.button)
                     Text {
                         anchors.centerIn: parent
                         text: pill.modelData
-                        color: Theme.textPrimary
+                        color: pill.primary ? Theme.textOnAccent : Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontField
                     }

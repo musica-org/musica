@@ -44,7 +44,7 @@ Item {
         x: 36
         y: 14
         size: 75
-        source: "assets/icons/chevron_backward.svg"
+        source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
 
@@ -107,20 +107,20 @@ Item {
                 width: 160
                 height: 52
                 radius: Theme.tabRadius
-                color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+                color: playMouse.containsMouse ? Theme.accentHover : Theme.accent
                 Row {
                     anchors.centerIn: parent
                     spacing: 8
                     Image {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 28; height: 28
-                        source: "assets/icons/play_arrow_filled.svg"
+                        source: Theme.iconSource("play_arrow_filled", "textOnAccent")
                         sourceSize: Qt.size(28, 28)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "play"
-                        color: Theme.textPrimary
+                        color: Theme.textOnAccent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontField
                     }
@@ -135,19 +135,19 @@ Item {
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/playlist_play.svg"
+                source: Theme.iconSource("playlist_play")
                 toolTip: root.album.isSingle ? "play next" : "play album next"
                 onClicked: Player.playNext(root.tracks)
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/playlist_add.svg"
+                source: Theme.iconSource("playlist_add")
                 toolTip: root.album.isSingle ? "add to queue" : "add album to queue"
                 onClicked: Player.addToQueue(root.tracks)
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                source: "assets/icons/library_add.svg"
+                source: Theme.iconSource("library_add")
                 toolTip: root.album.isSingle ? "add to playlist" : "add album to playlist"
                 onClicked: playlistMenu.openFor(root.tracks)
             }
@@ -200,7 +200,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.tabRadius
-                    color: "white"
+                    color: Theme.hover
                     opacity: row.selected ? 0.1 : row.hovered ? 0.06 : 0
                 }
 
