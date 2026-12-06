@@ -219,7 +219,14 @@ bool Themes::merge(const QString &id, QVariantMap &out, QStringList &iconDirs, i
         }
         const auto def = m_defaults.constFind(key);
         if (def == m_defaults.cend()) {
-            qWarning().noquote() << "Theme" << id << "has an unknown key:" << key;
+            // "File.object.property": one number of the layout, overriding the
+            // default written in the QML (Theme.get()). Not checked by name.
+            if (key.contains(QLatin1Char('.')) && it->isDouble()) {
+                out.insert(key, it->toDouble());
+                continue;
+            }
+            qWarning().noquote() << "Theme" << id << "has an unknown key:" << key
+                                 << (key.contains(QLatin1Char('.')) ? "(details must be numbers)" : "");
             continue;
         }
         bool ok = false;
