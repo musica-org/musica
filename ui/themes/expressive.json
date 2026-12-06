@@ -56,6 +56,21 @@
     "shapes": {
         "windowRadius": 28,
         "barRadius": 28,
-        "tabRadius": 30
+        "tabRadius": 30,
+        "popupRadius": 28,
+        "buttonRadius": 20,
+        "highlightRadius": 16,
+        "queueRadius": 28,
+        "coverRadius": 16
+    },
+
+    "layout": {
+        "buttonHeight": 40
+    },
+
+    "details": {
+        "Grid.hoverScale": 1.05,
+        "TrackPage.playPill.height": 56,
+        "Menu.padding": 12
     }
 }
