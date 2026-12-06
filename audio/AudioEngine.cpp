@@ -131,6 +131,20 @@ void AudioEngine::setReplayGainMode(ReplayGainMode mode)
     updateGain(*m_next);
 }
 
+void AudioEngine::setReplayGainLookup(ReplayGainLookup lookup)
+{
+    std::lock_guard lock(m_mutex);
+    m_replayGainLookup = std::move(lookup);
+}
+
+ReplayGainTags AudioEngine::replayGainFor(const Decoder &decoder, const QString &path) const
+{
+    ReplayGainTags rg = decoder.replayGain();
+    if (std::isnan(rg.trackGain) && std::isnan(rg.albumGain) && m_replayGainLookup)
+        rg = m_replayGainLookup(path);
+    return rg;
+}
+
 void AudioEngine::updateGain(Slot &slot) const
 {
     const ReplayGainTags &rg = slot.replayGain;
@@ -261,7 +275,7 @@ bool AudioEngine::load(const QString &path)
     m_cur->eof = false;
     m_cur->retired = false;
     m_cur->durationMs = m_cur->decoder.durationMs();
-    m_cur->replayGain = m_cur->decoder.replayGain();
+    m_cur->replayGain = replayGainFor(m_cur->decoder, path);
     updateGain(*m_cur);
 
     m_nextRequest.clear();
@@ -390,6 +404,7 @@ void AudioEngine::decodeLoop()
             slot->decoder.close();
             const bool ok = !target.isEmpty()
                             && slot->decoder.open(target, rate, kChannels, AV_SAMPLE_FMT_FLT);
+            const ReplayGainTags rg = ok ? replayGainFor(slot->decoder, target) : ReplayGainTags{};
             lock.lock();
             slot->path = target; // also on failure, so it isn't retried in a loop
             slot->buffer.clear();
@@ -398,7 +413,7 @@ void AudioEngine::decodeLoop()
             slot->eof = !ok;
             slot->retired = false;
             slot->durationMs = ok ? slot->decoder.durationMs() : 0;
-            slot->replayGain = ok ? slot->decoder.replayGain() : ReplayGainTags{};
+            slot->replayGain = rg;
             updateGain(*slot);
             ++slot->epoch;
             continue;

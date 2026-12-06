@@ -5,6 +5,9 @@
 #include <QVariantList>
 
 #include <array>
+#include <functional>
+
+struct ReplayGainTags;
 
 class AudioEngine;
 
@@ -99,6 +102,8 @@ public:
     QStringList equalizerPresets() const;
     /// Moves one band (0 = 31 Hz); the preset becomes "custom".
     Q_INVOKABLE void setEqualizerGain(int band, qreal db);
+    /// See AudioEngine::setReplayGainLookup; set once at startup.
+    void setReplayGainLookup(std::function<ReplayGainTags(const QString &)> lookup);
     bool shuffle() const { return m_shuffle; }
     void setShuffle(bool on);
     RepeatMode repeat() const { return m_repeat; }

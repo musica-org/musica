@@ -256,6 +256,11 @@ void Player::setEqualizerGain(int band, qreal db)
     emit equalizerChanged();
 }
 
+void Player::setReplayGainLookup(std::function<ReplayGainTags(const QString &)> lookup)
+{
+    m_engine->setReplayGainLookup(std::move(lookup));
+}
+
 void Player::applyEqualizer()
 {
     Settings settings;

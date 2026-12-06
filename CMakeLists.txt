@@ -41,6 +41,7 @@ qt_add_executable(musica
     app/Paths.h            app/Paths.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
     audio/Decoder.h        audio/Decoder.cpp
+    audio/Loudness.h       audio/Loudness.cpp
     audio/AudioEngine.h    audio/AudioEngine.cpp
     audio/Player.h         audio/Player.cpp
     library/Database.h     library/Database.cpp

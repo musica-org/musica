@@ -9,6 +9,7 @@
 #include <array>
 #include <atomic>
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -60,6 +61,10 @@ public:
     void setPreferredDevice(const QByteArray &id);
     /// Applies at once, also to the song playing.
     void setReplayGainMode(ReplayGainMode mode);
+    /// Gains for songs without ReplayGain tags (e.g. measured by the library).
+    /// Called from the decoder thread too, so it must be thread-safe.
+    using ReplayGainLookup = std::function<ReplayGainTags(const QString &path)>;
+    void setReplayGainLookup(ReplayGainLookup lookup);
     /// `gainsDb`: one per band, -12..12. Off, or all 0, skips the filters.
     void setEqualizer(bool enabled, const std::array<float, kEqBands> &gainsDb);
 
@@ -125,6 +130,8 @@ private:
         void process(float *interleaved, qsizetype frames);
     };
 
+    /// The file's tags, or the lookup's values when it has none.
+    ReplayGainTags replayGainFor(const Decoder &decoder, const QString &path) const;
     /// Sets the slot's gain from its tags and m_replayGainMode (under m_mutex).
     void updateGain(Slot &slot) const;
     qint64 readPcm(char *data, qint64 maxSize);
@@ -163,6 +170,7 @@ private:
     qint64 m_framesPlayed = 0;
     std::atomic<int> m_crossfadeMs{0};
     ReplayGainMode m_replayGainMode = ReplayGainTrack;
+    ReplayGainLookup m_replayGainLookup; ///< set once at startup
     bool m_eqEnabled = false;
     std::array<float, kEqBands> m_eqGains{};
     bool m_eqDirty = true; ///< the audio thread redesigns the filters
