@@ -13,23 +13,23 @@ Rectangle {
     /// "save" was clicked: ask for a name and save the queue as a playlist.
     signal saveRequested()
 
-    width: 303
+    width: Theme.get("QueuePanel.width", 303)
     color: Theme.surface
-    topLeftRadius: 36
-    topRightRadius: 36
+    topLeftRadius: Theme.queueRadius
+    topRightRadius: Theme.queueRadius
 
     // Slide in from the right edge.
     x: parent ? (open ? parent.width - width : parent.width) : 0
     visible: x < (parent ? parent.width : 0)
-    Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on x { NumberAnimation { duration: Theme.duration("QueuePanel.duration", 200); easing.type: Easing.OutCubic } }
 
     // Swallow clicks so they don't reach the content underneath.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
     Text {
         id: heading
-        x: 24
-        y: 20
+        x: Theme.get("QueuePanel.heading.x", 24)
+        y: Theme.get("QueuePanel.heading.y", 20)
         text: "queue"
         color: Theme.textPrimary
         font.family: Theme.fontFamily
@@ -47,7 +47,7 @@ Rectangle {
         MouseArea {
             id: linkMouse
             anchors.fill: parent
-            anchors.margins: -6
+            anchors.margins: Theme.get("QueuePanel.linkMouse.margins", -6)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: link.clicked()
@@ -56,9 +56,9 @@ Rectangle {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 24
+        anchors.rightMargin: Theme.get("QueuePanel.Row.rightMargin", 24)
         anchors.verticalCenter: heading.verticalCenter
-        spacing: 18
+        spacing: Theme.get("QueuePanel.Row.spacing", 18)
 
         HeadingLink {
             visible: Player.queue.length > 0
@@ -74,8 +74,8 @@ Rectangle {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 120
-        width: parent.width - 48
+        y: Theme.get("QueuePanel.Text.y", 120)
+        width: parent.width - Theme.get("QueuePanel.Text.width", 48)
         visible: Player.queue.length === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
@@ -88,15 +88,15 @@ Rectangle {
     ListView {
         id: list
         anchors.top: heading.bottom
-        anchors.topMargin: 12
+        anchors.topMargin: Theme.get("QueuePanel.list.topMargin", 12)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.bottomInset + 8
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
+        anchors.bottomMargin: root.bottomInset + Theme.get("QueuePanel.list.bottomMargin", 8)
+        anchors.leftMargin: Theme.get("QueuePanel.list.leftMargin", 10)
+        anchors.rightMargin: Theme.get("QueuePanel.list.rightMargin", 10)
         clip: true
-        spacing: 2
+        spacing: Theme.get("QueuePanel.list.spacing", 2)
         boundsBehavior: Flickable.StopAtBounds
         model: Player.queue
 
@@ -122,30 +122,30 @@ Rectangle {
             readonly property bool played: index < Player.currentIndex
 
             width: ListView.view.width
-            height: 60
-            opacity: played ? 0.45 : 1.0
+            height: Theme.get("QueuePanel.row.height", 60)
+            opacity: played ? Theme.dimOpacity : 1.0
 
             Rectangle {
                 anchors.fill: parent
-                radius: 12
+                radius: Theme.highlightRadius
                 color: Theme.hover
-                opacity: rowMouse.containsMouse ? 0.06 : 0
+                opacity: rowMouse.containsMouse ? Theme.hoverOpacity : 0
             }
 
             CoverArt {
                 id: art
-                x: 8
+                x: Theme.get("QueuePanel.art.x", 8)
                 anchors.verticalCenter: parent.verticalCenter
-                width: 44
-                height: 44
+                width: Theme.get("QueuePanel.art.width", 44)
+                height: Theme.get("QueuePanel.art.height", 44)
                 source: row.modelData.cover || ""
             }
 
             Column {
                 anchors.left: art.right
-                anchors.leftMargin: 12
+                anchors.leftMargin: Theme.get("QueuePanel.row.Column.leftMargin", 12)
                 anchors.right: remove.left
-                anchors.rightMargin: 6
+                anchors.rightMargin: Theme.get("QueuePanel.row.Column.rightMargin", 6)
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
                     width: parent.width
@@ -160,7 +160,7 @@ Rectangle {
                     text: row.modelData.artist
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.get("QueuePanel.row.Text.fontSize", 13)
                     elide: Text.ElideRight
                 }
             }
@@ -176,9 +176,9 @@ Rectangle {
             IconButton {
                 id: remove
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: Theme.get("QueuePanel.remove.rightMargin", 8)
                 anchors.verticalCenter: parent.verticalCenter
-                size: 20
+                size: Theme.get("QueuePanel.remove.size", 20)
                 toolTip: "remove from queue"
                 source: Theme.iconSource("close")
                 opacity: rowMouse.containsMouse || hovered ? 1 : 0

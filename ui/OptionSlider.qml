@@ -11,8 +11,8 @@ Slider {
     readonly property color activeColor: Theme.sliderActive
     readonly property color inactiveColor: Theme.sliderInactive
 
-    implicitWidth: 344
-    implicitHeight: 44
+    implicitWidth: Theme.get("OptionSlider.implicitWidth", 344)
+    implicitHeight: Theme.get("OptionSlider.implicitHeight", 44)
     padding: 0
 
     readonly property real handleX: visualPosition * (availableWidth - handle.width)
@@ -21,42 +21,42 @@ Slider {
         x: root.leftPadding
         y: root.topPadding + root.availableHeight / 2 - height / 2
         width: root.availableWidth
-        height: 16
+        height: Theme.get("OptionSlider.Item.height", 16)
 
         Rectangle { // active track
-            width: Math.max(0, root.handleX - 6)
+            width: Math.max(0, root.handleX - Theme.get("OptionSlider.activeTrack.width", 6))
             height: parent.height
             visible: width > 0
             color: root.activeColor
-            topLeftRadius: 16; bottomLeftRadius: 16
-            topRightRadius: 2; bottomRightRadius: 2
+            topLeftRadius: Theme.get("OptionSlider.activeTrack.topLeftRadius", 16); bottomLeftRadius: Theme.get("OptionSlider.activeTrack.bottomLeftRadius", 16)
+            topRightRadius: Theme.get("OptionSlider.activeTrack.topRightRadius", 2); bottomRightRadius: Theme.get("OptionSlider.activeTrack.bottomRightRadius", 2)
         }
         Rectangle { // inactive track
-            x: root.handleX + root.handle.width + 6
+            x: root.handleX + root.handle.width + Theme.get("OptionSlider.inactiveTrack.x", 6)
             width: Math.max(0, parent.width - x)
             height: parent.height
             visible: width > 0
             color: root.inactiveColor
-            topLeftRadius: 2; bottomLeftRadius: 2
-            topRightRadius: 16; bottomRightRadius: 16
+            topLeftRadius: Theme.get("OptionSlider.inactiveTrack.topLeftRadius", 2); bottomLeftRadius: Theme.get("OptionSlider.inactiveTrack.bottomLeftRadius", 2)
+            topRightRadius: Theme.get("OptionSlider.inactiveTrack.topRightRadius", 16); bottomRightRadius: Theme.get("OptionSlider.inactiveTrack.bottomRightRadius", 16)
 
             Rectangle { // stop indicator
                 visible: root.showStop && parent.width > 12
                 anchors.right: parent.right
-                anchors.rightMargin: 4
+                anchors.rightMargin: Theme.get("OptionSlider.stopIndicator.rightMargin", 4)
                 anchors.verticalCenter: parent.verticalCenter
-                width: 4; height: 4; radius: 2
+                width: Theme.get("OptionSlider.stopIndicator.width", 4); height: Theme.get("OptionSlider.stopIndicator.height", 4); radius: Theme.get("OptionSlider.stopIndicator.radius", 2)
                 color: root.activeColor
             }
         }
     }
 
     handle: Rectangle {
-        x: root.leftPadding + root.handleX + (4 - width) / 2
+        x: root.leftPadding + root.handleX + (Theme.get("OptionSlider.Rectangle.x", 4) - width) / 2
         y: root.topPadding + root.availableHeight / 2 - height / 2
-        width: root.pressed ? 2 : 4
-        height: 44
-        radius: 2
+        width: root.pressed ? Theme.get("OptionSlider.Rectangle.width", 2) : Theme.get("OptionSlider.Rectangle.width2", 4)
+        height: Theme.get("OptionSlider.Rectangle.height", 44)
+        radius: Theme.get("OptionSlider.Rectangle.radius", 2)
         color: root.activeColor
     }
 

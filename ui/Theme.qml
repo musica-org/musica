@@ -9,6 +9,18 @@ import Musica.Core
 QtObject {
     readonly property var v: Themes.values
 
+    /// One number of the layout: the theme's "details" value for `key`
+    /// ("File.object.property"), or `fallback`, the design's own value.
+    function get(key, fallback) {
+        const value = v[key]
+        return value === undefined ? fallback : value
+    }
+
+    /// An animation length in ms (a detail like get()), scaled by animationSpeed.
+    function duration(key, fallback) {
+        return animationSpeed > 0 ? get(key, fallback) / animationSpeed : 0
+    }
+
     /// URL of a bundled icon (ui/assets/icons/<name>.svg) in the theme's colours,
     /// or the theme's own icons/<name>.svg. `colorKey` (optional) draws it all
     /// in that colour, e.g. "textOnAccent" for an icon on an accent button.
@@ -70,6 +82,13 @@ QtObject {
     readonly property real windowRadius: v.windowRadius
     readonly property real barRadius: v.barRadius
     readonly property real tabRadius: v.tabRadius
+    readonly property real popupRadius: v.popupRadius
+    readonly property real buttonRadius: v.buttonRadius
+    readonly property real highlightRadius: v.highlightRadius
+    readonly property real trackRadius: v.trackRadius
+    readonly property real checkboxRadius: v.checkboxRadius
+    readonly property real queueRadius: v.queueRadius
+    readonly property real coverRadius: v.coverRadius
 
     // Layout
     readonly property int titleBarHeight: v.titleBarHeight
@@ -80,4 +99,18 @@ QtObject {
     readonly property int captionHeight: v.captionHeight
     readonly property int listCoverSize: v.listCoverSize
     readonly property int listRowPitch: v.listRowPitch
+    readonly property int pageMargin: v.pageMargin
+    readonly property int buttonHeight: v.buttonHeight
+
+    // Effects: how strongly hover, selection, pressing and dimming show
+    readonly property real hoverOpacity: v.hoverOpacity
+    readonly property real listHoverOpacity: v.listHoverOpacity
+    readonly property real iconHoverOpacity: v.iconHoverOpacity
+    readonly property real selectedOpacity: v.selectedOpacity
+    readonly property real pressedOpacity: v.pressedOpacity
+    readonly property real disabledOpacity: v.disabledOpacity
+    readonly property real dimOpacity: v.dimOpacity
+
+    // Motion: 1 = as designed, 2 = twice as fast, 0 = no animations
+    readonly property real animationSpeed: v.animationSpeed
 }

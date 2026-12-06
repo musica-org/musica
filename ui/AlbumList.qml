@@ -26,18 +26,18 @@ ListView {
 
         Rectangle { // hover highlight
             anchors.fill: parent
-            anchors.leftMargin: 30
-            anchors.rightMargin: 30
-            anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12
-            anchors.topMargin: -6
-            radius: 12
+            anchors.leftMargin: Theme.get("List.highlight.leftMargin", 30)
+            anchors.rightMargin: Theme.get("List.highlight.rightMargin", 30)
+            anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - Theme.get("List.highlight.bottomMargin", 12)
+            anchors.topMargin: Theme.get("List.highlight.topMargin", -6)
+            radius: Theme.highlightRadius
             color: Theme.hover
-            opacity: hover.containsMouse ? 0.05 : 0
+            opacity: hover.containsMouse ? Theme.listHoverOpacity : 0
         }
 
         CoverArt {
             id: art
-            x: 42
+            x: Theme.get("List.coverX", 42)
             width: Theme.listCoverSize
             height: Theme.listCoverSize
             source: row.cover
@@ -46,10 +46,10 @@ ListView {
         Text {
             id: titleText
             anchors.left: art.right
-            anchors.leftMargin: 22
+            anchors.leftMargin: Theme.get("List.textGap", 22)
             anchors.right: parent.right
-            anchors.rightMargin: 42
-            y: 50.5 - height / 2
+            anchors.rightMargin: Theme.get("List.coverX", 42)
+            y: Theme.get("List.titleY", 50.5) - height / 2
             text: row.title
             color: Theme.textPrimary
             font.family: Theme.fontFamily
@@ -59,7 +59,7 @@ ListView {
         Text {
             anchors.left: titleText.left
             anchors.right: titleText.right
-            y: 95.5 - height / 2
+            y: Theme.get("List.subtitleY", 95.5) - height / 2
             text: row.artist
             color: Theme.textPrimary
             font.family: Theme.fontFamily

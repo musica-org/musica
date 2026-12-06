@@ -29,7 +29,7 @@ Item {
         MouseArea {
             id: linkMouse
             anchors.fill: parent
-            anchors.margins: -6
+            anchors.margins: Theme.get("OptionsHotkeys.linkMouse.margins", -6)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: link.clicked()
@@ -37,8 +37,8 @@ Item {
     }
 
     Text {
-        x: 36
-        y: 36
+        x: Theme.pageMargin
+        y: Theme.get("OptionsHotkeys.Text.y", 36)
         text: root.message || root.hint
         color: root.message ? Theme.accent : Theme.textSecondary
         font.family: Theme.fontFamily
@@ -48,7 +48,7 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.topMargin: 72
+        anchors.topMargin: Theme.get("OptionsHotkeys.flick.topMargin", 72)
         contentHeight: column.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -56,8 +56,8 @@ Item {
         Column {
             id: column
             width: flick.width
-            spacing: 25
-            bottomPadding: 32
+            spacing: Theme.get("OptionsHotkeys.column.spacing", 25)
+            bottomPadding: Theme.get("OptionsHotkeys.column.bottomPadding", 32)
 
             Repeater {
                 model: Hotkeys.actions
@@ -71,17 +71,17 @@ Item {
 
                     Rectangle { // the shortcut pill
                         id: pill
-                        width: 337
-                        height: 41
+                        width: Theme.get("OptionRow.slot.width", 337)
+                        height: Theme.get("Field.height", 41)
                         radius: height / 2
                         color: row.recording ? Theme.accent : Theme.field
-                        opacity: pillMouse.containsMouse && !row.recording ? 0.9 : 1.0
+                        opacity: pillMouse.containsMouse && !row.recording ? Theme.get("OptionsHotkeys.pill.opacity", 0.9) : 1.0
                         focus: row.recording
 
                         Text {
                             anchors.fill: parent
-                            leftPadding: 20
-                            rightPadding: 20
+                            leftPadding: Theme.get("OptionsHotkeys.pill.Text.leftPadding", 20)
+                            rightPadding: Theme.get("OptionsHotkeys.pill.Text.rightPadding", 20)
                             verticalAlignment: Text.AlignVCenter
                             text: row.recording ? "press keys…" : Hotkeys.display(row.sequence)
                             color: row.recording ? Theme.textOnAccent
@@ -125,9 +125,9 @@ Item {
                     }
 
                     Row {
-                        x: pill.width + 24
+                        x: pill.width + Theme.get("OptionsHotkeys.row.Row.x", 24)
                         height: parent.height
-                        spacing: 20
+                        spacing: Theme.get("OptionsHotkeys.row.Row.spacing", 20)
                         Link {
                             visible: row.sequence !== Hotkeys.defaults[row.actionId] && !row.recording
                             text: "reset"
@@ -142,13 +142,13 @@ Item {
                 }
             }
 
-            Item { width: 1; height: 8 }
+            Item { width: 1; height: Theme.get("OptionsHotkeys.column.Item.height", 8) }
 
             Rectangle { // "reset all" (Figma popup button style: #595959, 34px, radius 17)
-                x: 551
-                width: 337
-                height: 34
-                radius: 17
+                x: Theme.get("OptionRow.slot.x", 551)
+                width: Theme.get("OptionRow.slot.width", 337)
+                height: Theme.buttonHeight
+                radius: Theme.buttonRadius
                 color: resetMouse.containsMouse ? Theme.buttonHover : Theme.button
                 Text {
                     anchors.centerIn: parent

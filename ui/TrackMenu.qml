@@ -40,11 +40,11 @@ Menu {
         root.popup()
     }
 
-    topPadding: 8
-    bottomPadding: 8
+    topPadding: Theme.get("Menu.padding", 8)
+    bottomPadding: Theme.get("Menu.padding", 8)
 
     background: Rectangle {
-        implicitWidth: 220
+        implicitWidth: Theme.get("Menu.width", 220)
         radius: Theme.tabRadius
         color: Theme.surfaceHigh
         border.color: Theme.menuBorder
@@ -86,7 +86,7 @@ Menu {
     MenuSeparator {
         visible: root.singleSong
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
+        contentItem: Rectangle { implicitHeight: Theme.get("Menu.dividerHeight", 1); color: Theme.menuDivider }
     }
     MenuEntry {
         visible: root.singleSong
@@ -98,7 +98,7 @@ Menu {
     MenuSeparator {
         visible: root.deleteLabel !== "" && root.hasTracks
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
+        contentItem: Rectangle { implicitHeight: Theme.get("Menu.dividerHeight", 1); color: Theme.menuDivider }
     }
     MenuEntry {
         visible: root.deleteLabel !== ""

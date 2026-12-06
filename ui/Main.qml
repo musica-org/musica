@@ -6,10 +6,10 @@ import Musica.Core
 Window {
     id: window
 
-    width: Math.min(1440, Screen.desktopAvailableWidth * 0.9)
-    height: Math.min(1024, Screen.desktopAvailableHeight * 0.9)
-    minimumWidth: 900
-    minimumHeight: 600
+    width: Math.min(Theme.get("Main.window.width", 1440), Screen.desktopAvailableWidth * 0.9)
+    height: Math.min(Theme.get("Main.window.height", 1024), Screen.desktopAvailableHeight * 0.9)
+    minimumWidth: Theme.get("Main.window.minimumWidth", 900)
+    minimumHeight: Theme.get("Main.window.minimumHeight", 600)
     visible: true
     title: "Musica"
     color: "transparent"
@@ -73,7 +73,7 @@ Window {
             anchors.top: titleBar.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 1
+            height: Theme.get("Main.divider.height", 1)
             color: Theme.divider
         }
 
@@ -96,7 +96,7 @@ Window {
             Text {
                 id: heading
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 102
+                height: Theme.get("Header.headingHeight", 102)
                 verticalAlignment: Text.AlignVCenter
                 text: libraryPage.albumsTab ? "your library" : "your playlists"
                 color: Theme.textPrimary
@@ -107,10 +107,10 @@ Window {
             // Grid/list toggle; the icon shows the current view.
             IconButton {
                 id: viewToggle
-                size: 39
-                y: 30
+                size: Theme.get("Main.viewToggle.size", 39)
+                y: Theme.get("Main.viewToggle.y", 30)
                 anchors.right: parent.right
-                anchors.rightMargin: 48
+                anchors.rightMargin: Theme.get("Main.viewToggle.rightMargin", 48)
                 source: libraryPage.listView ? Theme.iconSource("list") : Theme.iconSource("view_grid")
                 mirror: libraryPage.listView // Figma flips the list icon horizontally
                 toolTip: libraryPage.listView ? "show as grid" : "show as list"
@@ -124,10 +124,10 @@ Window {
 
             // New playlist, next to the view toggle on the playlists tab.
             IconButton {
-                size: 39
-                y: 30
+                size: Theme.get("Main.newPlaylist.size", 39)
+                y: Theme.get("Main.newPlaylist.y", 30)
                 anchors.right: viewToggle.left
-                anchors.rightMargin: 24
+                anchors.rightMargin: Theme.get("Main.newPlaylist.rightMargin", 24)
                 visible: !libraryPage.albumsTab
                 source: Theme.iconSource("add")
                 toolTip: "new playlist"
@@ -136,36 +136,36 @@ Window {
 
             Text {
                 anchors.right: parent.right
-                anchors.rightMargin: 48
-                y: 80
+                anchors.rightMargin: Theme.get("Main.libraryPage.Text.rightMargin", 48)
+                y: Theme.get("Main.libraryPage.Text.y", 80)
                 visible: Library.scanning && libraryPage.hasAlbums
                 text: "scanning…"
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.get("Main.libraryPage.Text.fontSize", 13)
             }
 
             AlbumGrid {
                 visible: libraryPage.albumsTab && libraryPage.hasAlbums && !libraryPage.listView
                 anchors.top: heading.bottom
-                anchors.topMargin: 41
+                anchors.topMargin: Theme.get("Library.gridTopMargin", 41)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: 120
-                anchors.rightMargin: 120
+                anchors.leftMargin: Theme.get("Library.gridSideMargin", 120)
+                anchors.rightMargin: Theme.get("Library.gridSideMargin", 120)
                 onAlbumActivated: (key) => window.openAlbum(key)
             }
 
             PlaylistGrid {
                 visible: !libraryPage.albumsTab && libraryPage.hasPlaylists && !libraryPage.listView
                 anchors.top: heading.bottom
-                anchors.topMargin: 41
+                anchors.topMargin: Theme.get("Library.gridTopMargin", 41)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: 120
-                anchors.rightMargin: 120
+                anchors.leftMargin: Theme.get("Library.gridSideMargin", 120)
+                anchors.rightMargin: Theme.get("Library.gridSideMargin", 120)
                 onPlaylistActivated: (path) => window.openPlaylist(path)
                 onNewPlaylist: window.newPlaylist()
             }
@@ -173,7 +173,7 @@ Window {
             PlaylistList {
                 visible: !libraryPage.albumsTab && libraryPage.hasPlaylists && libraryPage.listView
                 anchors.top: heading.bottom
-                anchors.topMargin: 62
+                anchors.topMargin: Theme.get("Library.listTopMargin", 62)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -184,7 +184,7 @@ Window {
             AlbumList {
                 visible: libraryPage.albumsTab && libraryPage.hasAlbums && libraryPage.listView
                 anchors.top: heading.bottom
-                anchors.topMargin: 62
+                anchors.topMargin: Theme.get("Library.listTopMargin", 62)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -195,9 +195,9 @@ Window {
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 30
+                anchors.verticalCenterOffset: Theme.get("Main.emptyState.verticalCenterOffset", 30)
                 visible: libraryPage.empty
-                spacing: 6
+                spacing: Theme.get("Main.emptyState.spacing", 6)
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -228,7 +228,7 @@ Window {
         // ---- Album page ----
         AlbumPage {
             id: albumPage
-            rightInset: queuePanel.open ? queuePanel.width - 12 : 0
+            rightInset: queuePanel.open ? queuePanel.width - Theme.get("Main.albumPage.rightInset", 12) : 0
             visible: window.page === "album"
             anchors.top: divider.bottom
             anchors.left: parent.left
@@ -240,7 +240,7 @@ Window {
         // ---- Playlist page ----
         PlaylistPage {
             id: playlistPage
-            rightInset: queuePanel.open ? queuePanel.width - 12 : 0
+            rightInset: queuePanel.open ? queuePanel.width - Theme.get("Main.playlistPage.rightInset", 12) : 0
             visible: window.page === "playlist"
             anchors.top: divider.bottom
             anchors.left: parent.left
@@ -277,7 +277,7 @@ Window {
         QueuePanel {
             id: queuePanel
             open: window.queueOpen && window.page !== "options"
-            y: divider.y + divider.height + 101
+            y: divider.y + divider.height + Theme.get("Main.queuePanel.y", 101)
             height: parent.height - y
             onSaveRequested: saveQueuePopup.ask("")
         }
@@ -302,9 +302,9 @@ Window {
             property string message
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: playerBar.top
-            anchors.bottomMargin: 16
-            width: toastText.implicitWidth + 48
-            height: 40
+            anchors.bottomMargin: Theme.get("Main.toast.bottomMargin", 16)
+            width: toastText.implicitWidth + Theme.get("Main.toast.width", 48)
+            height: Theme.get("Main.toast.height", 40)
             radius: height / 2
             color: Theme.accent
             opacity: 0
@@ -317,7 +317,7 @@ Window {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
             }
-            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.duration("Main.toast.duration", 180) } }
             Timer { id: toastTimer; interval: 1800; onTriggered: toast.opacity = 0 }
             function show(text) { message = text; opacity = 1; toastTimer.restart() }
             Connections {
@@ -386,7 +386,7 @@ Window {
         enabled: !window.maximized
         onPressed: window.startSystemResize(edges)
     }
-    readonly property int grip: 6
+    readonly property int grip: Theme.get("Main.window.grip", 6)
     ResizeHandle { edges: Qt.LeftEdge;   cursorShape: Qt.SizeHorCursor; x: 0; y: grip; width: grip; height: parent.height - 2 * grip }
     ResizeHandle { edges: Qt.RightEdge;  cursorShape: Qt.SizeHorCursor; x: parent.width - grip; y: grip; width: grip; height: parent.height - 2 * grip }
     ResizeHandle { edges: Qt.TopEdge;    cursorShape: Qt.SizeVerCursor; x: grip; y: 0; width: parent.width - 2 * grip; height: grip }

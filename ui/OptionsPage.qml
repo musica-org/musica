@@ -14,16 +14,16 @@ Item {
                                  "themes", "plugins", "updates", "credits"]
 
     IconButton {
-        x: 36
-        y: 14
-        size: 75
+        x: Theme.pageMargin
+        y: Theme.get("Header.backButtonY", 14)
+        size: Theme.get("Header.backButtonSize", 75)
         source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        height: 102
+        height: Theme.get("Header.headingHeight", 102)
         verticalAlignment: Text.AlignVCenter
         text: "options"
         color: Theme.textPrimary
@@ -34,10 +34,10 @@ Item {
     // Tab row: 60px track, selected tab fully rounded.
     Rectangle {
         id: tabBar
-        x: 36
-        y: 101
-        width: parent.width - 72
-        height: 60
+        x: Theme.pageMargin
+        y: Theme.get("OptionsPage.tabBar.y", 101)
+        width: parent.width - Theme.get("OptionsPage.tabBar.width", 72)
+        height: Theme.get("OptionsPage.tabBar.height", 60)
         radius: Theme.tabRadius
         color: Theme.surfaceHigh
 
@@ -49,7 +49,7 @@ Item {
             height: parent.height
             radius: Theme.tabRadius
             color: Theme.accent
-            Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.duration("OptionsPage.tabBar.Rectangle.duration", 160); easing.type: Easing.OutCubic } }
         }
 
         Row {
@@ -90,12 +90,12 @@ Item {
             visible: root.currentTab === 0
 
             OptionRow {
-                y: 125 - height / 2
+                y: Theme.get("OptionRow.firstY", 125) - height / 2
                 label: "language"
                 Dropdown { model: ["english"] }
             }
             OptionRow {
-                y: 212 - height / 2
+                y: (Theme.get("OptionRow.firstY", 125) + 1 * Theme.get("OptionRow.pitch", 87)) - height / 2
                 label: "startup window"
                 Dropdown {
                     model: ["albums", "playlists"]

@@ -25,7 +25,7 @@ Item {
         cellWidth: root.cellW
         cellHeight: root.cellH
         clip: true
-        topMargin: 8 // hovered tiles grow a little; don't cut them off
+        topMargin: Theme.get("Grid.topMargin", 8) // hovered tiles grow a little; don't cut them off
         boundsBehavior: Flickable.StopAtBounds
         model: Library.albums
 
@@ -44,15 +44,15 @@ Item {
                 width: Theme.coverSize
                 height: Theme.coverSize
                 source: cell.cover
-                scale: hover.containsMouse ? 1.03 : 1.0
-                Behavior on scale { NumberAnimation { duration: 120 } }
+                scale: hover.containsMouse ? Theme.get("Grid.hoverScale", 1.03) : 1.0
+                Behavior on scale { NumberAnimation { duration: Theme.duration("Grid.hoverDuration", 120) } }
             }
 
             Column {
                 anchors.top: art.bottom
-                anchors.topMargin: 8
+                anchors.topMargin: Theme.get("Grid.captionGap", 8)
                 width: Theme.coverSize
-                spacing: 1
+                spacing: Theme.get("AlbumGrid.cell.Column.spacing", 1)
 
                 Text {
                     width: parent.width
@@ -67,7 +67,7 @@ Item {
                     text: cell.artist
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.get("AlbumGrid.cell.Text.fontSize", 14)
                     elide: Text.ElideRight
                 }
             }

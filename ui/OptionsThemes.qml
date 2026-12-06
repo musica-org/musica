@@ -8,19 +8,19 @@ Flickable {
     id: root
 
     clip: true
-    contentHeight: column.height + 40
+    contentHeight: column.height + Theme.get("OptionsThemes.bottomRoom", 40)
     boundsBehavior: Flickable.StopAtBounds
 
     component SectionHeading: Text {
-        x: 36
+        x: Theme.pageMargin
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSection
     }
 
     component Note: Text {
-        x: 36
-        width: root.width - 72
+        x: Theme.pageMargin
+        width: root.width - 2 * Theme.pageMargin
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontField
@@ -31,8 +31,8 @@ Flickable {
         id: pill
         property alias text: label.text
         signal clicked()
-        width: label.implicitWidth + 48
-        height: 40
+        width: label.implicitWidth + Theme.get("OptionsThemes.button.padding", 48)
+        height: Theme.get("OptionsThemes.button.height", 40)
         radius: height / 2
         color: pillMouse.containsMouse ? Theme.buttonHover : Theme.button
         Text {
@@ -58,15 +58,15 @@ Flickable {
         readonly property var p: modelData.preview
         readonly property bool selected: Themes.current === modelData.id
 
-        width: 256
-        height: thumb.height + 90
+        width: Theme.get("OptionsThemes.card.width", 256)
+        height: thumb.height + Theme.get("OptionsThemes.card.textRoom", 90)
 
         Rectangle { // selection ring
             anchors.fill: thumb
-            anchors.margins: -6
-            radius: thumb.radius + 6
+            anchors.margins: -Theme.get("OptionsThemes.selection.gap", 6)
+            radius: thumb.radius + Theme.get("OptionsThemes.selection.gap", 6)
             color: "transparent"
-            border.width: 3
+            border.width: Theme.get("OptionsThemes.selection.width", 3)
             border.color: Theme.accent
             visible: card.selected
         }
@@ -74,8 +74,8 @@ Flickable {
         Rectangle {
             id: thumb
             width: parent.width
-            height: 160
-            radius: 6
+            height: Theme.get("OptionsThemes.thumbnail.height", 160)
+            radius: Theme.get("OptionsThemes.thumbnail.radius", 6)
             color: card.p.background
             clip: true
 
@@ -123,7 +123,7 @@ Flickable {
 
         Text {
             id: name
-            y: thumb.height + 12
+            y: thumb.height + Theme.get("OptionsThemes.card.nameGap", 12)
             width: parent.width
             text: card.modelData.name
             color: Theme.textPrimary
@@ -157,15 +157,15 @@ Flickable {
     Column {
         id: column
         width: root.width
-        topPadding: 20
-        spacing: 24
+        topPadding: Theme.get("OptionsThemes.topPadding", 20)
+        spacing: Theme.get("OptionsThemes.spacing", 24)
 
         SectionHeading { text: "Built-in themes" }
 
         Flow {
-            x: 36
-            width: root.width - 72
-            spacing: 32
+            x: Theme.pageMargin
+            width: root.width - 2 * Theme.pageMargin
+            spacing: Theme.get("OptionsThemes.cardSpacing", 32)
             Repeater {
                 model: root.builtIn
                 delegate: ThemeCard {}
@@ -175,9 +175,9 @@ Flickable {
         SectionHeading { text: "Your themes" }
 
         Flow {
-            x: 36
-            width: root.width - 72
-            spacing: 32
+            x: Theme.pageMargin
+            width: root.width - 2 * Theme.pageMargin
+            spacing: Theme.get("OptionsThemes.cardSpacing", 32)
             visible: root.own.length > 0
             Repeater {
                 model: root.own
@@ -192,8 +192,8 @@ Flickable {
         }
 
         Row {
-            x: 36
-            spacing: 16
+            x: Theme.pageMargin
+            spacing: Theme.get("OptionsThemes.buttonSpacing", 16)
             PillButton { text: "open themes folder"; onClicked: Themes.openFolder() }
             PillButton { text: "reload"; onClicked: Themes.reload() }
         }

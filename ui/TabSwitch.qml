@@ -7,8 +7,8 @@ Item {
     property var labels: ["albums", "playlists"]
     property int currentIndex: 0
 
-    implicitWidth: 512
-    implicitHeight: 60
+    implicitWidth: Theme.get("TabSwitch.implicitWidth", 512)
+    implicitHeight: Theme.get("TabSwitch.implicitHeight", 60)
 
     Rectangle {
         anchors.fill: parent
@@ -26,7 +26,7 @@ Item {
         bottomLeftRadius: root.currentIndex === 0 ? Theme.tabRadius : 0
         topRightRadius: root.currentIndex === root.labels.length - 1 ? Theme.tabRadius : 0
         bottomRightRadius: root.currentIndex === root.labels.length - 1 ? Theme.tabRadius : 0
-        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.duration("TabSwitch.selectedHalf.duration", 160); easing.type: Easing.OutCubic } }
     }
 
     Row {

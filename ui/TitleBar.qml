@@ -34,7 +34,7 @@ Rectangle {
     Text {
         // Logo box is 163px wide at the left edge, text centered in it.
         x: 0
-        width: 163
+        width: Theme.get("TitleBar.logo.width", 163)
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
         text: "MUSICA"
@@ -51,22 +51,22 @@ Rectangle {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 30
+        anchors.rightMargin: Theme.get("TitleBar.Row.rightMargin", 30)
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: 0.5
+        anchors.verticalCenterOffset: Theme.get("TitleBar.Row.verticalCenterOffset", 0.5)
 
         IconButton {
-            size: 24
+            size: Theme.get("TitleBar.windowButtonSize", 24)
             source: Theme.iconSource("keyboard_arrow_down")
             onClicked: root.window.showMinimized()
         }
         IconButton {
-            size: 24
+            size: Theme.get("TitleBar.windowButtonSize", 24)
             source: Theme.iconSource("keyboard_arrow_up")
             onClicked: root.toggleMaximized()
         }
         IconButton {
-            size: 24
+            size: Theme.get("TitleBar.windowButtonSize", 24)
             source: Theme.iconSource("close")
             onClicked: root.window.close()
         }

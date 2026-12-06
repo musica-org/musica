@@ -6,12 +6,12 @@ Item {
     id: root
 
     property alias label: labelText.text
-    property real labelX: 36
+    property real labelX: Theme.pageMargin
     default property alias control: slot.data
 
     width: parent ? parent.width : 0
-    height: 41
-    opacity: enabled ? 1.0 : 0.4
+    height: Theme.get("Field.height", 41)
+    opacity: enabled ? 1.0 : Theme.disabledOpacity
 
     Text {
         id: labelText
@@ -21,5 +21,5 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSection
     }
-    Item { id: slot; x: 551; width: 337; height: parent.height }
+    Item { id: slot; x: Theme.get("OptionRow.slot.x", 551); width: Theme.get("OptionRow.slot.width", 337); height: parent.height }
 }

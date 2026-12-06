@@ -7,7 +7,7 @@ Row {
     id: root
 
     property string playLabel: "play"
-    property int size: 28
+    property int size: Theme.get("TrackButtons.size", 28)
     readonly property bool anyHovered: playButton.hovered || nextButton.hovered
                                        || queueButton.hovered || playlistButton.hovered
     signal play()
@@ -15,7 +15,7 @@ Row {
     signal addToQueue()
     signal addToPlaylist()
 
-    spacing: 14
+    spacing: Theme.get("TrackButtons.spacing", 14)
 
     IconButton {
         id: playButton

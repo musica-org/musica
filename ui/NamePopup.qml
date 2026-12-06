@@ -32,7 +32,7 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: 420
+    width: Theme.get("NamePopup.width", 420)
     modal: true
     focus: true
     padding: 0
@@ -42,10 +42,10 @@ Popup {
     Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
-        radius: 19
+        radius: Theme.popupRadius
         color: Theme.background
         border.color: Theme.popupBorder
-        border.width: 2
+        border.width: Theme.get("Popup.borderWidth", 2)
     }
 
     contentItem: Column {
@@ -53,10 +53,10 @@ Popup {
 
         Rectangle { // title bar
             width: parent.width
-            height: 39
+            height: Theme.get("Popup.titleBarHeight", 39)
             color: Theme.accent
-            topLeftRadius: 19
-            topRightRadius: 19
+            topLeftRadius: Theme.popupRadius
+            topRightRadius: Theme.popupRadius
             Text {
                 anchors.centerIn: parent
                 text: root.title
@@ -66,15 +66,15 @@ Popup {
             }
         }
 
-        Item { width: 1; height: 20 }
+        Item { width: 1; height: Theme.get("NamePopup.Item.height", 20) }
 
         TextField {
             id: field
-            x: 20
-            width: parent.width - 40
-            height: 41
-            leftPadding: 20
-            rightPadding: 20
+            x: Theme.get("NamePopup.field.x", 20)
+            width: parent.width - Theme.get("NamePopup.field.width", 40)
+            height: Theme.get("Field.height", 41)
+            leftPadding: Theme.get("NamePopup.field.leftPadding", 20)
+            rightPadding: Theme.get("NamePopup.field.rightPadding", 20)
             placeholderText: "name"
             placeholderTextColor: Theme.fieldPlaceholder
             color: Theme.fieldText
@@ -85,7 +85,7 @@ Popup {
             background: Rectangle {
                 radius: height / 2
                 color: Theme.field
-                border.width: root.problem && field.text.trim() ? 2 : 0
+                border.width: root.problem && field.text.trim() ? Theme.get("NamePopup.field.Rectangle.borderWidth", 2) : 0
                 border.color: Theme.error
             }
             Keys.onReturnPressed: root.confirm()
@@ -93,30 +93,30 @@ Popup {
         }
 
         Text { // why the name can't be used
-            x: 30
-            width: parent.width - 60
-            height: 30
+            x: Theme.get("NamePopup.whyTheNameCanTBeUsed.x", 30)
+            width: parent.width - Theme.get("NamePopup.whyTheNameCanTBeUsed.width", 60)
+            height: Theme.get("NamePopup.whyTheNameCanTBeUsed.height", 30)
             verticalAlignment: Text.AlignVCenter
             text: field.text.trim() ? root.problem : ""
             color: Theme.errorText
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pixelSize: Theme.get("NamePopup.whyTheNameCanTBeUsed.fontSize", 14)
             elide: Text.ElideRight
         }
 
         Row {
-            x: 2
-            width: parent.width - 4
-            spacing: 2
+            x: Theme.get("NamePopup.Row.x", 2)
+            width: parent.width - Theme.get("NamePopup.Row.width", 4)
+            spacing: Theme.get("NamePopup.Row.spacing", 2)
 
             component PillButton: Rectangle {
                 id: pill
                 property string label
                 property bool primary: false
                 signal clicked()
-                width: (parent.width - 2) / 2
-                height: 34
-                radius: 17
+                width: (parent.width - Theme.get("NamePopup.pill.width", 2)) / 2
+                height: Theme.buttonHeight
+                radius: Theme.buttonRadius
                 color: primary ? (enabled ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
                                           : Theme.accentDisabled)
                                : (pillMouse.containsMouse ? Theme.buttonHover : Theme.button)
@@ -148,6 +148,6 @@ Popup {
             }
         }
 
-        Item { width: 1; height: 2 }
+        Item { width: 1; height: Theme.get("NamePopup.Item.height_2", 2) }
     }
 }

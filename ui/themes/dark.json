@@ -68,7 +68,14 @@
     "shapes": {
         "windowRadius": 41,
         "barRadius": 39.5,
-        "tabRadius": 17
+        "tabRadius": 17,
+        "popupRadius": 19,
+        "buttonRadius": 17,
+        "highlightRadius": 12,
+        "trackRadius": 5,
+        "checkboxRadius": 2,
+        "queueRadius": 36,
+        "coverRadius": 0
     },
 
     "layout": {
@@ -79,6 +86,25 @@
         "coverGapY": 38,
         "captionHeight": 64,
         "listCoverSize": 142,
-        "listRowPitch": 167
+        "listRowPitch": 167,
+        "pageMargin": 36,
+        "buttonHeight": 34
+    },
+
+    "effects": {
+        "hoverOpacity": 0.06,
+        "listHoverOpacity": 0.05,
+        "iconHoverOpacity": 0.08,
+        "selectedOpacity": 0.1,
+        "pressedOpacity": 0.6,
+        "disabledOpacity": 0.4,
+        "dimOpacity": 0.45
+    },
+
+    "motion": {
+        "animationSpeed": 1
+    },
+
+    "details": {
     }
 }

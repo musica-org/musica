@@ -31,7 +31,7 @@ Item {
     // (0 = before the first row, tracks.length = after the last), or -1.
     property int dragFrom: -1
     property int dropIndex: -1
-    readonly property int rowHeight: 64
+    readonly property int rowHeight: Theme.get("TrackPage.rowHeight", 64)
 
     function removeRow(index) {
         Playlists.removeAt(root.playlistPath, index)
@@ -86,9 +86,9 @@ Item {
     }
 
     IconButton {
-        x: 36
-        y: 14
-        size: 75
+        x: Theme.pageMargin
+        y: Theme.get("Header.backButtonY", 14)
+        size: Theme.get("Header.backButtonSize", 75)
         source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
@@ -96,10 +96,10 @@ Item {
     // ---- Header ----
     PlaylistCover {
         id: cover
-        x: 135
-        y: 30
-        width: 220
-        height: 220
+        x: Theme.get("TrackPage.cover.x", 135)
+        y: Theme.get("TrackPage.cover.y", 30)
+        width: Theme.get("TrackPage.cover.width", 220)
+        height: Theme.get("TrackPage.cover.height", 220)
         picture: root.playlist.cover || ""
         mosaic: root.playlist.mosaic || []
 
@@ -107,13 +107,13 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Theme.coverDim
-            opacity: coverMouse.containsMouse ? 0.45 : 0
-            Behavior on opacity { NumberAnimation { duration: 120 } }
+            opacity: coverMouse.containsMouse ? Theme.get("PlaylistPage.clickToChange.opacity", 0.45) : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.duration("PlaylistPage.clickToChange.duration", 120) } }
             Image {
                 anchors.centerIn: parent
-                width: 48; height: 48
+                width: Theme.get("PlaylistPage.clickToChange.Image.width", 48); height: width
                 source: Theme.iconSource("add_photo_alternate")
-                sourceSize: Qt.size(48, 48)
+                sourceSize: Qt.size(width, height)
             }
         }
         MouseArea {
@@ -127,11 +127,11 @@ Item {
 
     Column {
         anchors.left: cover.right
-        anchors.leftMargin: 40
+        anchors.leftMargin: Theme.get("TrackPage.info.leftMargin", 40)
         anchors.right: parent.right
-        anchors.rightMargin: 48
+        anchors.rightMargin: Theme.get("TrackPage.info.rightMargin", 48)
         anchors.verticalCenter: cover.verticalCenter
-        spacing: 6
+        spacing: Theme.get("TrackPage.info.spacing", 6)
 
         Text {
             text: "playlist"
@@ -141,14 +141,14 @@ Item {
         }
         Text {
             width: parent.width
-            height: 72
+            height: Theme.get("TrackPage.title.height", 72)
             verticalAlignment: Text.AlignVCenter
             text: root.playlist.name || ""
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontHeading
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 36
+            minimumPixelSize: Theme.get("TrackPage.title.minimumPixelSize", 36)
             elide: Text.ElideRight
         }
         Text {
@@ -165,28 +165,28 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
         }
-        Item { width: 1; height: 8 }
+        Item { width: 1; height: Theme.get("TrackPage.info.buttonsGap", 8) }
         Row {
-            spacing: 20
+            spacing: Theme.get("TrackPage.buttons.spacing", 20)
 
             Row { // playing: needs songs that exist
-                spacing: 20
-                opacity: root.playable.length > 0 ? 1.0 : 0.4
+                spacing: Theme.get("TrackPage.buttons.spacing", 20)
+                opacity: root.playable.length > 0 ? 1.0 : Theme.disabledOpacity
                 enabled: root.playable.length > 0
 
                 Rectangle { // play pill
-                    width: 160
-                    height: 52
+                    width: Theme.get("TrackPage.playPill.width", 160)
+                    height: Theme.get("TrackPage.playPill.height", 52)
                     radius: Theme.tabRadius
                     color: playMouse.containsMouse ? Theme.accentHover : Theme.accent
                     Row {
                         anchors.centerIn: parent
-                        spacing: 8
+                        spacing: Theme.get("TrackPage.playPill.spacing", 8)
                         Image {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 28; height: 28
+                            width: Theme.get("TrackPage.playPill.iconSize", 28); height: width
                             source: Theme.iconSource("play_arrow_filled", "textOnAccent")
-                            sourceSize: Qt.size(28, 28)
+                            sourceSize: Qt.size(width, height)
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -226,14 +226,14 @@ Item {
 
             Rectangle { // between playing and editing
                 anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: 32
+                width: Theme.get("PlaylistPage.buttonsDivider.width", 1)
+                height: Theme.get("PlaylistPage.buttonsDivider.height", 32)
                 color: Theme.menuDivider
             }
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 20
+                spacing: Theme.get("TrackPage.buttons.spacing", 20)
                 IconButton {
                     source: Theme.iconSource("edit")
                     toolTip: "rename"
@@ -267,10 +267,10 @@ Item {
 
     Menu {
         id: pictureMenu
-        topPadding: 8
-        bottomPadding: 8
+        topPadding: Theme.get("Menu.padding", 8)
+        bottomPadding: Theme.get("Menu.padding", 8)
         background: Rectangle {
-            implicitWidth: 220
+            implicitWidth: Theme.get("Menu.width", 220)
             radius: Theme.tabRadius
             color: Theme.surfaceHigh
             border.color: Theme.menuBorder
@@ -305,10 +305,10 @@ Item {
     Menu {
         id: missingMenu
         property int row: -1
-        topPadding: 8
-        bottomPadding: 8
+        topPadding: Theme.get("Menu.padding", 8)
+        bottomPadding: Theme.get("Menu.padding", 8)
         background: Rectangle {
-            implicitWidth: 220
+            implicitWidth: Theme.get("Menu.width", 220)
             radius: Theme.tabRadius
             color: Theme.surfaceHigh
             border.color: Theme.menuBorder
@@ -324,15 +324,15 @@ Item {
     // ---- Song list ----
     Rectangle {
         anchors.top: cover.bottom
-        anchors.topMargin: 30
+        anchors.topMargin: Theme.get("TrackPage.list.topMargin", 30)
         anchors.left: parent.left
-        anchors.leftMargin: 36
+        anchors.leftMargin: Theme.pageMargin
         anchors.right: parent.right
-        anchors.rightMargin: 36 + root.rightInset
+        anchors.rightMargin: Theme.pageMargin + root.rightInset
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24
+        anchors.bottomMargin: Theme.get("TrackPage.list.bottomMargin", 24)
         radius: Theme.barRadius
-        Behavior on anchors.rightMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.duration("TrackPage.list.duration", 200); easing.type: Easing.OutCubic } }
         color: Theme.surface
 
         Text {
@@ -347,7 +347,7 @@ Item {
         ListView {
             id: list
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: Theme.get("TrackPage.list.margins", 16)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: root.tracks
@@ -363,11 +363,11 @@ Item {
                 z: 10
                 visible: root.dragFrom >= 0 && root.dropIndex >= 0
                          && root.dropIndex !== root.dragFrom && root.dropIndex !== root.dragFrom + 1
-                x: 8
-                width: list.width - 16
-                height: 3
-                radius: 1.5
-                y: root.dropIndex * root.rowHeight - 1.5
+                x: Theme.get("PlaylistPage.dropMarker.x", 8)
+                width: list.width - Theme.get("PlaylistPage.dropMarker.inset", 16)
+                height: Theme.get("PlaylistPage.dropMarker.height", 3)
+                radius: Theme.get("PlaylistPage.dropMarker.radius", 1.5)
+                y: root.dropIndex * root.rowHeight - Theme.get("PlaylistPage.dropMarker.yOffset", 1.5)
                 color: Theme.accent
             }
 
@@ -410,13 +410,13 @@ Item {
 
                 width: ListView.view.width
                 height: root.rowHeight
-                opacity: dragging ? 0.4 : 1.0
+                opacity: dragging ? Theme.get("PlaylistPage.draggedRowOpacity", 0.4) : 1.0
 
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.tabRadius
                     color: Theme.hover
-                    opacity: row.selected ? 0.1 : row.hovered ? 0.06 : 0
+                    opacity: row.selected ? Theme.selectedOpacity : row.hovered ? Theme.hoverOpacity : 0
                 }
 
                 MouseArea {
@@ -444,8 +444,8 @@ Item {
                 }
 
                 Text { // position, or a note on the playing song
-                    x: 16
-                    width: 48
+                    x: Theme.get("TrackPage.numberColumn.x", 16)
+                    width: Theme.get("TrackPage.numberColumn.width", 48)
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     visible: !handle.visible
@@ -458,17 +458,17 @@ Item {
                 // Drag handle, in place of the number while the row is hovered.
                 Image {
                     id: handle
-                    x: 16 + (48 - width) / 2
+                    x: Theme.get("TrackPage.numberColumn.x", 16) + (Theme.get("TrackPage.numberColumn.width", 48) - width) / 2
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 28; height: 28
+                    width: Theme.get("PlaylistPage.handle.width", 28); height: width
                     visible: row.hovered || row.dragging
                     source: Theme.iconSource("drag_indicator")
-                    sourceSize: Qt.size(28, 28)
+                    sourceSize: Qt.size(width, height)
                 }
                 MouseArea {
                     id: handleMouse
-                    x: 16
-                    width: 48
+                    x: Theme.get("TrackPage.numberColumn.x", 16)
+                    width: Theme.get("TrackPage.numberColumn.width", 48)
                     height: parent.height
                     hoverEnabled: true
                     preventStealing: true
@@ -489,21 +489,21 @@ Item {
 
                 CoverArt {
                     id: thumb
-                    x: 76
-                    width: 44
-                    height: 44
+                    x: Theme.get("PlaylistPage.thumb.x", 76)
+                    width: Theme.get("PlaylistPage.thumb.width", 44)
+                    height: Theme.get("PlaylistPage.thumb.height", 44)
                     anchors.verticalCenter: parent.verticalCenter
                     source: row.modelData.cover || ""
-                    opacity: row.missing ? 0.4 : 1.0
+                    opacity: row.missing ? Theme.disabledOpacity : 1.0
                 }
 
                 Column {
                     anchors.left: thumb.right
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: Theme.get("PlaylistPage.row.textLeftMargin", 16)
                     anchors.right: buttons.left
-                    anchors.rightMargin: 24
+                    anchors.rightMargin: Theme.get("TrackPage.row.textRightMargin", 24)
                     anchors.verticalCenter: parent.verticalCenter
-                    opacity: row.missing ? 0.45 : 1.0
+                    opacity: row.missing ? Theme.dimOpacity : 1.0
                     Text {
                         width: parent.width
                         text: row.modelData.title
@@ -528,10 +528,10 @@ Item {
                     id: buttons
                     visible: !row.missing
                     anchors.right: removeButton.left
-                    anchors.rightMargin: 14
+                    anchors.rightMargin: Theme.get("PlaylistPage.buttons.rightMargin", 14)
                     anchors.verticalCenter: parent.verticalCenter
                     playLabel: "play from here"
-                    opacity: row.hovered || row.selected ? 1.0 : 0.45
+                    opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onPlay: Player.playTracks(root.playable, root.playableIndex(row.index))
                     onPlayNext: Player.playNext([row.modelData])
                     onAddToQueue: Player.addToQueue([row.modelData])
@@ -541,21 +541,21 @@ Item {
                 IconButton {
                     id: removeButton
                     anchors.right: duration.left
-                    anchors.rightMargin: 32
+                    anchors.rightMargin: Theme.get("PlaylistPage.removeButton.rightMargin", 32)
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 28
+                    size: Theme.get("PlaylistPage.removeButton.size", 28)
                     source: Theme.iconSource("playlist_remove")
                     toolTip: "remove from playlist"
-                    opacity: row.hovered || row.selected ? 1.0 : 0.45
+                    opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onClicked: root.removeRow(row.index)
                 }
 
                 Text {
                     id: duration
                     anchors.right: parent.right
-                    anchors.rightMargin: 24
+                    anchors.rightMargin: Theme.get("TrackPage.duration.rightMargin", 24)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 56
+                    width: Theme.get("TrackPage.duration.width", 56)
                     horizontalAlignment: Text.AlignRight
                     text: !row.missing && row.modelData.durationMs > 0 ? root.formatTime(row.modelData.durationMs) : ""
                     color: Theme.textSecondary

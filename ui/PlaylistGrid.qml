@@ -33,7 +33,7 @@ Item {
         cellWidth: root.cellW
         cellHeight: root.cellH
         clip: true
-        topMargin: 8 // hovered tiles grow a little; don't cut them off
+        topMargin: Theme.get("Grid.topMargin", 8) // hovered tiles grow a little; don't cut them off
         boundsBehavior: Flickable.StopAtBounds
         // The playlists, then a "+ new playlist" tile.
         model: Playlists.list.concat([{ isNew: true }])
@@ -52,14 +52,14 @@ Item {
                 height: Theme.coverSize
                 radius: Theme.tabRadius
                 color: "transparent"
-                border.width: 2
+                border.width: Theme.get("PlaylistGrid.theNewPlaylistTile.borderWidth", 2)
                 border.color: hover.containsMouse ? Theme.accent : Theme.surfaceHigh
                 scale: art.scale
                 Image {
                     anchors.centerIn: parent
-                    width: 64; height: 64
+                    width: Theme.get("PlaylistGrid.theNewPlaylistTile.Image.width", 64); height: width
                     source: Theme.iconSource("add")
-                    sourceSize: Qt.size(64, 64)
+                    sourceSize: Qt.size(width, height)
                 }
             }
 
@@ -70,13 +70,13 @@ Item {
                 height: Theme.coverSize
                 picture: cell.isNew ? "" : cell.modelData.cover
                 mosaic: cell.isNew ? [] : cell.modelData.mosaic
-                scale: hover.containsMouse ? 1.03 : 1.0
-                Behavior on scale { NumberAnimation { duration: 120 } }
+                scale: hover.containsMouse ? Theme.get("Grid.hoverScale", 1.03) : 1.0
+                Behavior on scale { NumberAnimation { duration: Theme.duration("Grid.hoverDuration", 120) } }
             }
 
             Text {
                 anchors.top: art.bottom
-                anchors.topMargin: 8
+                anchors.topMargin: Theme.get("Grid.captionGap", 8)
                 width: Theme.coverSize
                 horizontalAlignment: Text.AlignHCenter
                 text: cell.isNew ? "new playlist" : cell.modelData.name
@@ -84,7 +84,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
                 wrapMode: Text.Wrap
-                maximumLineCount: 3
+                maximumLineCount: Theme.get("PlaylistGrid.cell.Text.maximumLineCount", 3)
                 elide: Text.ElideRight
             }
 

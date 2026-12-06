@@ -41,9 +41,9 @@ Item {
 
     IconButton {
         id: backButton
-        x: 36
-        y: 14
-        size: 75
+        x: Theme.pageMargin
+        y: Theme.get("Header.backButtonY", 14)
+        size: Theme.get("Header.backButtonSize", 75)
         source: Theme.iconSource("chevron_backward")
         onClicked: root.back()
     }
@@ -51,20 +51,20 @@ Item {
     // ---- Header: cover, kind, title, artist, meta, play ----
     CoverArt {
         id: cover
-        x: 135
-        y: 30
-        width: 220
-        height: 220
+        x: Theme.get("TrackPage.cover.x", 135)
+        y: Theme.get("TrackPage.cover.y", 30)
+        width: Theme.get("TrackPage.cover.width", 220)
+        height: Theme.get("TrackPage.cover.height", 220)
         source: root.album.cover || ""
     }
 
     Column {
         anchors.left: cover.right
-        anchors.leftMargin: 40
+        anchors.leftMargin: Theme.get("TrackPage.info.leftMargin", 40)
         anchors.right: parent.right
-        anchors.rightMargin: 48
+        anchors.rightMargin: Theme.get("TrackPage.info.rightMargin", 48)
         anchors.verticalCenter: cover.verticalCenter
-        spacing: 6
+        spacing: Theme.get("TrackPage.info.spacing", 6)
 
         Text {
             text: root.album.isSingle ? "single" : "album"
@@ -74,14 +74,14 @@ Item {
         }
         Text {
             width: parent.width
-            height: 72
+            height: Theme.get("TrackPage.title.height", 72)
             verticalAlignment: Text.AlignVCenter
             text: root.album.title || ""
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontHeading
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 36
+            minimumPixelSize: Theme.get("TrackPage.title.minimumPixelSize", 36)
             elide: Text.ElideRight
         }
         Text {
@@ -99,23 +99,23 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
         }
-        Item { width: 1; height: 8 }
+        Item { width: 1; height: Theme.get("TrackPage.info.buttonsGap", 8) }
         Row {
-            spacing: 20
+            spacing: Theme.get("TrackPage.buttons.spacing", 20)
 
             Rectangle { // play pill
-                width: 160
-                height: 52
+                width: Theme.get("TrackPage.playPill.width", 160)
+                height: Theme.get("TrackPage.playPill.height", 52)
                 radius: Theme.tabRadius
                 color: playMouse.containsMouse ? Theme.accentHover : Theme.accent
                 Row {
                     anchors.centerIn: parent
-                    spacing: 8
+                    spacing: Theme.get("TrackPage.playPill.spacing", 8)
                     Image {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 28; height: 28
+                        width: Theme.get("TrackPage.playPill.iconSize", 28); height: width
                         source: Theme.iconSource("play_arrow_filled", "textOnAccent")
-                        sourceSize: Qt.size(28, 28)
+                        sourceSize: Qt.size(width, height)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -163,21 +163,21 @@ Item {
     Rectangle {
         id: panel
         anchors.top: cover.bottom
-        anchors.topMargin: 30
+        anchors.topMargin: Theme.get("TrackPage.list.topMargin", 30)
         anchors.left: parent.left
-        anchors.leftMargin: 36
+        anchors.leftMargin: Theme.pageMargin
         anchors.right: parent.right
-        anchors.rightMargin: 36 + root.rightInset
+        anchors.rightMargin: Theme.pageMargin + root.rightInset
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24
+        anchors.bottomMargin: Theme.get("TrackPage.list.bottomMargin", 24)
         radius: Theme.barRadius
-        Behavior on anchors.rightMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.duration("TrackPage.list.duration", 200); easing.type: Easing.OutCubic } }
         color: Theme.surface
 
         ListView {
             id: list
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: Theme.get("TrackPage.list.margins", 16)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: root.tracks
@@ -195,13 +195,13 @@ Item {
                 readonly property bool hovered: rowMouse.containsMouse || buttons.anyHovered
 
                 width: ListView.view.width
-                height: 64
+                height: Theme.get("TrackPage.rowHeight", 64)
 
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.tabRadius
                     color: Theme.hover
-                    opacity: row.selected ? 0.1 : row.hovered ? 0.06 : 0
+                    opacity: row.selected ? Theme.selectedOpacity : row.hovered ? Theme.hoverOpacity : 0
                 }
 
                 MouseArea {
@@ -221,8 +221,8 @@ Item {
                 }
 
                 Text { // track number, or a note on the playing track
-                    x: 16
-                    width: 48
+                    x: Theme.get("TrackPage.numberColumn.x", 16)
+                    width: Theme.get("TrackPage.numberColumn.width", 48)
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: row.current ? "♪" : (row.modelData.trackNo > 0 ? row.modelData.trackNo : row.index + 1)
@@ -233,9 +233,9 @@ Item {
 
                 Column {
                     anchors.left: parent.left
-                    anchors.leftMargin: 80
+                    anchors.leftMargin: Theme.get("AlbumPage.row.textLeftMargin", 80)
                     anchors.right: buttons.left
-                    anchors.rightMargin: 24
+                    anchors.rightMargin: Theme.get("TrackPage.row.textRightMargin", 24)
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         width: parent.width
@@ -259,11 +259,11 @@ Item {
                 TrackButtons {
                     id: buttons
                     anchors.right: duration.left
-                    anchors.rightMargin: 32
+                    anchors.rightMargin: Theme.get("AlbumPage.buttons.rightMargin", 32)
                     anchors.verticalCenter: parent.verticalCenter
                     playLabel: "play from here"
                     // Always visible (dimmed) so they're discoverable without hovering.
-                    opacity: row.hovered || row.selected ? 1.0 : 0.45
+                    opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onPlay: Player.playTracks(root.tracks, row.index)
                     onPlayNext: Player.playNext([row.modelData])
                     onAddToQueue: Player.addToQueue([row.modelData])
@@ -273,9 +273,9 @@ Item {
                 Text {
                     id: duration
                     anchors.right: parent.right
-                    anchors.rightMargin: 24
+                    anchors.rightMargin: Theme.get("TrackPage.duration.rightMargin", 24)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 56
+                    width: Theme.get("TrackPage.duration.width", 56)
                     horizontalAlignment: Text.AlignRight
                     text: row.modelData.durationMs > 0 ? root.formatTime(row.modelData.durationMs) : ""
                     color: Theme.textSecondary

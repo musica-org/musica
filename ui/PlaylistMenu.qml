@@ -38,12 +38,12 @@ Menu {
     }
 
     title: "add to playlist"
-    topPadding: 8
-    bottomPadding: 8
+    topPadding: Theme.get("Menu.padding", 8)
+    bottomPadding: Theme.get("Menu.padding", 8)
     delegate: MenuEntry { iconSource: subMenu ? Theme.iconSource("library_add") : "" }
 
     background: Rectangle {
-        implicitWidth: 300
+        implicitWidth: Theme.get("PlaylistMenu.width", 300)
         radius: Theme.tabRadius
         color: Theme.surfaceHigh
         border.color: Theme.menuBorder
@@ -64,7 +64,7 @@ Menu {
     MenuSeparator {
         visible: Playlists.list.length > 0
         height: visible ? implicitHeight : 0
-        contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }
+        contentItem: Rectangle { implicitHeight: Theme.get("Menu.dividerHeight", 1); color: Theme.menuDivider }
     }
     MenuEntry {
         text: "new playlist"

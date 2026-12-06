@@ -18,7 +18,7 @@ Item {
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontHeading
-        height: 72
+        height: Theme.get("OptionsCredits.Heading.height", 72)
         verticalAlignment: Text.AlignVCenter
     }
     component Line: Text {
@@ -27,7 +27,7 @@ Item {
         font.pixelSize: Theme.fontNowPlaying
         width: parent ? parent.width : implicitWidth
         wrapMode: Text.Wrap
-        lineHeight: 40
+        lineHeight: Theme.get("OptionsCredits.Line.lineHeight", 40)
         lineHeightMode: Text.FixedHeight
     }
 
@@ -38,8 +38,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: githubPanel.left
-        anchors.leftMargin: 36
-        anchors.rightMargin: 40
+        anchors.leftMargin: Theme.pageMargin
+        anchors.rightMargin: Theme.get("OptionsCredits.flick.rightMargin", 40)
         contentHeight: column.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -47,7 +47,7 @@ Item {
         Column {
             id: column
             width: flick.width
-            topPadding: 80
+            topPadding: Theme.get("OptionsCredits.column.topPadding", 80)
 
             Heading { text: "credits" }
             Line { text: "Fonts: Neutral Sans by Barry Shawn" }
@@ -60,7 +60,9 @@ Item {
             // Push "special thanks" towards the bottom when there's room.
             Item {
                 width: 1
-                height: Math.max(48, flick.height - 80 - 72 - 6 * 40 - 72 - 4 * 28 - 40)
+                height: Math.max(Theme.get("OptionsCredits.push.minHeight", 48), flick.height - column.topPadding
+                                  - 2 * Theme.get("OptionsCredits.Heading.height", 72) - 6 * Theme.get("OptionsCredits.Line.lineHeight", 40)
+                                  - 4 * Theme.get("OptionsCredits.thanksLineHeight", 28) - Theme.get("OptionsCredits.push.bottomRoom", 40))
             }
 
             Heading { text: "special thanks" }
@@ -69,10 +71,10 @@ Item {
                 delegate: Line {
                     required property string modelData
                     text: modelData
-                    lineHeight: 28
+                    lineHeight: Theme.get("OptionsCredits.thanksLineHeight", 28)
                 }
             }
-            Item { width: 1; height: 24 }
+            Item { width: 1; height: Theme.get("OptionsCredits.column.Item.height", 24) }
             Text {
                 visible: !root.signatureInCorner
                 textFormat: Text.StyledText
@@ -80,7 +82,7 @@ Item {
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
-                bottomPadding: 24
+                bottomPadding: Theme.get("OptionsCredits.column.Text.bottomPadding", 24)
             }
         }
     }
@@ -89,19 +91,20 @@ Item {
     Column {
         id: githubPanel
         anchors.right: parent.right
-        anchors.rightMargin: 36
-        y: 46
-        width: 280
-        spacing: 16
+        anchors.rightMargin: Theme.pageMargin
+        y: Theme.get("OptionsCredits.githubPanel.y", 46)
+        width: Theme.get("OptionsCredits.githubPanel.width", 280)
+        spacing: Theme.get("OptionsCredits.githubPanel.spacing", 16)
 
         Image {
             // 221px as in Figma; smaller when the window is short.
-            readonly property real side: Math.max(96, Math.min(221, root.height - 46 - 220))
+            readonly property real side: Math.max(Theme.get("OptionsCredits.githubImageMinSize", 96), Math.min(Theme.get("OptionsCredits.githubImageSize", 221),
+                                                root.height - githubPanel.y - Theme.get("OptionsCredits.githubRoomBelowImage", 220)))
             anchors.horizontalCenter: parent.horizontalCenter
             width: side
             height: side
             source: "assets/images/github.png"
-            sourceSize: Qt.size(221, 221)
+            sourceSize: Qt.size(side, side)
             fillMode: Image.PreserveAspectFit
         }
         Text {
@@ -112,12 +115,12 @@ Item {
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
-            lineHeight: 20
+            lineHeight: Theme.get("OptionsCredits.githubPanel.Text.lineHeight", 20)
             lineHeightMode: Text.FixedHeight
         }
         Rectangle { // "open repository" (Figma: 280x67, accent, radius 17, 32px text)
             width: parent.width
-            height: 67
+            height: Theme.get("OptionsCredits.openRepository.height", 67)
             radius: Theme.tabRadius
             color: repoMouse.containsMouse ? Theme.accentHover : Theme.accent
             Text {
@@ -125,7 +128,7 @@ Item {
                 text: "open repository"
                 color: Theme.textOnAccent
                 font.family: Theme.fontFamily
-                font.pixelSize: 32
+                font.pixelSize: Theme.get("OptionsCredits.openRepository.Text.fontSize", 32)
             }
             MouseArea {
                 id: repoMouse
@@ -142,9 +145,9 @@ Item {
         id: signatureText
         visible: root.signatureInCorner
         anchors.right: parent.right
-        anchors.rightMargin: 36
+        anchors.rightMargin: Theme.pageMargin
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
+        anchors.bottomMargin: Theme.get("OptionsCredits.signatureText.bottomMargin", 18)
         textFormat: Text.StyledText
         text: root.signature
         color: Theme.textPrimary

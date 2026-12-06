@@ -8,17 +8,17 @@ Flickable {
     id: root
 
     clip: true
-    contentHeight: column.height + 40
+    contentHeight: column.height + Theme.get("OptionsFiles.contentHeight", 40)
     boundsBehavior: Flickable.StopAtBounds
 
     component SectionHeading: Item {
         property alias text: label.text
-        property real centerY: 32
+        property real centerY: Theme.get("OptionsFiles.SectionHeading.centerY", 32)
         width: parent ? parent.width : 0
-        height: 64
+        height: Theme.get("OptionsFiles.SectionHeading.height", 64)
         Text {
             id: label
-            x: 36
+            x: Theme.pageMargin
             y: parent.centerY - height / 2
             color: Theme.textPrimary
             font.family: Theme.fontFamily
@@ -38,16 +38,16 @@ Flickable {
         signal removeClicked()
 
         width: parent ? parent.width : 0
-        height: 64
+        height: Theme.get("OptionsFiles.folderRow.height", 64)
 
         FolderIcon {
-            x: 36
+            x: Theme.pageMargin
             color: folderRow.iconColor
             plus: folderRow.plus
         }
         Text {
-            x: 135
-            y: (folderRow.path ? 14 : 37) - height / 2
+            x: Theme.get("OptionsFiles.textX", 135)
+            y: (folderRow.path ? Theme.get("OptionsFiles.folderRow.Text.y", 14) : Theme.get("OptionsFiles.rowCenterY", 37)) - height / 2
             visible: folderRow.name.length > 0
             text: folderRow.name
             color: Theme.textPrimary
@@ -56,9 +56,9 @@ Flickable {
         }
         Text {
             id: pathText
-            x: 135
-            y: (folderRow.name ? 50 : 37) - height / 2
-            width: Math.min(implicitWidth, folderRow.width - 135 - 90)
+            x: Theme.get("OptionsFiles.textX", 135)
+            y: (folderRow.name ? Theme.get("OptionsFiles.pathText.y", 50) : Theme.get("OptionsFiles.rowCenterY", 37)) - height / 2
+            width: Math.min(implicitWidth, folderRow.width - x - Theme.get("OptionsFiles.pathRightRoom", 90))
             visible: folderRow.path.length > 0
             text: folderRow.path
             color: Theme.textPrimary
@@ -78,9 +78,9 @@ Flickable {
             readonly property bool hovered: removeHover.hovered
             HoverHandler { id: removeHover }
             anchors.left: pathText.right
-            anchors.leftMargin: 20
-            y: 37 - height / 2
-            size: 24
+            anchors.leftMargin: Theme.get("OptionsFiles.folderRow.IconButton.leftMargin", 20)
+            y: Theme.get("OptionsFiles.rowCenterY", 37) - height / 2
+            size: Theme.get("OptionsFiles.folderRow.IconButton.size", 24)
             source: Theme.iconSource("close")
             onClicked: folderRow.removeClicked()
         }
@@ -89,10 +89,10 @@ Flickable {
     Column {
         id: column
         width: root.width
-        topPadding: 20
-        spacing: 12
+        topPadding: Theme.get("OptionsFiles.column.topPadding", 20)
+        spacing: Theme.get("OptionsFiles.column.spacing", 12)
 
-        SectionHeading { text: "Default folders"; height: 69; centerY: 22 }
+        SectionHeading { text: "Default folders"; height: Theme.get("OptionsFiles.column.SectionHeading.height", 69); centerY: Theme.get("OptionsFiles.column.SectionHeading.centerY", 22) }
 
         FolderRow {
             name: "Albums"

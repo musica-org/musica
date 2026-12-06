@@ -20,8 +20,8 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: Math.min(560, parent ? parent.width - 80 : 560)
-    height: Math.min(implicitHeight, parent ? parent.height - 120 : 600)
+    width: Math.min(Theme.get("MetadataPopup.width", 560), parent ? parent.width - Theme.get("MetadataPopup.windowMargin", 80) : Theme.get("MetadataPopup.width", 560))
+    height: Math.min(implicitHeight, parent ? parent.height - Theme.get("MetadataPopup.windowMarginV", 120) : Theme.get("MetadataPopup.maxHeight", 600))
     modal: true
     focus: true
     padding: 0
@@ -30,10 +30,10 @@ Popup {
     Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
-        radius: 19
+        radius: Theme.popupRadius
         color: Theme.background
         border.color: Theme.popupBorder
-        border.width: 2
+        border.width: Theme.get("Popup.borderWidth", 2)
     }
 
     contentItem: Column {
@@ -42,13 +42,13 @@ Popup {
 
         Rectangle { // title bar
             width: parent.width
-            height: 39
+            height: Theme.get("Popup.titleBarHeight", 39)
             color: Theme.accent
-            topLeftRadius: 19
-            topRightRadius: 19
+            topLeftRadius: Theme.popupRadius
+            topRightRadius: Theme.popupRadius
             Text {
                 anchors.centerIn: parent
-                width: parent.width - 32
+                width: parent.width - Theme.get("MetadataPopup.titleBar.Text.width", 32)
                 horizontalAlignment: Text.AlignHCenter
                 text: "metadata"
                 color: Theme.textOnAccent
@@ -59,10 +59,10 @@ Popup {
         }
 
         Text {
-            x: 20
-            width: parent.width - 40
-            topPadding: 14
-            bottomPadding: 4
+            x: Theme.get("MetadataPopup.column.Text.x", 20)
+            width: parent.width - Theme.get("MetadataPopup.column.Text.width", 40)
+            topPadding: Theme.get("MetadataPopup.column.Text.topPadding", 14)
+            bottomPadding: Theme.get("MetadataPopup.column.Text.bottomPadding", 4)
             text: root.title
             color: Theme.textPrimary
             font.family: Theme.fontFamily
@@ -73,7 +73,7 @@ Popup {
         Flickable {
             id: flick
             width: parent.width
-            height: Math.min(contentHeight, (root.parent ? root.parent.height - 120 : 600) - 39 - 46 - 58)
+            height: Math.min(contentHeight, (root.parent ? root.parent.height - Theme.get("MetadataPopup.windowMarginV", 120) : Theme.get("MetadataPopup.maxHeight", 600)) - Theme.get("Popup.titleBarHeight", 39) - Theme.get("MetadataPopup.headerRoom", 46) - Theme.get("MetadataPopup.footerRoom", 58))
             contentHeight: sectionsColumn.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -81,9 +81,9 @@ Popup {
 
             Column {
                 id: sectionsColumn
-                x: 20
-                width: flick.width - 40
-                bottomPadding: 8
+                x: Theme.get("MetadataPopup.sectionsColumn.x", 20)
+                width: flick.width - Theme.get("MetadataPopup.sectionsColumn.width", 40)
+                bottomPadding: Theme.get("MetadataPopup.sectionsColumn.bottomPadding", 8)
 
                 Repeater {
                     model: root.sections
@@ -91,15 +91,15 @@ Popup {
                         id: section
                         required property var modelData
                         width: sectionsColumn.width
-                        topPadding: 12
-                        spacing: 4
+                        topPadding: Theme.get("MetadataPopup.section.topPadding", 12)
+                        spacing: Theme.get("MetadataPopup.section.spacing", 4)
 
                         Text {
                             text: section.modelData.title
                             color: Theme.accent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontBody
-                            bottomPadding: 2
+                            bottomPadding: Theme.get("MetadataPopup.section.Text.bottomPadding", 2)
                         }
 
                         Repeater {
@@ -108,22 +108,22 @@ Popup {
                                 id: entry
                                 required property var modelData
                                 width: section.width
-                                spacing: 12
+                                spacing: Theme.get("MetadataPopup.entry.spacing", 12)
 
                                 Text {
-                                    width: 120
+                                    width: Theme.get("MetadataPopup.entry.Text.width", 120)
                                     text: entry.modelData.key
                                     color: Theme.textSecondary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.get("MetadataPopup.entry.Text.fontSize", 14)
                                     elide: Text.ElideRight
                                 }
                                 TextEdit {
-                                    width: entry.width - 132
+                                    width: entry.width - Theme.get("MetadataPopup.entry.TextEdit.width", 132)
                                     text: entry.modelData.value
                                     color: Theme.textPrimary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.get("MetadataPopup.entry.TextEdit.fontSize", 14)
                                     wrapMode: TextEdit.Wrap
                                     readOnly: true
                                     selectByMouse: true
@@ -137,13 +137,13 @@ Popup {
             }
         }
 
-        Item { width: 1; height: 10 }
+        Item { width: 1; height: Theme.get("MetadataPopup.column.Item.height", 10) }
 
         Rectangle { // close pill (Figma: #595959, 34px, radius 17)
-            x: 2
-            width: parent.width - 4
-            height: 34
-            radius: 17
+            x: Theme.get("MetadataPopup.closePill.x", 2)
+            width: parent.width - Theme.get("MetadataPopup.closePill.width", 4)
+            height: Theme.buttonHeight
+            radius: Theme.buttonRadius
             color: closeMouse.containsMouse ? Theme.buttonHover : Theme.button
             Text {
                 anchors.centerIn: parent
@@ -161,6 +161,6 @@ Popup {
             }
         }
 
-        Item { width: 1; height: 2 }
+        Item { width: 1; height: Theme.get("MetadataPopup.column.Item.height_2", 2) }
     }
 }

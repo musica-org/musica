@@ -6,19 +6,19 @@ Item {
     id: root
 
     property url source
-    property int size: 32
+    property int size: Theme.get("IconButton.size", 32)
     property bool mirror: false
     property string toolTip: ""
     readonly property alias hovered: mouse.containsMouse
 
     ToolTip.visible: toolTip.length > 0 && mouse.containsMouse
-    ToolTip.delay: 500
+    ToolTip.delay: Theme.get("IconButton.toolTipdelay", 500)
     ToolTip.text: toolTip
     signal clicked()
 
     implicitWidth: size
     implicitHeight: size
-    opacity: enabled ? (mouse.pressed ? 0.6 : 1.0) : 0.4
+    opacity: enabled ? (mouse.pressed ? Theme.pressedOpacity : 1.0) : Theme.disabledOpacity
 
     Image {
         anchors.fill: parent
@@ -30,18 +30,18 @@ Item {
 
     Rectangle { // hover highlight
         anchors.centerIn: parent
-        width: root.size + 12
+        width: root.size + Theme.get("IconButton.hoverHighlight.width", 12)
         height: width
         radius: width / 2
         color: Theme.hover
-        opacity: mouse.containsMouse ? 0.08 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        opacity: mouse.containsMouse ? Theme.iconHoverOpacity : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.duration("IconButton.hoverHighlight.duration", 120) } }
     }
 
     MouseArea {
         id: mouse
         anchors.fill: parent
-        anchors.margins: -6
+        anchors.margins: Theme.get("IconButton.mouse.margins", -6)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()

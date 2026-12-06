@@ -5,19 +5,19 @@ import QtQuick.Controls.Basic
 ComboBox {
     id: root
 
-    implicitWidth: 337
-    implicitHeight: 41
+    implicitWidth: Theme.get("OptionRow.slot.width", 337)
+    implicitHeight: Theme.get("Field.height", 41)
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontField
 
     background: Rectangle {
         radius: root.height / 2
         color: Theme.field
-        opacity: root.hovered ? 0.9 : 1.0
+        opacity: root.hovered ? Theme.get("Dropdown.Rectangle.opacity", 0.9) : 1.0
     }
 
     contentItem: Text {
-        leftPadding: 20
+        leftPadding: Theme.get("Dropdown.Text.leftPadding", 20)
         rightPadding: root.indicator.width
         text: root.displayText
         font: root.font
@@ -44,19 +44,19 @@ ComboBox {
             text: option.modelData
             font: root.font
             color: Theme.fieldText
-            leftPadding: 8
+            leftPadding: Theme.get("Dropdown.option.Text.leftPadding", 8)
         }
         background: Rectangle {
-            radius: 12
+            radius: Theme.highlightRadius
             color: option.highlighted ? Theme.fieldHighlight : "transparent"
         }
     }
 
     popup: Popup {
-        y: root.height + 4
+        y: root.height + Theme.get("Dropdown.Popup.y", 4)
         width: root.width
-        implicitHeight: contentItem.implicitHeight + 12
-        padding: 6
+        implicitHeight: contentItem.implicitHeight + Theme.get("Dropdown.Popup.implicitHeight", 12)
+        padding: Theme.get("Dropdown.Popup.padding", 6)
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight
@@ -64,7 +64,7 @@ ComboBox {
             currentIndex: root.highlightedIndex
         }
         background: Rectangle {
-            radius: 20
+            radius: Theme.get("Dropdown.Rectangle.radius", 20)
             color: Theme.field
         }
     }

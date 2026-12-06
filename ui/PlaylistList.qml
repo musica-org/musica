@@ -41,18 +41,18 @@ ListView {
 
         Rectangle { // hover highlight
             anchors.fill: parent
-            anchors.leftMargin: 30
-            anchors.rightMargin: 30
-            anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12
-            anchors.topMargin: -6
-            radius: 12
+            anchors.leftMargin: Theme.get("List.highlight.leftMargin", 30)
+            anchors.rightMargin: Theme.get("List.highlight.rightMargin", 30)
+            anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - Theme.get("List.highlight.bottomMargin", 12)
+            anchors.topMargin: Theme.get("List.highlight.topMargin", -6)
+            radius: Theme.highlightRadius
             color: Theme.hover
-            opacity: hover.containsMouse ? 0.05 : 0
+            opacity: hover.containsMouse ? Theme.listHoverOpacity : 0
         }
 
         PlaylistCover {
             id: art
-            x: 42
+            x: Theme.get("List.coverX", 42)
             visible: !row.isNew
             width: Theme.listCoverSize
             height: Theme.listCoverSize
@@ -60,27 +60,27 @@ ListView {
             mosaic: row.isNew ? [] : row.modelData.mosaic
         }
         Rectangle { // "+ new playlist"
-            x: 42
+            x: Theme.get("List.coverX", 42)
             visible: row.isNew
             width: Theme.listCoverSize
             height: Theme.listCoverSize
             radius: Theme.tabRadius
             color: "transparent"
-            border.width: 2
+            border.width: Theme.get("PlaylistList.newPlaylist.borderWidth", 2)
             border.color: hover.containsMouse ? Theme.accent : Theme.surfaceHigh
             Image {
                 anchors.centerIn: parent
-                width: 56; height: 56
+                width: Theme.get("PlaylistList.newPlaylist.Image.width", 56); height: width
                 source: Theme.iconSource("add")
-                sourceSize: Qt.size(56, 56)
+                sourceSize: Qt.size(width, height)
             }
         }
 
         Text {
             id: nameText
-            x: 42 + Theme.listCoverSize + 22
-            width: parent.width - x - 42
-            y: (row.isNew ? 71 : 50.5) - height / 2
+            x: Theme.get("List.coverX", 42) + Theme.listCoverSize + Theme.get("List.textGap", 22)
+            width: parent.width - x - Theme.get("List.coverX", 42)
+            y: (row.isNew ? Theme.get("PlaylistList.nameText.y", 71) : Theme.get("List.titleY", 50.5)) - height / 2
             text: row.isNew ? "new playlist" : row.modelData.name
             color: row.isNew ? Theme.textSecondary : Theme.textPrimary
             font.family: Theme.fontFamily
@@ -91,7 +91,7 @@ ListView {
             visible: !row.isNew
             anchors.left: nameText.left
             anchors.right: nameText.right
-            y: 95.5 - height / 2
+            y: Theme.get("List.subtitleY", 95.5) - height / 2
             text: {
                 if (row.isNew)
                     return ""

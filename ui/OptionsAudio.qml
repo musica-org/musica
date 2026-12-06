@@ -11,9 +11,12 @@ Flickable {
     id: root
 
     contentWidth: width
-    contentHeight: eqBands.y + eqBands.height + 48
+    contentHeight: eqBands.y + eqBands.height + Theme.get("OptionsAudio.contentHeight", 48)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+
+    // Rows sit on a fixed pitch (Figma: 125, 212, … 560, centred there).
+    function rowY(n) { return Theme.get("OptionRow.firstY", 125) + n * Theme.get("OptionRow.pitch", 87) }
     ScrollBar.vertical: ScrollBar { policy: root.contentHeight > root.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
 
     component Value: Text {
@@ -24,7 +27,7 @@ Flickable {
     }
 
     OptionRow {
-        y: 125 - height / 2
+        y: root.rowY(0) - height / 2
         label: "output device"
         Dropdown {
             id: deviceBox
@@ -39,7 +42,7 @@ Flickable {
     }
 
     OptionRow {
-        y: 212 - height / 2
+        y: root.rowY(1) - height / 2
         label: "global app volume"
         OptionSlider {
             id: maxSlider
@@ -52,17 +55,17 @@ Flickable {
             onMoved: Player.globalVolume = value
         }
         Value {
-            x: maxSlider.width + 20
+            x: maxSlider.width + Theme.get("OptionsAudio.Value.x", 20)
             text: Math.round(Player.globalVolume * 100) + "%"
         }
     }
 
     OptionRow {
-        y: 299 - height / 2
+        y: root.rowY(2) - height / 2
         label: "crossfade?"
         OptionCheckBox {
             // Figma: right after the label (x=238 on the canvas).
-            x: 238 - 551
+            x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551)
             anchors.verticalCenter: parent.verticalCenter
             checked: Player.crossfade
             onToggled: (on) => Player.crossfade = on
@@ -75,17 +78,17 @@ Flickable {
     }
 
     OptionRow {
-        y: 386 - height / 2
-        labelX: 128
+        y: root.rowY(3) - height / 2
+        labelX: Theme.get("OptionsAudio.crossfadeLengthLabelX", 128)
         label: "how much?"
         enabled: Player.crossfade
 
         // "0s ——— 5s" scale above the slider (Figma).
         Item {
-            x: -8
-            y: -22
+            x: Theme.get("OptionsAudio.Item.x", -8)
+            y: Theme.get("OptionsAudio.Item.y", -22)
             width: fadeSlider.width
-            height: 28
+            height: Theme.get("OptionsAudio.Item.height", 28)
             Text {
                 id: zero
                 anchors.verticalCenter: parent.verticalCenter
@@ -96,11 +99,11 @@ Flickable {
             }
             Rectangle {
                 anchors.left: zero.right
-                anchors.leftMargin: 6
+                anchors.leftMargin: Theme.get("OptionsAudio.Rectangle.leftMargin", 6)
                 anchors.right: five.left
-                anchors.rightMargin: 6
+                anchors.rightMargin: Theme.get("OptionsAudio.Rectangle.rightMargin", 6)
                 anchors.verticalCenter: parent.verticalCenter
-                height: 1
+                height: Theme.get("OptionsAudio.Rectangle.height", 1)
                 color: Theme.textPrimary
             }
             Text {
@@ -115,9 +118,9 @@ Flickable {
         }
         OptionSlider {
             id: fadeSlider
-            x: -8
-            y: 14
-            width: 354
+            x: Theme.get("OptionsAudio.fadeSlider.x", -8)
+            y: Theme.get("OptionsAudio.fadeSlider.y", 14)
+            width: Theme.get("OptionsAudio.fadeSlider.width", 354)
             showStop: true
             from: 0
             to: 5
@@ -127,7 +130,7 @@ Flickable {
             onMoved: Player.crossfadeSeconds = value
         }
         Value {
-            x: fadeSlider.x + fadeSlider.width + 20
+            x: fadeSlider.x + fadeSlider.width + Theme.get("OptionsAudio.Value.x", 20)
             y: fadeSlider.y + fadeSlider.height / 2 - height / 2
             anchors.verticalCenter: undefined
             text: Player.crossfadeSeconds.toFixed(1) + "s"
@@ -135,7 +138,7 @@ Flickable {
     }
 
     OptionRow {
-        y: 473 - height / 2
+        y: root.rowY(4) - height / 2
         label: "replaygain"
         Dropdown {
             id: rgBox
@@ -146,7 +149,7 @@ Flickable {
         Value {
             // Under the dropdown: what the playing song gets.
             anchors.verticalCenter: undefined
-            y: rgBox.height + 6
+            y: rgBox.height + Theme.get("OptionsAudio.Value.y", 6)
             font.pixelSize: Theme.fontBody
             // Songs without tags are measured in the background after a scan.
             readonly property int songsLeft: Library.loudnessLeft
@@ -169,17 +172,17 @@ Flickable {
     }
 
     OptionRow {
-        y: 560 - height / 2
+        y: root.rowY(5) - height / 2
         label: "equalizer?"
         OptionCheckBox {
-            x: 238 - 551 // like crossfade?: right after the label
+            x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551) // like crossfade?: right after the label
             anchors.verticalCenter: parent.verticalCenter
             checked: Player.equalizer
             onToggled: (on) => Player.equalizer = on
         }
         Dropdown {
             enabled: Player.equalizer
-            opacity: enabled ? 1.0 : 0.4
+            opacity: enabled ? 1.0 : Theme.disabledOpacity
             readonly property var presets: Player.equalizerPresets
             model: presets
             currentIndex: presets.indexOf(Player.equalizerPreset)
@@ -192,12 +195,12 @@ Flickable {
     // frequency below. Double-click a slider to put it back to 0.
     Row {
         id: eqBands
-        x: 36
-        y: 560 + 41
-        width: 551 + 337 - x
-        height: 240
+        x: Theme.pageMargin
+        y: root.rowY(5) + Theme.get("OptionsAudio.eqBands.gap", 41)
+        width: Theme.get("OptionRow.slot.x", 551) + Theme.get("OptionRow.slot.width", 337) - x
+        height: Theme.get("OptionsAudio.eqBands.height", 240)
         enabled: Player.equalizer
-        opacity: enabled ? 1.0 : 0.4
+        opacity: enabled ? 1.0 : Theme.disabledOpacity
 
         Repeater {
             model: ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
@@ -217,10 +220,10 @@ Flickable {
                     font.pixelSize: Theme.fontBody
                 }
                 Item {
-                    y: 32
+                    y: Theme.get("OptionsAudio.band.Item.y", 32)
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 44
-                    height: parent.height - 64
+                    width: Theme.get("OptionsAudio.band.Item.width", 44)
+                    height: parent.height - Theme.get("OptionsAudio.band.Item.height", 64)
                     OptionSlider {
                         // The audio-tab slider, turned upright.
                         anchors.centerIn: parent

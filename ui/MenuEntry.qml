@@ -9,31 +9,33 @@ MenuItem {
     property url iconSource
 
     height: visible ? implicitHeight : 0
-    implicitHeight: 44
-    leftPadding: 16
-    rightPadding: 16
+    implicitHeight: Theme.get("MenuEntry.item.implicitHeight", 44)
+    leftPadding: Theme.get("MenuEntry.item.leftPadding", 16)
+    rightPadding: Theme.get("MenuEntry.item.rightPadding", 16)
     arrow: null
     indicator: null
 
     contentItem: Item {
-        implicitWidth: row.implicitWidth + (item.subMenu ? 28 : 0)
-        implicitHeight: 44
+        implicitWidth: row.implicitWidth + (item.subMenu ? Theme.get("MenuEntry.item.Item.implicitWidth", 28) : 0)
+        implicitHeight: Theme.get("MenuEntry.item.Item.implicitHeight", 44)
         Row {
             id: row
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 12
+            spacing: Theme.get("MenuEntry.row.spacing", 12)
             Image {
+                id: menuIcon
                 anchors.verticalCenter: parent.verticalCenter
-                width: 24; height: 24
+                width: Theme.get("MenuEntry.iconSize", 24); height: width
                 // On the accent highlight, in the colour for things on accent.
                 source: item.highlighted && item.iconSource.toString().startsWith("image://icon/")
                         ? item.iconSource + "&textOnAccent" : item.iconSource
-                sourceSize: Qt.size(24, 24)
+                sourceSize: Qt.size(width, height)
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 // Long names (playlists) are cut short instead of overflowing.
-                width: Math.min(implicitWidth, item.availableWidth - 36 - (item.subMenu ? 28 : 0))
+                width: Math.min(implicitWidth, item.availableWidth - menuIcon.width - row.spacing
+                                   - (item.subMenu ? Theme.get("MenuEntry.subMenuArrowRoom", 28) : 0))
                 elide: Text.ElideRight
                 text: item.text
                 color: item.highlighted ? Theme.textOnAccent : Theme.textPrimary
@@ -53,9 +55,9 @@ MenuItem {
     }
     background: Rectangle {
         anchors.fill: parent
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
-        radius: 12
+        anchors.leftMargin: Theme.get("MenuEntry.item.Rectangle.leftMargin", 6)
+        anchors.rightMargin: Theme.get("MenuEntry.item.Rectangle.rightMargin", 6)
+        radius: Theme.highlightRadius
         color: item.highlighted ? Theme.accent : "transparent"
     }
 }

@@ -14,7 +14,7 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: 460
+    width: Theme.get("ConfirmPopup.width", 460)
     modal: true
     focus: true
     padding: 0
@@ -23,19 +23,19 @@ Popup {
     Overlay.modal: Rectangle { color: Theme.scrim }
 
     background: Rectangle {
-        radius: 19
+        radius: Theme.popupRadius
         color: Theme.background
         border.color: Theme.popupBorder
-        border.width: 2
+        border.width: Theme.get("Popup.borderWidth", 2)
     }
 
     contentItem: Column {
         Rectangle {
             width: parent.width
-            height: 39
+            height: Theme.get("Popup.titleBarHeight", 39)
             color: Theme.accent
-            topLeftRadius: 19
-            topRightRadius: 19
+            topLeftRadius: Theme.popupRadius
+            topRightRadius: Theme.popupRadius
             Text {
                 anchors.centerIn: parent
                 text: root.title
@@ -45,10 +45,10 @@ Popup {
             }
         }
         Text {
-            x: 24
-            width: parent.width - 48
-            topPadding: 20
-            bottomPadding: 20
+            x: Theme.get("ConfirmPopup.Text.x", 24)
+            width: parent.width - Theme.get("ConfirmPopup.Text.width", 48)
+            topPadding: Theme.get("ConfirmPopup.Text.topPadding", 20)
+            bottomPadding: Theme.get("ConfirmPopup.Text.bottomPadding", 20)
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             text: root.message
@@ -58,9 +58,9 @@ Popup {
         }
         Row {
             id: buttonRow
-            x: 2
-            width: parent.width - 4
-            spacing: 2
+            x: Theme.get("ConfirmPopup.buttonRow.x", 2)
+            width: parent.width - Theme.get("ConfirmPopup.buttonRow.width", 4)
+            spacing: Theme.get("ConfirmPopup.buttonRow.spacing", 2)
             Repeater {
                 model: root.buttons
                 delegate: Rectangle {
@@ -69,8 +69,8 @@ Popup {
                     required property int index
                     readonly property bool primary: index === root.buttons.length - 1
                     width: (buttonRow.width - 2 * (root.buttons.length - 1)) / root.buttons.length
-                    height: 34
-                    radius: 17
+                    height: Theme.buttonHeight
+                    radius: Theme.buttonRadius
                     color: primary ? (mouse.containsMouse ? Theme.accentHover : Theme.accent)
                                    : (mouse.containsMouse ? Theme.buttonHover : Theme.button)
                     Text {
@@ -90,6 +90,6 @@ Popup {
                 }
             }
         }
-        Item { width: 1; height: 2 }
+        Item { width: 1; height: Theme.get("ConfirmPopup.Item.height", 2) }
     }
 }

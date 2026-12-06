@@ -23,23 +23,28 @@ Rectangle {
     }
 
     // Time labels either side of the progress bar: their width, and their gap to it.
-    readonly property real timeWidth: 56
-    readonly property real timeGap: 12
+    readonly property real timeWidth: Theme.get("PlayerBar.timeWidth", 56)
+    readonly property real timeGap: Theme.get("PlayerBar.timeGap", 12)
     // Shuffle and repeat sit outside the times (not in the Figma, which has
     // no design for them): their size, and their gap to the times.
-    readonly property real modeSize: 24
-    readonly property real modeGap: 12
+    readonly property real modeSize: Theme.get("PlayerBar.modeSize", 24)
+    readonly property real modeGap: Theme.get("PlayerBar.modeGap", 12)
     readonly property real sideWidth: timeGap + timeWidth + modeGap + modeSize
     // Half the width of the middle block (title column, or bar plus times and
     // shuffle / repeat, whichever is wider), so the right-side controls can
     // make room for it.
-    readonly property real centerHalfWidth: Math.max(481 / 2, progress.width / 2 + sideWidth)
+    readonly property real centerHalfWidth: Math.max(nowPlaying.width / 2, progress.width / 2 + sideWidth)
+    // The right-side controls with only the speaker icon (no volume slider),
+    // and the least gap between them and the middle block.
+    readonly property real rightMinWidth: rightControls.anchors.rightMargin + speaker.width
+                                          + queueButton.width + settingsButton.width + 2 * rightControls.spacing
+    readonly property real controlsGap: Theme.get("PlayerBar.controlsGap", 24)
 
     // Transport: prev / play-pause / next, 32px icons, 34px apart, starting 55px from the left.
     Row {
-        x: 55
+        x: Theme.get("PlayerBar.transport.x", 55)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 34
+        spacing: Theme.get("PlayerBar.transport.spacing", 34)
 
         IconButton {
             source: Theme.iconSource("skip_previous_filled")
@@ -60,14 +65,15 @@ Rectangle {
 
     // Now playing: song title, then "album · artist" underneath; progress below.
     Column {
+        id: nowPlaying
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 12
-        width: 481
+        y: Theme.get("PlayerBar.nowPlaying.y", 12)
+        width: Theme.get("PlayerBar.nowPlaying.width", 481)
         spacing: 0
 
         Text {
             width: parent.width
-            height: 32
+            height: Theme.get("PlayerBar.nowPlaying.titleHeight", 32)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: Player.title
@@ -78,7 +84,7 @@ Rectangle {
         }
         Text {
             width: parent.width
-            height: 24
+            height: Theme.get("PlayerBar.nowPlaying.subtitleHeight", 24)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             visible: Player.hasTrack
@@ -95,32 +101,34 @@ Rectangle {
         // 472 in the Figma; narrower on small windows so the times and
         // shuffle / repeat stay clear of the transport buttons and the
         // right-side controls (256px with their margin, plus a 24px gap).
-        width: Math.max(120, Math.min(472, 2 * (root.width / 2 - 256 - 24 - root.sideWidth)))
-        height: 10
+        width: Math.max(Theme.get("PlayerBar.progress.minWidth", 120),
+                        Math.min(Theme.get("PlayerBar.progress.width", 472),
+                                 2 * (root.width / 2 - root.rightMinWidth - root.controlsGap - root.sideWidth)))
+        height: Theme.get("PlayerBar.progress.height", 10)
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 79
+        y: Theme.get("PlayerBar.progress.y", 79)
 
         readonly property real fraction: Player.duration > 0
                                          ? Math.min(1, Player.position / Player.duration) : 0
 
         Rectangle {
             anchors.fill: parent
-            radius: 5
+            radius: Theme.trackRadius
             color: Theme.track
         }
         Rectangle {
             width: Math.max(height, parent.width * progress.fraction)
             height: parent.height
-            radius: 5
+            radius: Theme.trackRadius
             color: Theme.accent
             visible: Player.hasTrack
         }
         MouseArea {
             anchors.fill: parent
-            anchors.margins: -8 // easier to hit
+            anchors.margins: Theme.get("PlayerBar.progress.hitMargin", -8) // easier to hit
             enabled: Player.hasTrack
             cursorShape: Qt.PointingHandCursor
-            onClicked: (mouse) => Player.seekFraction((mouse.x - 8) / progress.width)
+            onClicked: (mouse) => Player.seekFraction((mouse.x + anchors.margins) / progress.width)
         }
     }
 
@@ -132,7 +140,7 @@ Rectangle {
         visible: Player.hasTrack && Player.duration > 0
         color: Theme.textSecondary
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pixelSize: Theme.get("PlayerBar.TimeLabel.fontSize", 14)
     }
     TimeLabel {
         id: elapsed
@@ -178,9 +186,9 @@ Rectangle {
     Row {
         id: rightControls
         anchors.right: parent.right
-        anchors.rightMargin: 64
+        anchors.rightMargin: Theme.get("PlayerBar.rightControls.rightMargin", 64)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 48
+        spacing: Theme.get("PlayerBar.rightControls.spacing", 48)
 
         // Volume: speaker icon (click to mute) + slider. The slider is a share
         // of the "global app volume" option. On narrow windows only the icon
@@ -188,11 +196,11 @@ Rectangle {
         Row {
             id: volume
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 12
+            spacing: Theme.get("PlayerBar.volume.spacing", 12)
 
             // Room between the middle block and the menu/settings buttons.
-            readonly property real room: root.width / 2 - root.centerHalfWidth - 64 - 32 * 2 - 48 * 2 - 32 - 12 - 24
-            readonly property real sliderWidth: Math.min(120, room)
+            readonly property real room: root.width / 2 - root.centerHalfWidth - root.rightMinWidth - spacing - root.controlsGap
+            readonly property real sliderWidth: Math.min(Theme.get("PlayerBar.volume.sliderWidth", 120), room)
 
             IconButton {
                 id: speaker
@@ -210,27 +218,27 @@ Rectangle {
                 id: volumeTrack
                 visible: volume.sliderWidth >= 60
                 width: visible ? volume.sliderWidth : 0
-                height: 10
+                height: Theme.get("PlayerBar.volumeTrack.height", 10)
                 anchors.verticalCenter: parent.verticalCenter
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 5
+                    radius: Theme.trackRadius
                     color: Theme.track
                 }
                 Rectangle {
                     width: Math.max(height, parent.width * Player.volume)
                     height: parent.height
-                    radius: 5
+                    radius: Theme.trackRadius
                     color: Theme.accent
                     visible: Player.volume > 0
                 }
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -8 // easier to hit
+                    anchors.margins: Theme.get("PlayerBar.volumeTrack.hitMargin", -8) // easier to hit
                     cursorShape: Qt.PointingHandCursor
                     function set(mouseX) {
-                        const f = Math.max(0, Math.min(1, (mouseX - 8) / volumeTrack.width))
+                        const f = Math.max(0, Math.min(1, (mouseX + anchors.margins) / volumeTrack.width))
                         Player.volume = f
                     }
                     onPressed: (mouse) => set(mouse.x)
@@ -247,11 +255,13 @@ Rectangle {
         }
 
         IconButton {
+            id: queueButton
             source: root.queueOpen ? Theme.iconSource("menu_open") : Theme.iconSource("menu")
             toolTip: root.queueOpen ? "hide queue" : "show queue"
             onClicked: root.menuClicked()
         }
         IconButton {
+            id: settingsButton
             source: Theme.iconSource("settings")
             onClicked: root.settingsClicked()
         }
