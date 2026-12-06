@@ -16,18 +16,32 @@ UI source of truth: Figma — https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLw
   or vcpkg (Windows, `vcpkg.json`), always LGPL and dynamically linked
 
 ## Features
-- Playback: gapless, crossfade, equalizer, ReplayGain, shuffle, repeat.
-- Library: watched folders + indexed library (database).
-- Integrations: media keys, system tray, mini player.
-- Packaging: dev builds only for now.
+Done unless marked *(planned)*; `docs/progress.md` has the details.
+- Playback: gapless, crossfade, 10-band equalizer, ReplayGain (tags, or
+  loudness measured in the background), shuffle, repeat.
+- Library: indexed library (SQLite), rescanned at startup; watching folders
+  for changes *(planned)*.
+- Playlists: `.m3u8` files in the playlists folder.
+- Integrations: in-app hotkeys; system-wide media keys, system tray, mini
+  player *(planned)*.
+- Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
+  tarball from `platform/linux/package.sh`); installers, AppImage, Flatpak
+  *(planned)*.
 
 ## Architecture
-_Placeholders, fill in as code lands._
-- `app/` — entry point, Qt app setup
-- `ui/` — QML views and components (match Figma)
-- `audio/` — FFmpeg decode, output, gapless/crossfade, EQ, ReplayGain
-- `library/` — folder watcher, scanner, tag reader, database
-- `platform/` — media keys, tray, per-OS integration
+- `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
+  settings paths (`Paths`), in-app hotkeys (`Hotkeys`)
+- `ui/` — QML views and components (match Figma); `Theme.qml` holds the
+  colours, fonts and sizes
+- `audio/` — FFmpeg decoding (`Decoder`), output with gapless, crossfade,
+  ReplayGain and equalizer (`AudioEngine`), the queue and settings exposed to
+  QML (`Player`), EBU R128 loudness measuring (`Loudness`)
+- `library/` — scanner and background loudness measuring (`Library`), tag
+  reader (`TagReader`), SQLite schema and migrations (`Database`), album
+  model (`AlbumModel`), `.m3u8` playlists (`Playlists`)
+- `platform/` — per-OS bits: launcher entry and release tarball script
+  (`linux/`), icons and resources (`windows/`, `macos/`), moving settings
+  from older builds (`LegacySettings`); media keys and tray will go here
 
 ## Build and run
 ```sh
@@ -70,8 +84,11 @@ note in `TODO.md`. Remove this section when told.
 
 ## Open questions
 - [ ] Tests and code style
-- [ ] Tags and album art handling
-- [ ] Playlist format
 - [ ] Theme / dark mode
 - [x] Database choice: SQLite (Qt Sql)
 - [x] Build system: CMake
+- [x] Playlist format: `.m3u8` (UTF-8), `#EXTINF` lines, optional picture
+  in an `#EXTIMG` line
+- [x] Tags and album art: tags read through FFmpeg (`TagReader`); covers from
+  embedded pictures, Matroska attachments, or `cover`/`folder`/`front`/`album`
+  `.jpg`/`.png` next to the files; embedded ones are copied to the cover cache
