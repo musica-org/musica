@@ -160,7 +160,7 @@ Flickable {
         topPadding: Theme.get("OptionsThemes.topPadding", 20)
         spacing: Theme.get("OptionsThemes.spacing", 24)
 
-        SectionHeading { text: "Built-in themes" }
+        SectionHeading { text: "built-in themes" }
 
         Flow {
             x: Theme.pageMargin
@@ -172,7 +172,7 @@ Flickable {
             }
         }
 
-        SectionHeading { text: "Your themes" }
+        SectionHeading { text: "custom themes" }
 
         Flow {
             x: Theme.pageMargin
@@ -186,9 +186,9 @@ Flickable {
         }
 
         Note {
-            text: (root.own.length === 0 ? "None yet. " : "")
-                  + "Put a theme's .json file (or its folder) in the themes folder, then reload. "
-                  + "Tip: download themes from GitHub!"
+            text: (root.own.length === 0 ? "you don't have any themes yet! " : "")
+                  + "put a theme's folder or .json file in the themes folder, then reload. "
+                  + "tip: download themes from GitHub!"
         }
 
         Row {
