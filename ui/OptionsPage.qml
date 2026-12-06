@@ -125,13 +125,19 @@ Item {
             visible: root.currentTab === 7
         }
 
-        Text {
-            anchors.centerIn: parent
-            visible: root.currentTab > 3 && root.currentTab < 7
-            text: "coming soon"
-            color: Theme.textSecondary
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontEmptyTitle
+        OptionsThemes {
+            anchors.fill: parent
+            visible: root.currentTab === 4
+        }
+
+        OptionsPlugins {
+            anchors.fill: parent
+            visible: root.currentTab === 5
+        }
+
+        OptionsUpdates {
+            anchors.fill: parent
+            visible: root.currentTab === 6
         }
     }
 }
