@@ -6,6 +6,9 @@
 #include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
+
+#include <algorithm>
+#include <atomic>
 #include <QDebug>
 
 namespace Database {
@@ -82,7 +85,64 @@ QSqlDatabase open(const QString &connectionName)
         db.commit();
         q.exec(QStringLiteral("PRAGMA user_version = 4"));
     }
+    if (version < 5) {
+        // v5: measured loudness (LUFS) and sample peak, for ReplayGain on
+        // songs without tags. Filled in the background by Library.
+        q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN loudness REAL"));
+        q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN peak REAL"));
+        q.exec(QStringLiteral("PRAGMA user_version = 5"));
+    }
     return db;
+}
+
+StoredLoudness loudness(const QString &path)
+{
+    // The audio engine asks from its decoder thread, which comes and goes:
+    // a short-lived connection with a name of its own each time.
+    static std::atomic<int> counter{0};
+    const QString name = QStringLiteral("loudness-%1").arg(counter++);
+    StoredLoudness result;
+    {
+        QSqlDatabase db = open(name);
+        QSqlQuery q(db);
+        q.prepare(QStringLiteral("SELECT loudness, peak, duration_ms FROM tracks WHERE album_key ="
+                                 " (SELECT album_key FROM tracks WHERE path = ?)"
+                                 " ORDER BY path = ? DESC")); // the song itself first
+        q.addBindValue(path);
+        q.addBindValue(path);
+        q.exec();
+        // The album's loudness: its songs' energies, weighted by length (close
+        // to measuring them back to back).
+        double energy = 0, totalMs = 0, peak = 0;
+        bool first = true, albumComplete = true;
+        while (q.next()) {
+            const bool measured = !q.value(0).isNull();
+            const double lufs = q.value(0).toDouble();
+            const double songPeak = q.value(1).isNull() ? NAN : q.value(1).toDouble();
+            if (first && measured && lufs > -70.0) {
+                result.trackLufs = lufs;
+                result.trackPeak = songPeak;
+            }
+            first = false;
+            if (!measured) {
+                albumComplete = false;
+                continue;
+            }
+            if (lufs <= -70.0)
+                continue; // silent or unmeasurable: leave it out
+            const double ms = std::max(1.0, q.value(2).toDouble());
+            energy += ms * std::pow(10.0, lufs / 10.0);
+            totalMs += ms;
+            if (!std::isnan(songPeak))
+                peak = std::max(peak, songPeak);
+        }
+        if (albumComplete && totalMs > 0) {
+            result.albumLufs = 10.0 * std::log10(energy / totalMs);
+            result.albumPeak = peak > 0 ? peak : NAN;
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    return result;
 }
 
 } // namespace Database

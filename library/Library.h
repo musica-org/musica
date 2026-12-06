@@ -8,6 +8,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <atomic>
+
 class AlbumModel;
 
 /// QML-facing library: watched folders, background scanning, album browsing.
@@ -21,6 +23,9 @@ class Library : public QObject
     Q_PROPERTY(QString albumsFolder READ albumsFolder NOTIFY foldersChanged)
     Q_PROPERTY(QString playlistsFolder READ playlistsFolder NOTIFY foldersChanged)
     Q_PROPERTY(bool scanning READ isScanning NOTIFY scanningChanged)
+    /// Songs still waiting to have their loudness measured (for ReplayGain
+    /// on files without tags); 0 when done.
+    Q_PROPERTY(int loudnessLeft READ loudnessLeft NOTIFY loudnessLeftChanged)
 
 public:
     explicit Library(QObject *parent = nullptr);
@@ -31,6 +36,7 @@ public:
     QString albumsFolder() const { return m_albumsFolder; }
     QString playlistsFolder() const;
     bool isScanning() const { return m_watcher.isRunning(); }
+    int loudnessLeft() const { return m_loudnessLeft; }
 
     Q_INVOKABLE void addFolder(const QUrl &folder);
     Q_INVOKABLE void removeFolder(const QString &path);
@@ -48,14 +54,20 @@ public:
 signals:
     void foldersChanged();
     void scanningChanged();
+    void loudnessLeftChanged();
 
 private:
     void loadFolders();
     QStringList scanRoots() const;
+    /// Measures the songs that need it, in the background, after a scan.
+    void startMeasuring();
 
     AlbumModel *m_albums;
     QStringList m_folders;
     QString m_albumsFolder;
     QFutureWatcher<void> m_watcher;
     bool m_rescanQueued = false;
+    QFutureWatcher<void> m_meter;
+    std::atomic<bool> m_stopMeasuring{false};
+    int m_loudnessLeft = 0;
 };

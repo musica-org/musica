@@ -1,4 +1,7 @@
+#include "audio/Decoder.h"
+#include "audio/Loudness.h"
 #include "audio/Player.h"
+#include "library/Database.h"
 #include "library/Library.h"
 #include "library/Playlists.h"
 #include "app/Hotkeys.h"
@@ -43,6 +46,16 @@ int main(int argc, char *argv[])
 
     Library library;
     Player player;
+    // Songs without ReplayGain tags play at the loudness the library measured.
+    player.setReplayGainLookup([](const QString &path) {
+        const Database::StoredLoudness l = Database::loudness(path);
+        ReplayGainTags rg;
+        rg.trackGain = Loudness::kReferenceLufs - l.trackLufs; // NaN stays NaN
+        rg.trackPeak = l.trackPeak;
+        rg.albumGain = Loudness::kReferenceLufs - l.albumLufs;
+        rg.albumPeak = l.albumPeak;
+        return rg;
+    });
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Library", &library);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Player", &player);
     Playlists playlists(&library);

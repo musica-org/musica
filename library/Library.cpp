@@ -16,6 +16,12 @@
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QtConcurrent>
+#include <QThread>
+
+#include "audio/Decoder.h"
+#include "audio/Loudness.h"
+
+#include <functional>
 
 namespace {
 
@@ -90,7 +96,8 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
         "   artist=excluded.artist, album=excluded.album, album_artist=excluded.album_artist,"
         "   album_key=excluded.album_key, track_no=excluded.track_no, disc_no=excluded.disc_no,"
         "   duration_ms=excluded.duration_ms, cover_path=excluded.cover_path,"
-        "   track_total=excluded.track_total, release_type=excluded.release_type"));
+        "   track_total=excluded.track_total, release_type=excluded.release_type,"
+        "   loudness=NULL, peak=NULL")); // the file changed: measure it again
 
     QSet<QString> seen;
     QHash<QString, QString> dirCoverCache;
@@ -168,6 +175,46 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
     db.commit();
 }
 
+/// Measures every song not measured yet, for ReplayGain on files without
+/// tags. Songs that do have tags get their tag value stored instead (no decode).
+/// `left` is called with the number of songs still to go.
+void measureLoudness(const std::atomic<bool> *cancel, const std::function<void(int)> &left)
+{
+    QThread::currentThread()->setPriority(QThread::LowestPriority); // playback comes first
+    const QString name = QStringLiteral("loudness-meter");
+    {
+        QSqlDatabase db = Database::open(name);
+        QStringList paths;
+        QSqlQuery q(db);
+        q.exec(QStringLiteral("SELECT path FROM tracks WHERE loudness IS NULL ORDER BY album_key, disc_no, track_no"));
+        while (q.next())
+            paths.append(q.value(0).toString());
+
+        QSqlQuery update(db);
+        update.prepare(QStringLiteral("UPDATE tracks SET loudness = ?, peak = ? WHERE path = ?"));
+        for (qsizetype i = 0; i < paths.size() && !cancel->load(); ++i) {
+            left(int(paths.size() - i));
+            Loudness::Measurement m;
+            Decoder tags;
+            if (tags.open(paths[i], 48000, 2, AV_SAMPLE_FMT_FLT) && !std::isnan(tags.replayGain().trackGain)) {
+                m.lufs = Loudness::kReferenceLufs - tags.replayGain().trackGain;
+                m.peak = tags.replayGain().trackPeak;
+            } else {
+                tags.close();
+                m = Loudness::measure(paths[i], cancel);
+                if (cancel->load())
+                    break;
+            }
+            update.addBindValue(std::isnan(m.lufs) ? Database::kUnmeasurable : m.lufs);
+            update.addBindValue(std::isnan(m.peak) ? QVariant() : QVariant(m.peak));
+            update.addBindValue(paths[i]);
+            update.exec();
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    left(0);
+}
+
 void scanFolders(const QStringList &folders)
 {
     // Pool threads vary between runs, and a connection may only be used from
@@ -207,6 +254,14 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
         if (m_rescanQueued) {
             m_rescanQueued = false;
             rescan();
+        } else {
+            startMeasuring();
+        }
+    });
+    connect(&m_meter, &QFutureWatcher<void>::finished, this, [this] {
+        if (m_rescanQueued) { // a rescan stopped the measuring: scan, then go on
+            m_rescanQueued = false;
+            rescan();
         }
     });
 
@@ -215,6 +270,8 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
 
 Library::~Library()
 {
+    m_stopMeasuring = true;
+    m_meter.waitForFinished();
     m_watcher.waitForFinished();
 }
 
@@ -301,12 +358,30 @@ void Library::setAlbumsFolder(const QUrl &folder)
 
 void Library::rescan()
 {
-    if (m_watcher.isRunning()) {
+    if (m_watcher.isRunning() || m_meter.isRunning()) {
+        // After the scan; or once the measuring stops, which it does now
+        // (the songs it hasn't reached may be gone after the scan).
         m_rescanQueued = true;
+        m_stopMeasuring = true;
         return;
     }
     m_watcher.setFuture(QtConcurrent::run(scanFolders, scanRoots()));
     emit scanningChanged();
+}
+
+void Library::startMeasuring()
+{
+    if (m_meter.isRunning())
+        return;
+    m_stopMeasuring = false;
+    m_meter.setFuture(QtConcurrent::run(measureLoudness, &m_stopMeasuring, [this](int left) {
+        QMetaObject::invokeMethod(this, [this, left] {
+            if (left == m_loudnessLeft)
+                return;
+            m_loudnessLeft = left;
+            emit loudnessLeftChanged();
+        }, Qt::QueuedConnection);
+    }));
 }
 
 QVariantMap Library::albumDetails(const QString &albumKey) const
