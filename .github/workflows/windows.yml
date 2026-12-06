@@ -4,9 +4,13 @@
 name: windows
 
 on:
+  # Pushes that only touch docs don't change the app, so skip the build.
+  # (CREDITS.md also ships in the zip; the next code push picks it up.)
   push:
     branches: [master]
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml']
   workflow_dispatch:
 
 permissions:
