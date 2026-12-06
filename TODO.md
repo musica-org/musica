@@ -36,8 +36,10 @@
 - [x] Default paths per OS (`app/Paths.h`): one `Musica` folder instead of
       `Musica/Musica`, Windows data in Local (not Roaming), settings.ini on
       every OS, old files moved over on first start (checked on Windows)
-- [ ] Check that move on Linux (`~/.local/share/Musica/Musica`,
-      `~/.config/Musica/Musica.conf`) with the real library
+- [x] Check that move on Linux (`~/.local/share/Musica/Musica`,
+      `~/.config/Musica/Musica.conf`) with the real library (2026-12-06):
+      library and settings fine; embedded covers vanished because tracks kept
+      the old absolute `cover_path`, fixed by schema v4 in `Database.cpp`
 - [x] Drop Qt Multimedia's own FFmpeg from the deploy (`ffmpegmediaplugin.dll`,
       avcodec-61, avformat-61, avutil-59, swresample-5, swscale-8; avutil-61 is
       ours): playback fine on `windowsmediaplugin`, 169 -> 150 MB (2026-12-06)
