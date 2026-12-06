@@ -139,6 +139,7 @@ qt_add_qml_module(musica
         ui/assets/fonts/NeutralSans_Black.ttf
         ui/assets/images/github.png
         ui/assets/images/musica.svg
+        ui/assets/images/musica-tray.svg
 )
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

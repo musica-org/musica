@@ -6,7 +6,7 @@ import QtQuick
 Item {
     id: root
 
-    required property QtObject settings   // app Settings (startupTab, libraryView)
+    required property QtObject settings   // app Settings (startupTab, libraryView, closeToTray)
     property int currentTab: 0
     signal back()
 
@@ -101,6 +101,17 @@ Item {
                     model: ["albums", "playlists"]
                     currentIndex: root.settings.startupTab
                     onActivated: (index) => root.settings.startupTab = index
+                }
+            }
+            OptionRow {
+                y: (Theme.get("OptionRow.firstY", 125) + 2 * Theme.get("OptionRow.pitch", 87)) - height / 2
+                label: "close to tray"
+                OptionCheckBox {
+                    // The box (not its hit area) lines up with the dropdowns above.
+                    x: Theme.get("OptionsPage.closeToTray.x", -15)
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: root.settings.closeToTray
+                    onToggled: (on) => root.settings.closeToTray = on
                 }
             }
         }

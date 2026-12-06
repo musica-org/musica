@@ -1,5 +1,6 @@
 import QtCore
 import QtQuick
+import Qt.labs.platform as Platform
 import Musica.Core
 
 // Main window. Pages: "library" (Figma Desktop - 1/3/24) and "options" (Desktop - 12…19).
@@ -49,9 +50,78 @@ Window {
         property int startupTab: 0     // 0 = albums, 1 = playlists
         property int libraryView: 0    // 0 = grid, 1 = list
         property int playlistView: 0   // 0 = grid, 1 = list
+        property bool closeToTray: false // the close button hides the window instead of quitting
     }
 
     Component.onCompleted: titleBar.currentTab = appSettings.startupTab
+
+    // Close to tray (options › general): music keeps playing with the window
+    // hidden, and the tray icon brings it back. Without a tray (some Linux
+    // desktops have none) the window closes as usual.
+    onClosing: (close) => {
+        if (appSettings.closeToTray && tray.available) {
+            close.accepted = false
+            window.hide()
+        }
+    }
+
+    function toggleShown() {
+        if (window.visible && window.visibility !== Window.Minimized) {
+            window.hide()
+        } else {
+            window.show()
+            window.raise()
+            window.requestActivate()
+        }
+    }
+
+    // System tray icon: left click shows or hides the window, right click opens
+    // the menu. The menu is the system's own, so it follows the system's look
+    // rather than the theme.
+    Platform.SystemTrayIcon {
+        id: tray
+        visible: true
+        icon.source: "qrc:/qt/qml/Musica/ui/assets/images/musica-tray.svg"
+        tooltip: Player.hasTrack ? (Player.artist ? Player.artist + " — " : "") + Player.title
+                                 : "Musica"
+        onActivated: (reason) => {
+            if (reason === Platform.SystemTrayIcon.Trigger)
+                window.toggleShown()
+        }
+
+        menu: Platform.Menu {
+            Platform.MenuItem {
+                visible: Player.hasTrack
+                enabled: false
+                text: tray.tooltip
+            }
+            Platform.MenuSeparator { visible: Player.hasTrack }
+            Platform.MenuItem {
+                text: "previous"
+                enabled: Player.hasTrack
+                onTriggered: Player.previous()
+            }
+            Platform.MenuItem {
+                text: Player.playing ? "pause" : "play"
+                enabled: Player.hasTrack
+                onTriggered: Player.toggle()
+            }
+            Platform.MenuItem {
+                text: "next"
+                enabled: Player.hasTrack
+                onTriggered: Player.next()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: window.visible ? "hide musica" : "show musica"
+                onTriggered: window.toggleShown()
+            }
+            Platform.MenuItem {
+                text: "quit"
+                onTriggered: Qt.quit()
+            }
+        }
+    }
 
     Rectangle {
         id: body
