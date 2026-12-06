@@ -177,7 +177,7 @@ private:
     qsizetype m_nextConsumed = 0;   ///< frames of the next song already played (fading in)
     qint64 m_framesPlayed = 0;
     std::atomic<int> m_crossfadeMs{0};
-    ReplayGainMode m_replayGainMode = ReplayGainTrack;
+    ReplayGainMode m_replayGainMode = ReplayGainOff;
     ReplayGainLookup m_replayGainLookup; ///< set once at startup
     bool m_eqEnabled = false;
     std::array<float, kEqBands> m_eqGains{};

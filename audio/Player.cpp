@@ -57,7 +57,7 @@ Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this
     m_outputDevice = settings.value(key("outputDevice")).toString();
     m_shuffle = settings.value(playbackKey("shuffle"), false).toBool();
     m_repeat = RepeatMode(qBound(int(RepeatOff), settings.value(playbackKey("repeat"), 0).toInt(), int(RepeatOne)));
-    m_replayGain = qBound(0, settings.value(key("replayGain"), 1).toInt(), 3);
+    m_replayGain = qBound(0, settings.value(key("replayGain"), 0).toInt(), 3);
     m_equalizer = settings.value(key("equalizer"), false).toBool();
     m_equalizerPreset = settings.value(key("equalizerPreset"), eqPresets().first().first).toString();
     const QVariantList gains = settings.value(key("equalizerGains")).toList();

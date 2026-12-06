@@ -184,7 +184,7 @@ private:
     bool m_crossfade = false;
     qreal m_crossfadeSeconds = 2.0;
     QString m_outputDevice;
-    int m_replayGain = 1;
+    int m_replayGain = 0;
     bool m_equalizer = false;
     std::array<float, 10> m_equalizerGains{};
     QString m_equalizerPreset;

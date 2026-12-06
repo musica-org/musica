@@ -13,7 +13,7 @@ the loudness Musica measured itself (see "Measuring" below).
   loudness), *album* (albums keep their own quiet and loud songs; the album
   gain moves the whole album together) and *global* (Musica decides: the album
   gain while an album plays in order, the track gain when the queue mixes
-  songs). Default: *track*.
+  songs). Default: *off*: songs play as they always did until you pick a mode.
 - *global* counts a song as played in its album when shuffle is off and the
   song before or after it in the queue has the same album name; singles never
   are. It's worked out again whenever the queue changes, so turning shuffle on
