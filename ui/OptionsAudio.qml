@@ -70,11 +70,6 @@ Flickable {
             checked: Player.crossfade
             onToggled: (on) => Player.crossfade = on
         }
-        Value {
-            visible: !Player.crossfade
-            text: "off: songs still play back to back, without gaps"
-            font.pixelSize: Theme.fontBody
-        }
     }
 
     OptionRow {
@@ -157,7 +152,7 @@ Flickable {
                                                                + (songsLeft === 1 ? " song" : " songs") + " to go" : ""
             text: {
                 if (Player.replayGain === 0)
-                    return "off: every song plays at its own loudness"
+                    return "every song plays at its own loudness"
                 if (!Player.hasTrack)
                     return ["", "every song at about the same loudness",
                             "albums keep their quiet and loud songs",
