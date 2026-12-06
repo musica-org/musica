@@ -75,8 +75,11 @@ note in `TODO.md`. Remove this section when told.
 
 ## Conventions
 - Follow the Figma design for all UI.
-- No hard-coded colours (or theme sizes) in QML: use `Theme.*`, and add a key
-  to `ui/themes/dark.json` (and `docs/themes.md`) for anything new.
+- No hard-coded colours or sizes in QML: colours and shared design values are
+  `Theme.*` keys (add new ones to `ui/themes/dark.json` and `docs/themes.md`);
+  any other number of the layout is `Theme.get("File.object.property", n)`
+  (`Theme.duration(...)` for animation lengths). Afterwards run
+  `python3 docs/gen-theme-details.py` to update `docs/theme-details.md`.
 - UI font: Neutral Sans, bundled in `ui/assets/fonts/` (SIL OFL 1.1) and loaded at startup.
 - Record every bundled third-party asset (fonts, icons) in `CREDITS.md`.
 - App icon: `ui/assets/images/musica.svg` is the source; `platform/windows/musica.ico` and

@@ -51,7 +51,7 @@
 - [x] Shuffle / repeat
 - [ ] Media keys (system-wide)
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
-- [ ] Themes: make the layout themeable (sizes, spacing, radii)
+- [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
 - [ ] Options › plugins
 - [ ] Options › updates
 
