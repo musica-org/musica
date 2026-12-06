@@ -12,6 +12,7 @@ list is `TODO.md`.
 | Playback | FFmpeg decoding, `QAudioSink` output, play / pause / seek, elapsed and remaining time beside the progress bar | `01-first-window.md` |
 | Queue | Queue panel, play next, add to queue, jump, remove, clear, right-click menu, "show metadata" popup | `03-queue.md` |
 | Audio options | Gapless playback, crossfade, global volume, output device | `05-audio-options.md` |
+| Equalizer and ReplayGain | 10-band equalizer with presets; ReplayGain (track or album) from the files' tags, Opus R128 included | `08-equalizer-replaygain.md` |
 | Shuffle and repeat | Shuffle that can be undone, repeat the queue or one song, gapless either way | `07-shuffle-repeat.md` |
 | Hotkeys | In-app shortcuts that you can rebind in Options › hotkeys | `06-hotkeys.md` |
 | Playlists | m3u8 storage, playlists grid and list, playlist page, new playlist, add songs to a playlist, save the queue as a playlist, rename, picture, delete, reorder and remove songs | `04-playlists.md` |
@@ -22,15 +23,15 @@ list is `TODO.md`.
 | Data folders | One `Musica` folder per OS for the database, covers and `settings.ini`; earlier files moved over | n/a |
 | Release packaging | Windows zip from CI, Linux tarball from `platform/linux/package.sh` | n/a |
 
-## In progress
-- **First dev build** (0.1.0-dev.1): draft release with the Windows zip and
-  the Linux tarball, not published yet.
+## Released
+- **Dev build 0.1.0** (`v0.1.0-dev.1`, 6 December 2026): Windows zip and
+  Linux tarball.
 
 ## Not started
-- **Playback:** equalizer, ReplayGain
 - **Library:** watching folders for changes (today the library is scanned, not watched)
 - **Integrations:** system-wide media keys, system tray, mini player
 - **Options:** themes, plugins and updates tabs
+- **Translations:** UI strings through `qsTr()`, one file per language
 - **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
 
 ## Known issues

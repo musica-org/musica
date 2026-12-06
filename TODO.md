@@ -52,6 +52,25 @@
 - [ ] Media keys (system-wide)
 - [ ] Options tabs: themes, plugins, updates
 
+### Now: equalizer and ReplayGain
+- [x] Equalizer (`docs/steps/08-equalizer-replaygain.md`)
+- [x] ReplayGain
+
+### Translations
+- [ ] Add a language without touching the code: every UI string through
+      `qsTr()` (none are today), one Qt Linguist `.ts` file per language,
+      compiled into the app, and a language choice in Options › general
+
+### Packaging (later)
+- [ ] Linux: AppImage
+- [ ] Linux: Flatpak
+- [ ] Windows: installer
+- [ ] Windows: portable version (keeps its settings and library next to the
+      exe instead of `%LOCALAPPDATA%`)
+- [ ] Windows code signing, so SmartScreen stops warning: look at SignPath
+      Foundation (free for open-source projects) before paying for a
+      certificate
+
 ## Reminders
 - [ ] Check whether "show metadata" also shows up when albums are put on the
       player (right-click on an album, e.g. a one-song album, in the albums

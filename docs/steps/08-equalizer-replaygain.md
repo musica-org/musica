@@ -1,0 +1,53 @@
+# Step 08 — Equalizer and ReplayGain
+
+The Figma has no design for either, so both go in Options › audio in the
+style of the rows above them (label on the left, control at x=551, the M3
+slider, checkbox and dropdown). The tab scrolls when the window is too short.
+
+## ReplayGain
+Plays every song at about the same loudness, using the gain a tagger (foobar2000,
+beets, Picard, `rsgain`, …) wrote into the file. Musica doesn't measure
+loudness itself.
+
+- **replaygain** row: dropdown with *off*, *track* (every song at the same
+  loudness) and *album* (albums keep their own quiet and loud songs; the album
+  gain moves the whole album together). Default: *track*.
+- A song without the chosen gain uses the other one (album → track and back);
+  a song with neither plays unchanged. Next to the dropdown: what the playing
+  song gets, e.g. "this song: −6.2 dB", or "this song has no ReplayGain tags".
+- Tags read: `REPLAYGAIN_TRACK_GAIN`, `REPLAYGAIN_TRACK_PEAK`,
+  `REPLAYGAIN_ALBUM_GAIN`, `REPLAYGAIN_ALBUM_PEAK` (ID3 `TXXX`, Vorbis comments,
+  APE, MP4 freeform, Matroska tags: FFmpeg exposes them all under these names),
+  and Opus' `R128_TRACK_GAIN` / `R128_ALBUM_GAIN` (Q7.8 dB relative to −23 LUFS;
+  +5 dB brings them to ReplayGain's −18 LUFS reference).
+- Clipping: when a peak tag is there, the gain is lowered so the peak stays
+  under full scale.
+- The gain is a per-song factor applied while the engine mixes, so it also
+  holds during a crossfade (each song fades with its own gain). Changing the
+  mode applies at once.
+
+## Equalizer
+- **equalizer?** row: checkbox, and a preset dropdown next to it: *flat*,
+  *bass boost*, *bass cut*, *treble boost*, *vocal*, *loudness*, *rock*,
+  *electronic*, *classical*, and *custom* (shown once a band is moved by hand).
+- Below it, 10 vertical sliders: 31, 62, 125, 250, 500 Hz, 1, 2, 4, 8, 16 kHz,
+  −12…+12 dB in 0.5 dB steps, with the value above each and the frequency
+  below. Double-click a slider to put it back to 0.
+- Filters: one peaking biquad per band (RBJ Audio EQ Cookbook, Q = √2, one
+  octave), per channel, on the mixed float output before the 16-bit
+  conversion. Off, or all bands at 0, costs nothing (skipped).
+- Headroom: boosting would clip loud songs, so the output is lowered by the
+  largest boost (a +6 dB bass boost plays the bass at the old level and the
+  rest 6 dB lower). Raise the volume to compensate.
+- The coefficients are recomputed when a band or the device's sample rate
+  changes; the filter state carries over, so moving a slider doesn't click.
+
+## Settings
+Saved under `audio/` like the rest of the tab: `replayGain` (0 off, 1 track,
+2 album), `equalizer` (bool), `equalizerGains` (10 dB values),
+`equalizerPreset`.
+
+## Out of scope
+- Measuring loudness of untagged songs (a scan, like `rsgain`, could come later).
+- A ReplayGain pre-amp, and a gain for untagged songs.
+- More bands, a parametric EQ, or per-device EQ profiles.

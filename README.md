@@ -71,6 +71,9 @@ It's built in C++ using Qt Quick, fully offline, and your playlists are plain `.
 - **Shuffle and repeat**: shuffle that can be undone, repeat the queue or one song
 - **Queue**: play next, add to queue, jump, remove and clear
 - **Output device and volume**: pick where the sound goes, with a global volume
+- **ReplayGain**: songs (or whole albums) play at about the same loudness,
+  using the gain your tagger wrote into the files
+- **Equalizer**: 10 bands with presets
 
 ### Playlists
 - **Plain files**: stored as `.m3u8`, readable by other players
@@ -194,7 +197,7 @@ window has focus; system-wide media keys are on the roadmap.
 - [x] Playlists
 - [x] Rebindable shortcuts
 - [x] Windows build
-- [ ] Equalizer and ReplayGain
+- [x] Equalizer and ReplayGain
 - [ ] Watching folders for changes (today the library is rescanned at start)
 - [ ] System-wide media keys, system tray, mini player
 - [ ] Themes
