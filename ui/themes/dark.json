@@ -1,0 +1,84 @@
+{
+    "name": "dark",
+    "author": "Musica",
+    "description": "The original vision for Musica",
+
+    "colors": {
+        "background": "#373737",
+        "surface": "#272727",
+        "surfaceHigh": "#454545",
+
+        "textPrimary": "#ffffff",
+        "textSecondary": "#aeaeae",
+        "textDisabled": "#bdbdbd",
+
+        "accent": "#c054ff",
+        "accentHover": "#c96dff",
+        "accentDisabled": "#6e4d85",
+        "textOnAccent": "#ffffff",
+
+        "icon": "#e7e0e8",
+        "iconWindow": "#fef7ff",
+        "iconActive": "#c054ff",
+
+        "hover": "#ffffff",
+        "coverDim": "#000000",
+        "track": "#d9d9d9",
+        "divider": "#cac4d0",
+
+        "field": "#d9d9d9",
+        "fieldText": "#000000",
+        "fieldPlaceholder": "#6b6b6b",
+        "fieldHighlight": "#c4c4c4",
+        "fieldIcon": "#1d1b20",
+
+        "button": "#595959",
+        "buttonHover": "#666666",
+
+        "popupBorder": "#2b2b2b",
+        "scrim": "#80000000",
+        "menuBorder": "#505050",
+        "menuDivider": "#5a5a5a",
+
+        "error": "#c93b3b",
+        "errorText": "#ff7a7a",
+
+        "checkbox": "#6b548d",
+        "checkmark": "#ffffff",
+        "sliderActive": "#6750a4",
+        "sliderInactive": "#e8def8",
+
+        "folder": "#ffd44b",
+        "folderAdd": "#686454",
+        "folderMark": "#ffffff"
+    },
+
+    "fonts": {
+        "fontFamily": "Neutral Sans",
+        "fontLogo": 36,
+        "fontHeading": 66,
+        "fontEmptyTitle": 48,
+        "fontListTitle": 40,
+        "fontSection": 36,
+        "fontField": 20,
+        "fontNowPlaying": 24,
+        "fontBody": 16
+    },
+
+    "shapes": {
+        "windowRadius": 41,
+        "barRadius": 39.5,
+        "tabRadius": 17
+    },
+
+    "layout": {
+        "titleBarHeight": 79,
+        "playerBarHeight": 115,
+        "coverSize": 177,
+        "coverGapX": 55,
+        "coverGapY": 38,
+        "captionHeight": 64,
+        "listCoverSize": 142,
+        "listRowPitch": 167
+    }
+}

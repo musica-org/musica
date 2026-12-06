@@ -1,0 +1,61 @@
+{
+    "name": "material expressive",
+    "author": "Musica",
+    "description": "A theme based on Google's Material 3 Expressive",
+
+    "colors": {
+        "background": "#141218",
+        "surface": "#211f26",
+        "surfaceHigh": "#36343b",
+
+        "textPrimary": "#e6e0e9",
+        "textSecondary": "#cac4d0",
+        "textDisabled": "#6f6b75",
+
+        "accent": "#d0bcff",
+        "accentHover": "#dccbff",
+        "accentDisabled": "#4a4458",
+        "textOnAccent": "#381e72",
+
+        "icon": "#cac4d0",
+        "iconWindow": "#e6e0e9",
+        "iconActive": "#d0bcff",
+
+        "hover": "#e6e0e9",
+        "coverDim": "#000000",
+        "track": "#49454f",
+        "divider": "#49454f",
+
+        "field": "#36343b",
+        "fieldText": "#e6e0e9",
+        "fieldPlaceholder": "#938f99",
+        "fieldHighlight": "#4a4458",
+        "fieldIcon": "#cac4d0",
+
+        "button": "#4a4458",
+        "buttonHover": "#574f66",
+
+        "popupBorder": "#49454f",
+        "scrim": "#99000000",
+        "menuBorder": "#49454f",
+        "menuDivider": "#49454f",
+
+        "error": "#f2b8b5",
+        "errorText": "#f2b8b5",
+
+        "checkbox": "#d0bcff",
+        "checkmark": "#381e72",
+        "sliderActive": "#d0bcff",
+        "sliderInactive": "#4a4458",
+
+        "folder": "#efb8c8",
+        "folderAdd": "#633b48",
+        "folderMark": "#31111d"
+    },
+
+    "shapes": {
+        "windowRadius": 28,
+        "barRadius": 28,
+        "tabRadius": 30
+    }
+}

@@ -1,0 +1,33 @@
+{
+    "name": "oled",
+    "author": "Musica",
+    "description": "For OLED screens",
+    "extends": "dark",
+
+    "colors": {
+        "background": "#000000",
+        "surface": "#0c0c0c",
+        "surfaceHigh": "#1c1c1c",
+
+        "textSecondary": "#9a9a9a",
+
+        "track": "#3a3a3a",
+        "divider": "#2a2a2a",
+
+        "field": "#1c1c1c",
+        "fieldText": "#ffffff",
+        "fieldPlaceholder": "#7a7a7a",
+        "fieldHighlight": "#2e2e2e",
+        "fieldIcon": "#e7e0e8",
+
+        "button": "#1f1f1f",
+        "buttonHover": "#2b2b2b",
+
+        "popupBorder": "#262626",
+        "scrim": "#b3000000",
+        "menuBorder": "#2e2e2e",
+        "menuDivider": "#262626",
+
+        "folderAdd": "#4a4636"
+    }
+}

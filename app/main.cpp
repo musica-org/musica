@@ -6,6 +6,7 @@
 #include "library/Playlists.h"
 #include "app/Hotkeys.h"
 #include "app/Paths.h"
+#include "app/Themes.h"
 
 #include <QDirIterator>
 #include <QFont>
@@ -44,6 +45,15 @@ int main(int argc, char *argv[])
         QFontDatabase::addApplicationFont(fonts.next());
     QGuiApplication::setFont(QFont(QStringLiteral("Neutral Sans")));
 
+    // The look (ui/themes, plus the user's themes folder). Its font is also
+    // the default for Qt Quick Controls.
+    Themes themes;
+    const auto applyFont = [&themes] {
+        QGuiApplication::setFont(QFont(themes.values().value(QStringLiteral("fontFamily")).toString()));
+    };
+    applyFont();
+    QObject::connect(&themes, &Themes::valuesChanged, &app, applyFont);
+
     Library library;
     Player player;
     // Songs without ReplayGain tags play at the loudness the library measured.
@@ -63,7 +73,10 @@ int main(int argc, char *argv[])
     Hotkeys hotkeys;
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
+
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("icon"), new IconProvider(&themes)); // engine owns it
     // For the Settings element in Main.qml: without a location it would use the
     // OS-native store under an unknown organization.
     engine.rootContext()->setContextProperty(QStringLiteral("musicaSettingsFile"),

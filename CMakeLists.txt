@@ -39,6 +39,7 @@ qt_add_executable(musica
     app/main.cpp
     app/Hotkeys.h          app/Hotkeys.cpp
     app/Paths.h            app/Paths.cpp
+    app/Themes.h           app/Themes.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
     audio/Decoder.h        audio/Decoder.cpp
     audio/Loudness.h       audio/Loudness.cpp
@@ -128,6 +129,10 @@ qt_add_qml_module(musica
         ui/assets/icons/delete.svg
         ui/assets/icons/drag_indicator.svg
         ui/assets/icons/playlist_remove.svg
+        ui/themes/dark.json
+        ui/themes/light.json
+        ui/themes/oled.json
+        ui/themes/expressive.json
         ui/assets/fonts/NeutralSans_Regular.ttf
         ui/assets/fonts/NeutralSans_Meidum.ttf
         ui/assets/fonts/NeutralSans_Bold.ttf

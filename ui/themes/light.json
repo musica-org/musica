@@ -1,0 +1,55 @@
+{
+    "name": "light",
+    "author": "Musica",
+    "description": "Dark text on light grey, with a deeper purple",
+
+    "colors": {
+        "background": "#f4f4f6",
+        "surface": "#e6e5ea",
+        "surfaceHigh": "#d8d6de",
+
+        "textPrimary": "#1c1b1f",
+        "textSecondary": "#5f5d66",
+        "textDisabled": "#9d9ba3",
+
+        "accent": "#9a2ee6",
+        "accentHover": "#a947ee",
+        "accentDisabled": "#cfaaee",
+        "textOnAccent": "#ffffff",
+
+        "icon": "#3b3a40",
+        "iconWindow": "#1c1b1f",
+        "iconActive": "#9a2ee6",
+
+        "hover": "#000000",
+        "coverDim": "#000000",
+        "track": "#c8c6cf",
+        "divider": "#cac6d2",
+
+        "field": "#e2e0e8",
+        "fieldText": "#1c1b1f",
+        "fieldPlaceholder": "#7a7882",
+        "fieldHighlight": "#d0cdd8",
+        "fieldIcon": "#3b3a40",
+
+        "button": "#d8d6de",
+        "buttonHover": "#cbc8d3",
+
+        "popupBorder": "#d0ced6",
+        "scrim": "#66000000",
+        "menuBorder": "#c8c6cf",
+        "menuDivider": "#c8c6cf",
+
+        "error": "#c62828",
+        "errorText": "#b3261e",
+
+        "checkbox": "#9a2ee6",
+        "checkmark": "#ffffff",
+        "sliderActive": "#9a2ee6",
+        "sliderInactive": "#e5d4f5",
+
+        "folder": "#f2b400",
+        "folderAdd": "#aaa48e",
+        "folderMark": "#ffffff"
+    }
+}
