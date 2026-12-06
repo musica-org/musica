@@ -139,7 +139,7 @@ Flickable {
         label: "replaygain"
         Dropdown {
             id: rgBox
-            model: ["off", "track", "album"]
+            model: ["off", "track", "album", "global"]
             currentIndex: Player.replayGain
             onActivated: (index) => Player.replayGain = index
         }
@@ -156,8 +156,10 @@ Flickable {
                 if (Player.replayGain === 0)
                     return "off: every song plays at its own loudness"
                 if (!Player.hasTrack)
-                    return (Player.replayGain === 1 ? "every song at about the same loudness"
-                                                    : "albums keep their quiet and loud songs") + progress
+                    return ["", "every song at about the same loudness",
+                            "albums keep their quiet and loud songs",
+                            "album gain for albums played in order, track gain for the rest"][Player.replayGain]
+                           + progress
                 const g = Player.currentReplayGain
                 if (isNaN(g))
                     return (songsLeft > 0 ? "this song isn't measured yet" : "this song couldn't be measured") + progress
