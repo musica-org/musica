@@ -10,11 +10,15 @@ Rectangle {
 
     implicitHeight: Theme.titleBarHeight
     color: Theme.surface
-    topLeftRadius: root.window.visibility === Window.Maximized ? 0 : Theme.barRadius
+    // FullScreen too: that's what Qt reports after Win+Up (see Main.qml).
+    readonly property bool maximized: root.window.visibility === Window.Maximized
+                                      || root.window.visibility === Window.FullScreen
+
+    topLeftRadius: root.maximized ? 0 : Theme.barRadius
     topRightRadius: topLeftRadius
 
     function toggleMaximized() {
-        if (root.window.visibility === Window.Maximized)
+        if (root.maximized)
             root.window.showNormal()
         else
             root.window.showMaximized()

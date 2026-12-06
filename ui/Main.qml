@@ -15,7 +15,10 @@ Window {
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
 
+    // Win+Up on the frameless window makes Windows maximize it, but Qt reports
+    // that as FullScreen (only showMaximized() gives Maximized): count both.
     readonly property bool maximized: visibility === Window.Maximized
+                                      || visibility === Window.FullScreen
     property string page: "library"     // "library" | "album" | "playlist" | "options"
     property bool queueOpen: false
 
