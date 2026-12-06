@@ -22,8 +22,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - Library: indexed library (SQLite), rescanned at startup; watching folders
   for changes *(planned)*.
 - Playlists: `.m3u8` files in the playlists folder.
-- Integrations: in-app hotkeys; system-wide media keys, system tray, mini
-  player *(planned)*.
+- Integrations: in-app hotkeys, system tray (optional close to tray);
+  system-wide media keys *(planned)*.
 - Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
   tarball from `platform/linux/package.sh`); installers, AppImage, Flatpak
   *(planned)*.
@@ -43,7 +43,7 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
   model (`AlbumModel`), `.m3u8` playlists (`Playlists`)
 - `platform/` — per-OS bits: launcher entry and release tarball script
   (`linux/`), icons and resources (`windows/`, `macos/`), moving settings
-  from older builds (`LegacySettings`); media keys and tray will go here
+  from older builds (`LegacySettings`); media keys will go here
 
 ## Build and run
 ```sh
