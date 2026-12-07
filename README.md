@@ -179,9 +179,12 @@ Linux follows `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME` and `$XDG_CACHE_HOME`.
 | Show / hide the queue | `Q` |
 | Options | `Ctrl+,` |
 | Go back | `Esc` |
+| Refresh the library | `F5` |
 
 Every shortcut can be changed in Options › hotkeys. They work while Musica's
-window has focus; system-wide media keys are on the roadmap.
+window has focus. The keyboard's media keys (play/pause, next, previous) work
+anywhere, also with the window hidden in the tray: on Linux through MPRIS,
+on Windows through the system's media controls.
 
 ## Supported formats
 - **Audio:** mp3, flac, ogg/oga, opus, m4a, aac, wav, aif/aiff, wma, ape, wv,
@@ -199,8 +202,8 @@ window has focus; system-wide media keys are on the roadmap.
 - [x] Rebindable shortcuts
 - [x] Windows build
 - [x] Equalizer and ReplayGain
-- [ ] Watching folders for changes (today the library is rescanned at start)
-- [ ] System-wide media keys, system tray, mini player
+- [x] Watching folders for changes
+- [x] System-wide media keys (Linux, Windows) and system tray
 - [x] Themes
 - [ ] macOS build, installers and Linux packages
 

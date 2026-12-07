@@ -8,7 +8,7 @@ list is `TODO.md`.
 | Area | What works | Plan |
 |------|------------|------|
 | Window and library | Album grid and list views, album page, singles, empty state | `01-first-window.md`, `02-views-and-options.md` |
-| Library scanning | Scans folders into SQLite and reads tags and covers, including webm and mkv (Matroska attachment covers) | `01-first-window.md` |
+| Library scanning | Scans folders into SQLite at startup, when they change, and on F5, and reads tags and covers, including webm and mkv (Matroska attachment covers) | `01-first-window.md` |
 | Playback | FFmpeg decoding, `QAudioSink` output, play / pause / seek, elapsed and remaining time beside the progress bar | `01-first-window.md` |
 | Queue | Queue panel, play next, add to queue, jump, remove, clear, right-click menu, "show metadata" popup | `03-queue.md` |
 | Audio options | Gapless playback, crossfade, global volume, output device | `05-audio-options.md` |
@@ -19,6 +19,8 @@ list is `TODO.md`.
 | Options | General, files, audio, hotkeys, themes and credits tabs | `02-views-and-options.md` |
 | Themes | JSON themes: four built-in (dark, light, OLED, Material Expressive) and the user's own, every colour and icon themed, own fonts and icons | `docs/themes.md` |
 | System tray | Tray icon with the current song, previous / play / next, show or hide the window, quit; optional close to tray | `09-tray.md` |
+| Media keys | The keyboard's media keys and the desktop's now-playing controls, with the window in the background or hidden: MPRIS on Linux, System Media Transport Controls on Windows | `10-media-keys.md` |
+| Watching folders | The library's folders are watched; new, removed and renamed songs and folders show up a moment later; F5 rescans by hand | `11-watching-folders.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
@@ -30,8 +32,7 @@ list is `TODO.md`.
   Linux tarball.
 
 ## Not started
-- **Library:** watching folders for changes (today the library is scanned, not watched)
-- **Integrations:** system-wide media keys
+- **Integrations:** media keys on macOS (there is no macOS build yet)
 - **Options:** plugins and updates tabs
 - **Translations:** UI strings through `qsTr()`, one file per language
 - **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing

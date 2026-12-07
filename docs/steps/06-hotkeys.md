@@ -25,6 +25,7 @@ shortcut, "reset all" in the `#595959` popup-button style.
 | show / hide queue | Q |
 | options | Ctrl+, |
 | go back | Esc |
+| refresh the library | F5 |
 
-These work while the Musica window has focus. System-wide media keys belong to
-the platform integration step (`platform/`).
+These work while the Musica window has focus. System-wide media keys are
+separate: `10-media-keys.md`.

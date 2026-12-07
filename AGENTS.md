@@ -19,11 +19,11 @@ UI source of truth: Figma — https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLw
 Done unless marked *(planned)*; `docs/progress.md` has the details.
 - Playback: gapless, crossfade, 10-band equalizer, ReplayGain (tags, or
   loudness measured in the background), shuffle, repeat.
-- Library: indexed library (SQLite), rescanned at startup; watching folders
-  for changes *(planned)*.
+- Library: indexed library (SQLite), rescanned at startup, when a watched
+  folder changes, and on F5.
 - Playlists: `.m3u8` files in the playlists folder.
-- Integrations: in-app hotkeys, system tray (optional close to tray);
-  system-wide media keys *(planned)*.
+- Integrations: in-app hotkeys, system tray (optional close to tray),
+  system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
 - Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
   tarball from `platform/linux/package.sh`); installers, AppImage, Flatpak
   *(planned)*.
@@ -43,7 +43,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
   model (`AlbumModel`), `.m3u8` playlists (`Playlists`)
 - `platform/` — per-OS bits: launcher entry and release tarball script
   (`linux/`), icons and resources (`windows/`, `macos/`), moving settings
-  from older builds (`LegacySettings`); media keys will go here
+  from older builds (`LegacySettings`), media keys (`MediaKeys`: one
+  implementation per OS, `MediaKeys.cpp` is the stub for the rest)
 
 ## Build and run
 ```sh

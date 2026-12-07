@@ -49,7 +49,13 @@
 - [x] Fix the launcher's "could not find the program musica" error
       (`Exec=musica` isn't found when `~/.local/bin` isn't on the desktop's PATH)
 - [x] Shuffle / repeat
-- [ ] Media keys (system-wide)
+- [x] Media keys (system-wide): MPRIS on Linux, SMTC on Windows
+      (`docs/steps/10-media-keys.md`)
+- [ ] Media keys: try them on Windows (keyboard keys, the volume flyout's
+      media panel with the cover, with the window hidden in the tray)
+- [ ] Media keys on macOS, once there is a macOS build
+- [x] Watching folders, and F5 to refresh the library
+      (`docs/steps/11-watching-folders.md`)
 - [x] System tray: icon with the current song, previous / play / next,
       show or hide, quit; "close to tray" in Options › general, off by default
       (`docs/steps/09-tray.md`)
