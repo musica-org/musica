@@ -1,9 +1,11 @@
 #pragma once
 
 #include <QAbstractItemModel>
+#include <QFileSystemWatcher>
 #include <QFutureWatcher>
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -13,6 +15,8 @@
 class AlbumModel;
 
 /// QML-facing library: watched folders, background scanning, album browsing.
+/// The folders are watched while Musica runs: adding, removing or changing
+/// songs in them rescans the library a moment later.
 class Library : public QObject
 {
     Q_OBJECT
@@ -35,12 +39,14 @@ public:
     QStringList folders() const { return m_folders; }
     QString albumsFolder() const { return m_albumsFolder; }
     QString playlistsFolder() const;
-    bool isScanning() const { return m_watcher.isRunning(); }
+    bool isScanning() const { return m_scanner.isRunning(); }
     int loudnessLeft() const { return m_loudnessLeft; }
 
     Q_INVOKABLE void addFolder(const QUrl &folder);
     Q_INVOKABLE void removeFolder(const QString &path);
     Q_INVOKABLE void setAlbumsFolder(const QUrl &folder);
+    /// Scans the folders again, picking up new, changed and removed songs
+    /// (the F5 hotkey; also runs by itself when a watched folder changes).
     Q_INVOKABLE void rescan();
     /// Returns [{ path, title, artist, album }] in disc/track order, ready for Player.playTracks().
     Q_INVOKABLE QVariantList tracksForAlbum(const QString &albumKey) const;
@@ -61,11 +67,19 @@ private:
     QStringList scanRoots() const;
     /// Measures the songs that need it, in the background, after a scan.
     void startMeasuring();
+    /// Watches exactly `dirs` (every folder the last scan went through).
+    void watchFolders(const QStringList &dirs);
 
     AlbumModel *m_albums;
     QStringList m_folders;
     QString m_albumsFolder;
-    QFutureWatcher<void> m_watcher;
+    /// The running scan; its result is every folder it went through.
+    QFutureWatcher<QStringList> m_scanner;
+    /// The library's folders and all their subfolders (QFileSystemWatcher
+    /// doesn't look into subfolders by itself).
+    QFileSystemWatcher m_folderWatcher;
+    /// Waits for changes to settle (a copy in progress) before rescanning.
+    QTimer m_changeDelay;
     bool m_rescanQueued = false;
     QFutureWatcher<void> m_meter;
     std::atomic<bool> m_stopMeasuring{false};

@@ -215,13 +215,27 @@ void measureLoudness(const std::atomic<bool> *cancel, const std::function<void(i
     left(0);
 }
 
-void scanFolders(const QStringList &folders)
+// Scans `folders` and returns them with all their subfolders, to watch;
+// `skip` (the playlists folder) is left out of that list.
+QStringList scanFolders(const QStringList &folders, const QString &skip)
 {
     // Pool threads vary between runs, and a connection may only be used from
     // the thread that created it, so make a fresh one per scan.
     const QString name = QStringLiteral("scanner");
     scanInto(Database::open(name), folders);
     QSqlDatabase::removeDatabase(name);
+
+    QStringList dirs;
+    for (const QString &folder : folders) {
+        dirs.append(folder);
+        QDirIterator it(folder, QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString dir = it.next();
+            if (skip.isEmpty() || !(dir == skip || dir.startsWith(skip + QLatin1Char('/'))))
+                dirs.append(dir);
+        }
+    }
+    return dirs;
 }
 
 } // namespace
@@ -248,7 +262,16 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
     loadFolders();
     m_albums->reload();
 
-    connect(&m_watcher, &QFutureWatcher<void>::finished, this, [this] {
+    // Changes come in bursts (a copy writes many files): rescan once they
+    // have stopped for a moment.
+    m_changeDelay.setSingleShot(true);
+    m_changeDelay.setInterval(2000);
+    connect(&m_changeDelay, &QTimer::timeout, this, &Library::rescan);
+    connect(&m_folderWatcher, &QFileSystemWatcher::directoryChanged, &m_changeDelay,
+            qOverload<>(&QTimer::start));
+
+    connect(&m_scanner, &QFutureWatcher<QStringList>::finished, this, [this] {
+        watchFolders(m_scanner.result());
         m_albums->reload();
         emit scanningChanged();
         if (m_rescanQueued) {
@@ -272,7 +295,7 @@ Library::~Library()
 {
     m_stopMeasuring = true;
     m_meter.waitForFinished();
-    m_watcher.waitForFinished();
+    m_scanner.waitForFinished();
 }
 
 QAbstractItemModel *Library::albums() const
@@ -358,15 +381,34 @@ void Library::setAlbumsFolder(const QUrl &folder)
 
 void Library::rescan()
 {
-    if (m_watcher.isRunning() || m_meter.isRunning()) {
+    if (m_scanner.isRunning() || m_meter.isRunning()) {
         // After the scan; or once the measuring stops, which it does now
         // (the songs it hasn't reached may be gone after the scan).
         m_rescanQueued = true;
         m_stopMeasuring = true;
         return;
     }
-    m_watcher.setFuture(QtConcurrent::run(scanFolders, scanRoots()));
+    m_changeDelay.stop(); // this scan covers what it was waiting for
+    m_scanner.setFuture(QtConcurrent::run(scanFolders, scanRoots(), playlistsFolder()));
     emit scanningChanged();
+}
+
+void Library::watchFolders(const QStringList &dirs)
+{
+    const QStringList watched = m_folderWatcher.directories();
+    const QSet<QString> wanted(dirs.cbegin(), dirs.cend());
+    const QSet<QString> current(watched.cbegin(), watched.cend());
+    QStringList gone, added;
+    for (const QString &d : watched)
+        if (!wanted.contains(d))
+            gone.append(d);
+    for (const QString &d : dirs)
+        if (!current.contains(d))
+            added.append(d);
+    if (!gone.isEmpty())
+        m_folderWatcher.removePaths(gone);
+    if (!added.isEmpty())
+        m_folderWatcher.addPaths(added);
 }
 
 void Library::startMeasuring()
