@@ -43,7 +43,8 @@
 - [x] Drop Qt Multimedia's own FFmpeg from the deploy (`ffmpegmediaplugin.dll`,
       avcodec-61, avformat-61, avutil-59, swresample-5, swscale-8; avutil-61 is
       ours): playback fine on `windowsmediaplugin`, 169 -> 150 MB (2026-12-06)
-- [ ] Windows-specific bits still to do: media keys, tray, installer
+- [ ] Try the tray and media keys on Windows (both built, untried there)
+- [ ] Windows installer
 
 ### Still waiting from earlier
 - [x] Fix the launcher's "could not find the program musica" error
