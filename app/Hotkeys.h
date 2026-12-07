@@ -8,7 +8,7 @@
 /// sequence that the user can change; changes are saved in QSettings
 /// ("hotkeys/<id>"). Sequences are stored as QKeySequence portable text.
 /// These are in-app shortcuts (the window has focus); system-wide media keys
-/// are a separate, platform-specific step.
+/// are platform-specific (platform/MediaKeys.h).
 class Hotkeys : public QObject
 {
     Q_OBJECT

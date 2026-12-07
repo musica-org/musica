@@ -444,6 +444,13 @@ Window {
     }
     Hotkey { action: "options"; onActivated: window.openOptions(0) }
     Hotkey {
+        action: "refresh"
+        onActivated: {
+            Library.rescan()
+            toast.show("refreshing the library")
+        }
+    }
+    Hotkey {
         action: "goBack"
         enabled: !Hotkeys.recording && sequence !== "" && window.page !== "library"
         onActivated: window.page = "library"

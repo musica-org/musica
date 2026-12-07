@@ -23,6 +23,7 @@ const QList<Hotkeys::Action> &Hotkeys::actionList()
         {"queue", "show / hide queue", "Q"},
         {"options", "options", "Ctrl+,"},
         {"goBack", "go back", "Esc"},
+        {"refresh", "refresh the library", "F5"},
     };
     return list;
 }
