@@ -7,6 +7,7 @@
 #include "app/Hotkeys.h"
 #include "app/Paths.h"
 #include "app/Themes.h"
+#include "platform/MediaKeys.h"
 
 #include <QDirIterator>
 #include <QFont>
@@ -16,6 +17,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QUrl>
+#include <QWindow>
 #include <QQmlEngine>
 
 extern "C" {
@@ -86,6 +88,9 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
     engine.loadFromModule("Musica", "Main");
+
+    // System-wide media keys and the desktop's now-playing controls.
+    MediaKeys mediaKeys(&player, qobject_cast<QWindow *>(engine.rootObjects().value(0)));
 
     return app.exec();
 }

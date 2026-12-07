@@ -7,6 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg Widgets)
+if(UNIX AND NOT APPLE)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS DBus) # media keys (MPRIS)
+endif()
 qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0004 NEW)
 
@@ -41,6 +44,7 @@ qt_add_executable(musica
     app/Paths.h            app/Paths.cpp
     app/Themes.h           app/Themes.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
+    platform/MediaKeys.h
     audio/Decoder.h        audio/Decoder.cpp
     audio/Loudness.h       audio/Loudness.cpp
     audio/AudioEngine.h    audio/AudioEngine.cpp
@@ -155,6 +159,18 @@ target_link_libraries(musica PRIVATE
     Qt6::Widgets
     musica_ffmpeg
 )
+
+# Media keys (platform/MediaKeys.h): one implementation per OS.
+if(WIN32)
+    # System Media Transport Controls through C++/WinRT (Windows SDK headers).
+    target_sources(musica PRIVATE platform/windows/MediaKeys.cpp)
+    target_link_libraries(musica PRIVATE windowsapp)
+elseif(APPLE)
+    target_sources(musica PRIVATE platform/MediaKeys.cpp)
+else()
+    target_sources(musica PRIVATE platform/linux/MediaKeys.cpp)
+    target_link_libraries(musica PRIVATE Qt6::DBus)
+endif()
 
 if(MSVC)
     # Sources are UTF-8 (string literals like "←" and "“"); without this MSVC
