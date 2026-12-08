@@ -3,13 +3,16 @@ import QtQuick.Controls.Basic
 
 // A question with up to three answers, in the Figma notification style
 // (Frame 12): accent title bar, 12–16px message, #595959 pill buttons with
-// the last one highlighted. `chosen(index)` reports the button.
+// the last one highlighted. `chosen(index)` reports the button. With `alert`
+// it is one of the Figma's error notes ("oops!", "missing files!"): red
+// title bar and no highlighted button.
 Popup {
     id: root
 
     property string title
     property string message
     property var buttons: [qsTr("cancel"), qsTr("ok")]
+    property bool alert: false
     signal chosen(int index)
 
     parent: Overlay.overlay
@@ -33,7 +36,7 @@ Popup {
         Rectangle {
             width: parent.width
             height: Theme.get("Popup.titleBarHeight", 39)
-            color: Theme.accent
+            color: root.alert ? Theme.error : Theme.accent
             topLeftRadius: Theme.popupRadius
             topRightRadius: Theme.popupRadius
             Text {
@@ -67,7 +70,7 @@ Popup {
                     id: pill
                     required property string modelData
                     required property int index
-                    readonly property bool primary: index === root.buttons.length - 1
+                    readonly property bool primary: !root.alert && index === root.buttons.length - 1
                     width: (buttonRow.width - 2 * (root.buttons.length - 1)) / root.buttons.length
                     height: Theme.buttonHeight
                     radius: Theme.buttonRadius

@@ -407,6 +407,22 @@ Window {
             }
         }
 
+        // A plugin stopped by an error (Figma: Frame 12, "oops!"). The details
+        // are in the log and under the plugin in Options › plugins.
+        ConfirmPopup {
+            id: pluginCrashPopup
+            alert: true
+            title: qsTr("oops!")
+            buttons: [qsTr("ok")]
+            Connections {
+                target: Plugins
+                function onCrashed(name, message) {
+                    pluginCrashPopup.message = qsTr("%1 encountered an error and crashed!").arg(name)
+                    pluginCrashPopup.open()
+                }
+            }
+        }
+
         // "added to queue" pill (style of the Figma notification pills, Frame 13).
         Rectangle {
             id: toast
@@ -437,6 +453,11 @@ Window {
                     toast.show(count === 1 ? qsTr("added 1 song to “%1”").arg(name)
                                           : qsTr("added %1 songs to “%2”").arg(count).arg(name))
                 }
+                function onFailed(message) { toast.show(message) }
+            }
+            Connections {
+                target: Plugins
+                function onInstalled(name) { toast.show(qsTr("installed “%1”: turn it on below").arg(name)) }
                 function onFailed(message) { toast.show(message) }
             }
             Connections {
