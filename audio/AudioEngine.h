@@ -29,6 +29,8 @@ class PcmStream;
 /// - ReplayGain: each song is scaled by its own gain while mixing, so it also
 ///   holds during a crossfade.
 /// - Equalizer: 10 peaking filters on the mixed output.
+/// - Effects (plugins' audio effects): run on the decoder thread, on each
+///   song's blocks as they are decoded, before they are buffered.
 /// - Everything is decoded to interleaved stereo float at the device rate, and
 ///   converted to 16-bit at the very end if the device needs it.
 class AudioEngine : public QObject
@@ -73,6 +75,15 @@ public:
     /// `gainsDb`: one per band, -12..12. Off, or all 0, skips the filters.
     void setEqualizer(bool enabled, const std::array<float, kEqBands> &gainsDb);
 
+    /// An audio effect: changes `frames` frames of interleaved stereo float at
+    /// `rate` in place. `stream` is the same for the blocks of one song played
+    /// on from one point, and changes for another song or after a seek (for
+    /// effects that keep state, like filters). Runs on the decoder thread.
+    using Effect = std::function<void(float *interleaved, qsizetype frames, int rate, quint64 stream)>;
+    /// The effects, in order. Heard after what is already decoded ahead
+    /// (about a second).
+    void setEffects(const QList<Effect> &effects);
+
     bool isPlaying() const { return m_playing; }
     qint64 positionMs() const;
     qint64 durationMs() const;
@@ -105,6 +116,9 @@ private:
         float gain = 1.0f;         ///< linear ReplayGain factor
         double gainDb = NAN;       ///< the same in dB; NaN = none applied
         bool inAlbum = false;      ///< played as part of its album (ReplayGainGlobal)
+        // Decoder thread only: the Effect stream id, and the epoch it's for.
+        quint64 stream = 0;
+        quint64 streamEpoch = ~quint64(0);
         qsizetype bufferedFrames() const { return (buffer.size() - readOffset) / qsizetype(sizeof(float) * 2); }
         void reset()
         {
@@ -185,6 +199,11 @@ private:
 
     // Audio thread only
     Equalizer m_eq;
+
+    std::mutex m_effectsMutex;
+    QList<Effect> m_effects; ///< guarded by m_effectsMutex
+    // Decoder thread only
+    quint64 m_streams = 0; ///< last Effect stream id given out
 
     bool m_playing = false;
     bool m_loaded = false;

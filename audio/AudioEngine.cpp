@@ -464,6 +464,23 @@ void AudioEngine::decodeLoop()
         lock.unlock();
         chunk.clear();
         const bool more = slot->decoder.decodeNext(chunk);
+        if (!chunk.isEmpty()) {
+            QList<Effect> effects;
+            {
+                std::lock_guard effectsLock(m_effectsMutex);
+                effects = m_effects;
+            }
+            if (!effects.isEmpty()) {
+                if (slot->streamEpoch != epoch) {
+                    slot->stream = ++m_streams;
+                    slot->streamEpoch = epoch;
+                }
+                auto *samples = reinterpret_cast<float *>(chunk.data());
+                const qsizetype frames = chunk.size() / kFloatFrame;
+                for (const Effect &effect : std::as_const(effects))
+                    effect(samples, frames, rate, slot->stream);
+            }
+        }
         lock.lock();
 
         if (m_quit || slot->epoch != epoch)
@@ -593,4 +610,10 @@ qint64 AudioEngine::readPcm(char *data, qint64 maxSize)
         std::memcpy(data, out.data(), out.size() * sizeof(float));
     }
     return frames * m_bytesPerFrame;
+}
+
+void AudioEngine::setEffects(const QList<Effect> &effects)
+{
+    std::lock_guard lock(m_effectsMutex);
+    m_effects = effects;
 }

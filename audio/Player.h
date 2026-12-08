@@ -73,6 +73,8 @@ public:
 
     bool isPlaying() const;
     bool hasTrack() const { return m_index >= 0; }
+    /// The audio output (for Plugins: audio effects).
+    AudioEngine *engine() const { return m_engine; }
     QString title() const;
     QString artist() const;
     QString album() const;
