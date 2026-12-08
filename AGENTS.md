@@ -24,9 +24,9 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - Playlists: `.m3u8` files in the playlists folder.
 - First run: a setup for new installs (folders, close to tray, hotkeys).
 - Plugins: Lua plugins installed by dropping their folder in, sandboxed,
-  with player control, HTTP, settings, panels and widgets; built-in Lyrics
-  plugin *(planned: library and audio effects APIs;
-  `docs/steps/13-plugins.md`)*.
+  with player control, HTTP, settings, panels and widgets, the library
+  (tags, covers, playlists) and audio effects; built-in Lyrics plugin
+  (`docs/plugins.md`).
 - Integrations: in-app hotkeys, system tray (optional close to tray),
   system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
 - Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
@@ -37,7 +37,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
   settings paths (`Paths`), in-app hotkeys (`Hotkeys`), JSON themes and the
   recoloured icons (`Themes`), Lua plugins (`Plugins`, with their sandbox
-  and API in `PluginsApi.cpp`; `docs/plugins.md`)
+  and API in `PluginsApi.cpp`, audio effects in `PluginEffects.cpp`;
+  `docs/plugins.md`)
 - `ui/` — QML views and components (match Figma); `Theme.qml` exposes the
   current theme's colours, fonts and sizes, `themes/` holds the built-in
   themes (format: `docs/themes.md`)

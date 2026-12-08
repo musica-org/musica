@@ -196,6 +196,21 @@ blocks before they are buffered:
 - An error, or an effect that can't keep up (a block taking longer than it
   plays), stops it with the "oops!" popup; the song keeps playing without
   it.
+- Built in step 5 (`app/PluginEffects.cpp`): `AudioEngine::setEffects()`
+  takes plain functions (`audio/` knows nothing of Lua), copied under their
+  own mutex for each decoded block, which they change in place before it's
+  buffered. Each effect is a `shared_ptr` held by the plugin and the engine,
+  so turning a plugin off mid-block is safe: the state closes when the
+  decoder thread lets go of it.
+- The effect's state has no `pcall` (it could catch the deadline), `load`,
+  `require`, `collectgarbage` or `os`; 16 MB. A block may take its own
+  length (at least 100 ms, for the scheduler and the garbage collector), and
+  over two seconds of audio at most 80% of the time. Samples are clamped to
+  ±8 and non-numbers become 0.
+- `block.song` (an id per slot and epoch) lets filters keep a state per
+  song: the next song's blocks come in between during preloading.
+- Effects run before ReplayGain, crossfade and the equalizer (the plan's
+  order). Test plugin: a bass boost (low shelf, with headroom).
 
 ## Options › plugins
 Laid out like Options › themes:

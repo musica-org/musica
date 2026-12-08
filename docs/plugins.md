@@ -5,8 +5,8 @@ Plugins add features to Musica. They are written in [Lua](https://www.lua.org)
 besides the plugin's folder.
 
 This page is for people writing plugins. It covers what the plugin API can
-do today; it grows with each step of `docs/steps/13-plugins.md` (audio effects
-are coming).
+do today; it grows with each step of `docs/steps/13-plugins.md` (see
+`docs/steps/13-plugins.md`).
 
 ## Installing a plugin
 
@@ -44,6 +44,7 @@ plugin already uses the id").
 hello/
   plugin.json     what the plugin is (required)
   main.lua        runs when the plugin is turned on (required)
+  effect.lua      an audio effect (optional, needs "audio"; see Audio effects)
   icon.png        shown in Options › plugins (optional, square)
   lib/util.lua    your other files, loaded with require("lib.util")
 ```
@@ -68,7 +69,7 @@ hello/
 | `id` | optional | Letters, digits, `.`, `-` and `_`. Defaults to the folder name. Your settings are stored under it, so keep it the same across versions. |
 | `name` | optional | Defaults to the folder name. |
 | `version`, `author`, `description` | optional | Shown in Options › plugins. |
-| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). `network` (`musica.http`) and `library` (covers, tags and playlists, in `musica.library`) have APIs so far; using an API without its permission is an error. |
+| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). Using an API without its permission is an error. |
 
 ## What a plugin can use
 
@@ -252,6 +253,40 @@ you set your own. Turning the plugin off cancels them.
 | `musica.json.encode(value)` | A string, number, boolean or table (lists, or tables with string keys) as JSON text. |
 | `musica.json.decode(text)` | The value, or `nil` and a message when `text` isn't JSON. JSON `null` becomes `nil`. |
 
+### Audio effects (permission `audio`)
+An `effect.lua` next to `main.lua` changes the sound. It returns a function
+that Musica calls with each block of music as it's decoded:
+
+```lua
+-- effect.lua: half as loud, unless main.lua says otherwise
+return function(block, params)
+    local gain = params.gain or 0.5
+    for i = 1, block.frames * 2 do
+        block[i] = block[i] * gain
+    end
+end
+```
+
+- `block[1]`, `block[2]`, … are the samples, left and right taking turns
+  (`block[1]` left, `block[2]` right, `block[3]` left…), as numbers around
+  -1 to 1; change them in place. `block.frames` is how many of each,
+  `block.rate` the sample rate (Hz), and `block.song` a number that changes
+  for another song or after a seek: keep a filter's state per `block.song`,
+  since the next song is decoded ahead in between the current one's blocks.
+- `params` holds what `main.lua` set with `musica.audio.set(key, value)`
+  (numbers, booleans and strings; `nil` removes one); `musica.audio.get(key)`
+  reads it back.
+- Effects of several plugins run one after the other, in the order of
+  Options › plugins, before ReplayGain, crossfade, the equalizer and the
+  volume.
+- Music is decoded about a second ahead, so a change to `params` is heard
+  after that second.
+
+`effect.lua` runs apart from `main.lua`, on Musica's audio thread, so it has
+no `musica` API (only `print`), no `require`, `load`, `pcall` or `os`, and
+16 MB of memory. It shares nothing with `main.lua` except `params`. Samples
+that aren't numbers become silence, and they're kept within ±8.
+
 ### Example
 
 ```lua
@@ -282,7 +317,11 @@ when:
 - it raises an error that nothing catches (in `main.lua`, a timer, an event…);
 - a single call into it (running `main.lua`, one timer tick, one event) takes
   more than **1 second**. Catching that error with `pcall` doesn't help;
-- it uses more than **64 MB** of memory.
+- it uses more than **64 MB** of memory;
+- its `effect.lua` errors, uses more than 16 MB, or can't keep up with the
+  music: a block may take as long as it plays (and at least 0.1 s), and
+  over two seconds of music the effect may take 80% of the time. The song
+  plays on without it.
 
 The error is shown under the plugin in Options › plugins, and the full
 message with its stack trace is in the log. Fix it and turn the plugin on
