@@ -65,7 +65,7 @@ render = function()
 
   if synced then
     show("previous", setting("previous", false) and current > 1 and lineText(current - 1) or nil)
-    show("current", current > 0 and lineText(current) or "…",
+    show("current", current > 0 and lineText(current) or "...",
          { style = setting("size", "heading"), accent = setting("highlight", true) })
     local after = setting("after", 1)
     for i = 1, MAX_AFTER do
@@ -123,7 +123,7 @@ local function load(track)
     status = "this song has no title or artist tag"
     return render()
   end
-  status = "looking up lyrics…"
+  status = "looking up lyrics..."
   render()
 
   local url = "https://lrclib.net/api/get?track_name=" .. encode(track.title)
