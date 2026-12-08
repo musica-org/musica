@@ -9,7 +9,7 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-414 keys.
+430 keys.
 
 ## Field
 
@@ -32,15 +32,15 @@ an id; the "Where" column shows which.
 |---|---|---|
 | `Header.backButtonSize` | 75 | `AlbumPage.qml:47` `size: 75`<br>`OptionsPage.qml:19` `size: 75`<br>`PlaylistPage.qml:92` `size: 75` |
 | `Header.backButtonY` | 14 | `AlbumPage.qml:46` `y: 14`<br>`OptionsPage.qml:18` `y: 14`<br>`PlaylistPage.qml:91` `y: 14` |
-| `Header.headingHeight` | 102 | `Main.qml:187` `height: 102`<br>`OptionsPage.qml:26` `height: 102` |
+| `Header.headingHeight` | 102 | `Main.qml:195` `height: 102`<br>`OptionsPage.qml:26` `height: 102` |
 
 ## Library
 
 | Key | Default | Where |
 |---|---|---|
-| `Library.gridSideMargin` | 120 | `Main.qml:243` `anchors.leftMargin: 120`<br>`Main.qml:244` `anchors.rightMargin: 120`<br>`Main.qml:255` `anchors.leftMargin: 120` … |
-| `Library.gridTopMargin` | 41 | `Main.qml:239` `anchors.topMargin: 41`<br>`Main.qml:251` `anchors.topMargin: 41` |
-| `Library.listTopMargin` | 62 | `Main.qml:264` `anchors.topMargin: 62`<br>`Main.qml:275` `anchors.topMargin: 62` |
+| `Library.gridSideMargin` | 120 | `Main.qml:251` `anchors.leftMargin: 120`<br>`Main.qml:252` `anchors.rightMargin: 120`<br>`Main.qml:263` `anchors.leftMargin: 120` … |
+| `Library.gridTopMargin` | 41 | `Main.qml:247` `anchors.topMargin: 41`<br>`Main.qml:259` `anchors.topMargin: 41` |
+| `Library.listTopMargin` | 62 | `Main.qml:272` `anchors.topMargin: 62`<br>`Main.qml:283` `anchors.topMargin: 62` |
 
 ## List
 
@@ -60,8 +60,8 @@ an id; the "Where" column shows which.
 | Key | Default | Where |
 |---|---|---|
 | `Menu.dividerHeight` | 1 | `PlaylistMenu.qml:68` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:89` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:101` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }` |
-| `Menu.padding` | 8 | `PlaylistMenu.qml:42` `topPadding: 8`<br>`PlaylistMenu.qml:43` `bottomPadding: 8`<br>`PlaylistPage.qml:271` `topPadding: 8` … |
-| `Menu.width` | 220 | `PlaylistPage.qml:274` `implicitWidth: 220`<br>`PlaylistPage.qml:312` `implicitWidth: 220`<br>`TrackMenu.qml:47` `implicitWidth: 220` |
+| `Menu.padding` | 8 | `PlayerBar.qml:364` `topPadding: 8`<br>`PlayerBar.qml:365` `bottomPadding: 8`<br>`PlaylistMenu.qml:42` `topPadding: 8` … |
+| `Menu.width` | 220 | `PlayerBar.qml:367` `implicitWidth: 220`<br>`PlaylistPage.qml:274` `implicitWidth: 220`<br>`PlaylistPage.qml:312` `implicitWidth: 220` … |
 
 ## OptionRow
 
@@ -193,26 +193,26 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `Main.albumPage.rightInset` | 12 | `Main.qml:319` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
-| `Main.divider.height` | 1 | `Main.qml:164` `height: 1` |
-| `Main.emptyState.spacing` | 6 | `Main.qml:288` `spacing: 6` |
-| `Main.emptyState.verticalCenterOffset` | 30 | `Main.qml:286` `anchors.verticalCenterOffset: 30` |
-| `Main.libraryPage.Text.fontSize` | 13 | `Main.qml:233` `font.pixelSize: 13` |
-| `Main.libraryPage.Text.rightMargin` | 48 | `Main.qml:227` `anchors.rightMargin: 48` |
-| `Main.libraryPage.Text.y` | 80 | `Main.qml:228` `y: 80` |
-| `Main.newPlaylist.rightMargin` | 24 | `Main.qml:218` `anchors.rightMargin: 24` |
-| `Main.newPlaylist.size` | 39 | `Main.qml:215` `size: 39` |
-| `Main.newPlaylist.y` | 30 | `Main.qml:216` `y: 30` |
-| `Main.playlistPage.rightInset` | 12 | `Main.qml:331` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
-| `Main.queuePanel.y` | 101 | `Main.qml:391` `y: divider.y + divider.height + 101` |
-| `Main.toast.bottomMargin` | 16 | `Main.qml:432` `anchors.bottomMargin: 16` |
-| `Main.toast.duration` | 180 ms | `Main.qml:447` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
-| `Main.toast.height` | 40 | `Main.qml:434` `height: 40` |
-| `Main.toast.width` | 48 | `Main.qml:433` `width: toastText.implicitWidth + 48` |
-| `Main.viewToggle.rightMargin` | 48 | `Main.qml:201` `anchors.rightMargin: 48` |
-| `Main.viewToggle.size` | 39 | `Main.qml:198` `size: 39` |
-| `Main.viewToggle.y` | 30 | `Main.qml:199` `y: 30` |
-| `Main.window.grip` | 6 | `Main.qml:539` `readonly property int grip: 6` |
+| `Main.albumPage.rightInset` | 12 | `Main.qml:327` `rightInset: window.sidePanel ? window.sidePanel.width - 12 : 0` |
+| `Main.divider.height` | 1 | `Main.qml:172` `height: 1` |
+| `Main.emptyState.spacing` | 6 | `Main.qml:296` `spacing: 6` |
+| `Main.emptyState.verticalCenterOffset` | 30 | `Main.qml:294` `anchors.verticalCenterOffset: 30` |
+| `Main.libraryPage.Text.fontSize` | 13 | `Main.qml:241` `font.pixelSize: 13` |
+| `Main.libraryPage.Text.rightMargin` | 48 | `Main.qml:235` `anchors.rightMargin: 48` |
+| `Main.libraryPage.Text.y` | 80 | `Main.qml:236` `y: 80` |
+| `Main.newPlaylist.rightMargin` | 24 | `Main.qml:226` `anchors.rightMargin: 24` |
+| `Main.newPlaylist.size` | 39 | `Main.qml:223` `size: 39` |
+| `Main.newPlaylist.y` | 30 | `Main.qml:224` `y: 30` |
+| `Main.playlistPage.rightInset` | 12 | `Main.qml:339` `rightInset: window.sidePanel ? window.sidePanel.width - 12 : 0` |
+| `Main.queuePanel.y` | 101 | `Main.qml:399` `y: divider.y + divider.height + 101` |
+| `Main.toast.bottomMargin` | 16 | `Main.qml:449` `anchors.bottomMargin: 16` |
+| `Main.toast.duration` | 180 ms | `Main.qml:464` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
+| `Main.toast.height` | 40 | `Main.qml:451` `height: 40` |
+| `Main.toast.width` | 48 | `Main.qml:450` `width: toastText.implicitWidth + 48` |
+| `Main.viewToggle.rightMargin` | 48 | `Main.qml:209` `anchors.rightMargin: 48` |
+| `Main.viewToggle.size` | 39 | `Main.qml:206` `size: 39` |
+| `Main.viewToggle.y` | 30 | `Main.qml:207` `y: 30` |
+| `Main.window.grip` | 6 | `Main.qml:558` `readonly property int grip: 6` |
 | `Main.window.height` | 1024 | `Main.qml:11` `height: Math.min(1024, Screen.desktopAvailableHeight * 0.9)` |
 | `Main.window.minimumHeight` | 600 | `Main.qml:13` `minimumHeight: 600` |
 | `Main.window.minimumWidth` | 900 | `Main.qml:12` `minimumWidth: 900` |
@@ -315,7 +315,7 @@ an id; the "Where" column shows which.
 | `OptionSlider.activeTrack.topRightRadius` | 2 | `OptionSlider.qml:32` `topRightRadius: 2; bottomRightRadius: 2` |
 | `OptionSlider.activeTrack.width` | 6 | `OptionSlider.qml:27` `width: Math.max(0, root.handleX - 6)` |
 | `OptionSlider.implicitHeight` | 44 | `OptionSlider.qml:15` `implicitHeight: 44` |
-| `OptionSlider.implicitWidth` | 344 | `OptionSlider.qml:14` `implicitWidth: 344` |
+| `OptionSlider.implicitWidth` | 344 | `OptionSlider.qml:14` `implicitWidth: 344`<br>`PluginUi.qml:199` `width: Math.min(root.width, 344)` |
 | `OptionSlider.inactiveTrack.bottomLeftRadius` | 2 | `OptionSlider.qml:40` `topLeftRadius: 2; bottomLeftRadius: 2` |
 | `OptionSlider.inactiveTrack.bottomRightRadius` | 16 | `OptionSlider.qml:41` `topRightRadius: 16; bottomRightRadius: 16` |
 | `OptionSlider.inactiveTrack.topLeftRadius` | 2 | `OptionSlider.qml:40` `topLeftRadius: 2; bottomLeftRadius: 2` |
@@ -424,24 +424,25 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionsPlugins.bottomRoom` | 40 | `OptionsPlugins.qml:209` `contentHeight: column.height + 40` |
+| `OptionsPlugins.bottomRoom` | 40 | `OptionsPlugins.qml:234` `contentHeight: column.height + 40` |
 | `OptionsPlugins.button.height` | 40 | `OptionsPlugins.qml:34` `height: 40` |
 | `OptionsPlugins.button.padding` | 48 | `OptionsPlugins.qml:33` `width: label.implicitWidth + 48` |
 | `OptionsPlugins.buttonSpacing` | 16 | `OptionsPlugins.qml:54` `spacing: 16` |
-| `OptionsPlugins.controls.spacing` | 8 | `OptionsPlugins.qml:163` `spacing: 8` |
-| `OptionsPlugins.drop.borderWidth` | 3 | `OptionsPlugins.qml:250` `border.width: 3` |
-| `OptionsPlugins.drop.margins` | 16 | `OptionsPlugins.qml:245` `anchors.margins: 16` |
-| `OptionsPlugins.drop.opacity` | 0.92 | `OptionsPlugins.qml:249` `opacity: 0.92` |
-| `OptionsPlugins.drop.radius` | 24 | `OptionsPlugins.qml:247` `radius: 24` |
-| `OptionsPlugins.empty.buttonGap` | 24 | `OptionsPlugins.qml:201` `Item { width: 1; height: 24 }` |
-| `OptionsPlugins.empty.spacing` | 8 | `OptionsPlugins.qml:186` `spacing: 8` |
-| `OptionsPlugins.icon.radius` | 12 | `OptionsPlugins.qml:84` `radius: 12` |
-| `OptionsPlugins.icon.size` | 56 | `OptionsPlugins.qml:82` `width: 56` |
-| `OptionsPlugins.info.leftMargin` | 20 | `OptionsPlugins.qml:107` `anchors.leftMargin: 20` |
-| `OptionsPlugins.info.rightMargin` | 16 | `OptionsPlugins.qml:109` `anchors.rightMargin: 16` |
-| `OptionsPlugins.info.spacing` | 2 | `OptionsPlugins.qml:110` `spacing: 2` |
-| `OptionsPlugins.spacing` | 24 | `OptionsPlugins.qml:216` `spacing: 24` |
-| `OptionsPlugins.topPadding` | 20 | `OptionsPlugins.qml:215` `topPadding: 20` |
+| `OptionsPlugins.controls.spacing` | 8 | `OptionsPlugins.qml:168` `spacing: 8` |
+| `OptionsPlugins.drop.borderWidth` | 3 | `OptionsPlugins.qml:275` `border.width: 3` |
+| `OptionsPlugins.drop.margins` | 16 | `OptionsPlugins.qml:270` `anchors.margins: 16` |
+| `OptionsPlugins.drop.opacity` | 0.92 | `OptionsPlugins.qml:274` `opacity: 0.92` |
+| `OptionsPlugins.drop.radius` | 24 | `OptionsPlugins.qml:272` `radius: 24` |
+| `OptionsPlugins.empty.buttonGap` | 24 | `OptionsPlugins.qml:226` `Item { width: 1; height: 24 }` |
+| `OptionsPlugins.empty.spacing` | 8 | `OptionsPlugins.qml:211` `spacing: 8` |
+| `OptionsPlugins.icon.radius` | 12 | `OptionsPlugins.qml:88` `radius: 12` |
+| `OptionsPlugins.icon.size` | 56 | `OptionsPlugins.qml:86` `width: 56` |
+| `OptionsPlugins.info.leftMargin` | 20 | `OptionsPlugins.qml:111` `anchors.leftMargin: 20` |
+| `OptionsPlugins.info.rightMargin` | 16 | `OptionsPlugins.qml:113` `anchors.rightMargin: 16` |
+| `OptionsPlugins.info.spacing` | 2 | `OptionsPlugins.qml:114` `spacing: 2` |
+| `OptionsPlugins.settings.topMargin` | 20 | `OptionsPlugins.qml:197` `readonly property real topMargin: 20` |
+| `OptionsPlugins.spacing` | 24 | `OptionsPlugins.qml:241` `spacing: 24` |
+| `OptionsPlugins.topPadding` | 20 | `OptionsPlugins.qml:240` `topPadding: 20` |
 
 ## OptionsThemes
 
@@ -466,36 +467,36 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `PlayerBar.TimeLabel.fontSize` | 14 | `PlayerBar.qml:144` `font.pixelSize: 14` |
-| `PlayerBar.controlsGap` | 24 | `PlayerBar.qml:42` `readonly property real controlsGap: 24` |
-| `PlayerBar.modeGap` | 12 | `PlayerBar.qml:32` `readonly property real modeGap: 12` |
-| `PlayerBar.modeSize` | 24 | `PlayerBar.qml:31` `readonly property real modeSize: 24` |
-| `PlayerBar.nowPlaying.subtitleHeight` | 24 | `PlayerBar.qml:88` `height: 24` |
-| `PlayerBar.nowPlaying.titleHeight` | 32 | `PlayerBar.qml:77` `height: 32` |
-| `PlayerBar.nowPlaying.width` | 481 | `PlayerBar.qml:72` `width: 481` |
-| `PlayerBar.nowPlaying.y` | 12 | `PlayerBar.qml:71` `y: 12` |
-| `PlayerBar.progress.height` | 10 | `PlayerBar.qml:108` `height: 10` |
-| `PlayerBar.progress.hitMargin` | -8 | `PlayerBar.qml:129` `anchors.margins: -8` |
-| `PlayerBar.progress.minWidth` | 120 | `PlayerBar.qml:105` `width: Math.max(120,` |
-| `PlayerBar.progress.width` | 472 | `PlayerBar.qml:106` `Math.min(472,` |
-| `PlayerBar.progress.y` | 79 | `PlayerBar.qml:110` `y: 79` |
-| `PlayerBar.rightControls.rightMargin` | 64 | `PlayerBar.qml:190` `anchors.rightMargin: 64` |
-| `PlayerBar.rightControls.spacing` | 48 | `PlayerBar.qml:192` `spacing: 48` |
-| `PlayerBar.timeGap` | 12 | `PlayerBar.qml:28` `readonly property real timeGap: 12` |
-| `PlayerBar.timeWidth` | 56 | `PlayerBar.qml:27` `readonly property real timeWidth: 56` |
-| `PlayerBar.transport.spacing` | 34 | `PlayerBar.qml:48` `spacing: 34` |
-| `PlayerBar.transport.x` | 55 | `PlayerBar.qml:46` `x: 55` |
-| `PlayerBar.volume.sliderWidth` | 120 | `PlayerBar.qml:205` `readonly property real sliderWidth: Math.min(120, room)` |
-| `PlayerBar.volume.spacing` | 12 | `PlayerBar.qml:201` `spacing: 12` |
-| `PlayerBar.volumePopup.borderWidth` | 1 | `PlayerBar.qml:245` `border.width: 1` |
-| `PlayerBar.volumePopup.gap` | 20 | `PlayerBar.qml:234` `y: -height - 20` |
-| `PlayerBar.volumePopup.height` | 160 | `PlayerBar.qml:236` `height: 160` |
-| `PlayerBar.volumePopup.hideDelay` | 300 | `PlayerBar.qml:294` `interval: 300` |
-| `PlayerBar.volumePopup.hitMargin` | -8 | `PlayerBar.qml:274` `anchors.margins: -8` |
-| `PlayerBar.volumePopup.padding` | 16 | `PlayerBar.qml:237` `padding: 16` |
-| `PlayerBar.volumePopup.width` | 44 | `PlayerBar.qml:235` `width: 44` |
-| `PlayerBar.volumeTrack.height` | 10 | `PlayerBar.qml:257` `width: 10`<br>`PlayerBar.qml:306` `height: 10` |
-| `PlayerBar.volumeTrack.hitMargin` | -8 | `PlayerBar.qml:323` `anchors.margins: -8` |
+| `PlayerBar.TimeLabel.fontSize` | 14 | `PlayerBar.qml:149` `font.pixelSize: 14` |
+| `PlayerBar.controlsGap` | 24 | `PlayerBar.qml:47` `readonly property real controlsGap: 24` |
+| `PlayerBar.modeGap` | 12 | `PlayerBar.qml:36` `readonly property real modeGap: 12` |
+| `PlayerBar.modeSize` | 24 | `PlayerBar.qml:35` `readonly property real modeSize: 24` |
+| `PlayerBar.nowPlaying.subtitleHeight` | 24 | `PlayerBar.qml:93` `height: 24` |
+| `PlayerBar.nowPlaying.titleHeight` | 32 | `PlayerBar.qml:82` `height: 32` |
+| `PlayerBar.nowPlaying.width` | 481 | `PlayerBar.qml:77` `width: 481` |
+| `PlayerBar.nowPlaying.y` | 12 | `PlayerBar.qml:76` `y: 12` |
+| `PlayerBar.progress.height` | 10 | `PlayerBar.qml:113` `height: 10` |
+| `PlayerBar.progress.hitMargin` | -8 | `PlayerBar.qml:134` `anchors.margins: -8` |
+| `PlayerBar.progress.minWidth` | 120 | `PlayerBar.qml:110` `width: Math.max(120,` |
+| `PlayerBar.progress.width` | 472 | `PlayerBar.qml:111` `Math.min(472,` |
+| `PlayerBar.progress.y` | 79 | `PlayerBar.qml:115` `y: 79` |
+| `PlayerBar.rightControls.rightMargin` | 64 | `PlayerBar.qml:195` `anchors.rightMargin: 64` |
+| `PlayerBar.rightControls.spacing` | 48 | `PlayerBar.qml:197` `spacing: 48` |
+| `PlayerBar.timeGap` | 12 | `PlayerBar.qml:32` `readonly property real timeGap: 12` |
+| `PlayerBar.timeWidth` | 56 | `PlayerBar.qml:31` `readonly property real timeWidth: 56` |
+| `PlayerBar.transport.spacing` | 34 | `PlayerBar.qml:53` `spacing: 34` |
+| `PlayerBar.transport.x` | 55 | `PlayerBar.qml:51` `x: 55` |
+| `PlayerBar.volume.sliderWidth` | 120 | `PlayerBar.qml:210` `readonly property real sliderWidth: Math.min(120, room)` |
+| `PlayerBar.volume.spacing` | 12 | `PlayerBar.qml:206` `spacing: 12` |
+| `PlayerBar.volumePopup.borderWidth` | 1 | `PlayerBar.qml:250` `border.width: 1` |
+| `PlayerBar.volumePopup.gap` | 20 | `PlayerBar.qml:239` `y: -height - 20` |
+| `PlayerBar.volumePopup.height` | 160 | `PlayerBar.qml:241` `height: 160` |
+| `PlayerBar.volumePopup.hideDelay` | 300 | `PlayerBar.qml:299` `interval: 300` |
+| `PlayerBar.volumePopup.hitMargin` | -8 | `PlayerBar.qml:279` `anchors.margins: -8` |
+| `PlayerBar.volumePopup.padding` | 16 | `PlayerBar.qml:242` `padding: 16` |
+| `PlayerBar.volumePopup.width` | 44 | `PlayerBar.qml:240` `width: 44` |
+| `PlayerBar.volumeTrack.height` | 10 | `PlayerBar.qml:262` `width: 10`<br>`PlayerBar.qml:311` `height: 10` |
+| `PlayerBar.volumeTrack.hitMargin` | -8 | `PlayerBar.qml:328` `anchors.margins: -8` |
 
 ## PlaylistGrid
 
@@ -543,6 +544,31 @@ an id; the "Where" column shows which.
 | `PlaylistPage.thumb.width` | 44 | `PlaylistPage.qml:494` `width: 44` |
 | `PlaylistPage.thumb.x` | 76 | `PlaylistPage.qml:493` `x: 76` |
 
+## PluginPanel
+
+| Key | Default | Where |
+|---|---|---|
+| `PluginPanel.bottomRoom` | 16 | `PluginPanel.qml:63` `contentHeight: content.height + 16` |
+| `PluginPanel.contentTop` | 16 | `PluginPanel.qml:55` `anchors.topMargin: 16` |
+
+## PluginUi
+
+| Key | Default | Where |
+|---|---|---|
+| `PluginUi.button.height` | 36 | `PluginUi.qml:148` `implicitHeight: 36` |
+| `PluginUi.button.padding` | 40 | `PluginUi.qml:147` `implicitWidth: label.implicitWidth + 40` |
+| `PluginUi.divider.height` | 1 | `PluginUi.qml:125` `height: 1` |
+| `PluginUi.divider.margin` | 4 | `PluginUi.qml:120` `implicitHeight: line.height + 2 * 4` |
+| `PluginUi.divider.opacity` | 0.4 | `PluginUi.qml:127` `opacity: 0.4` |
+| `PluginUi.field.padding` | 20 | `PluginUi.qml:218` `leftPadding: 20`<br>`PluginUi.qml:219` `rightPadding: 20` |
+| `PluginUi.image.size` | 96 | `PluginUi.qml:135` `width: root.prop("width", 96)` |
+| `PluginUi.labelGap` | 4 | `PluginUi.qml:195` `spacing: 4`<br>`PluginUi.qml:213` `spacing: 4`<br>`PluginUi.qml:245` `spacing: 4` |
+| `PluginUi.list.imageSize` | 40 | `PluginUi.qml:278` `width: visible ? 40 : 0` |
+| `PluginUi.list.padding` | 8 | `PluginUi.qml:269` `+ 2 * 8`<br>`PluginUi.qml:275` `x: 8`<br>`PluginUi.qml:288` `anchors.leftMargin: 8 * (cover.visible ? 1.5 : 0)` … |
+| `PluginUi.rowSpacing` | 12 | `PluginUi.qml:93` `spacing: root.prop("spacing", 12)` |
+| `PluginUi.spacing` | 16 | `PluginUi.qml:82` `spacing: root.prop("spacing", 16)` |
+| `PluginUi.toggle.spacing` | 4 | `PluginUi.qml:175` `spacing: 4` |
+
 ## QueuePanel
 
 | Key | Default | Where |
@@ -554,9 +580,9 @@ an id; the "Where" column shows which.
 | `QueuePanel.art.height` | 44 | `QueuePanel.qml:140` `height: 44` |
 | `QueuePanel.art.width` | 44 | `QueuePanel.qml:139` `width: 44` |
 | `QueuePanel.art.x` | 8 | `QueuePanel.qml:137` `x: 8` |
-| `QueuePanel.duration` | 200 ms | `QueuePanel.qml:24` `Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.O` |
-| `QueuePanel.heading.x` | 24 | `QueuePanel.qml:31` `x: 24` |
-| `QueuePanel.heading.y` | 20 | `QueuePanel.qml:32` `y: 20` |
+| `QueuePanel.duration` | 200 ms | `PluginPanel.qml:23` `Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.O`<br>`QueuePanel.qml:24` `Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.O` |
+| `QueuePanel.heading.x` | 24 | `PluginPanel.qml:30` `x: 24`<br>`PluginPanel.qml:60` `anchors.leftMargin: 24`<br>`PluginPanel.qml:61` `anchors.rightMargin: 24` … |
+| `QueuePanel.heading.y` | 20 | `PluginPanel.qml:31` `y: 20`<br>`QueuePanel.qml:32` `y: 20` |
 | `QueuePanel.linkMouse.margins` | -6 | `QueuePanel.qml:50` `anchors.margins: -6` |
 | `QueuePanel.list.bottomMargin` | 8 | `QueuePanel.qml:95` `anchors.bottomMargin: root.bottomInset + 8` |
 | `QueuePanel.list.leftMargin` | 10 | `QueuePanel.qml:96` `anchors.leftMargin: 10` |
@@ -569,7 +595,7 @@ an id; the "Where" column shows which.
 | `QueuePanel.row.Column.rightMargin` | 6 | `QueuePanel.qml:148` `anchors.rightMargin: 6` |
 | `QueuePanel.row.Text.fontSize` | 13 | `QueuePanel.qml:163` `font.pixelSize: 13` |
 | `QueuePanel.row.height` | 60 | `QueuePanel.qml:125` `height: 60` |
-| `QueuePanel.width` | 303 | `QueuePanel.qml:16` `width: 303` |
+| `QueuePanel.width` | 303 | `PluginPanel.qml:16` `width: 303`<br>`QueuePanel.qml:16` `width: 303` |
 
 ## SetupPage
 

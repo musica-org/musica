@@ -67,15 +67,19 @@ Item {
     }
 
     // A plugin: icon, name and version, who made it, what it does, what it
-    // may do, why it stopped; on/off and remove on the right.
+    // may do, why it stopped; on/off, its settings (when it has some) and
+    // remove on the right. The settings open below, lined up with the text.
     component PluginRow: Item {
         id: row
         required property var modelData
         readonly property bool broken: modelData.error !== "" && !modelData.enabled
+        readonly property var settingsUi: (Plugins.ui[modelData.id] || {}).settings || null
+        property bool expanded: false
 
         x: Theme.pageMargin
         width: root.width - 2 * Theme.pageMargin
         height: Math.max(icon.height, info.implicitHeight)
+                + (settingsBox.visible ? settingsBox.topMargin + settingsBox.height : 0)
 
         Rectangle {
             id: icon
@@ -121,7 +125,8 @@ Item {
             Text {
                 width: parent.width
                 visible: text !== ""
-                text: row.modelData.author ? qsTr("by %1").arg(row.modelData.author) : ""
+                text: row.modelData.builtIn ? qsTr("built into Musica")
+                      : row.modelData.author ? qsTr("by %1").arg(row.modelData.author) : ""
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
@@ -161,6 +166,13 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: icon.verticalCenter
             spacing: Theme.get("OptionsPlugins.controls.spacing", 8)
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: row.settingsUi !== null
+                source: Theme.iconSource(row.expanded ? "keyboard_arrow_up" : "keyboard_arrow_down")
+                toolTip: row.expanded ? qsTr("hide settings") : qsTr("settings")
+                onClicked: row.expanded = !row.expanded
+            }
             OptionCheckBox {
                 checked: row.modelData.enabled
                 onToggled: (checked) => {
@@ -172,10 +184,23 @@ Item {
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !row.modelData.builtIn
                 source: Theme.iconSource("delete")
                 toolTip: qsTr("remove")
                 onClicked: removePopup.ask(row.modelData)
             }
+        }
+
+        // The plugin's own settings (musica.ui.settings).
+        PluginUi {
+            id: settingsBox
+            readonly property real topMargin: Theme.get("OptionsPlugins.settings.topMargin", 20)
+            x: info.x
+            y: Math.max(icon.height, info.implicitHeight) + topMargin
+            width: info.width
+            visible: row.expanded && row.settingsUi !== null
+            pluginId: row.modelData.id
+            node: row.settingsUi || ({})
         }
     }
 

@@ -23,6 +23,14 @@ Window {
     // "setup" (first run) | "library" | "album" | "playlist" | "options"
     property string page: appSettings.setupDone ? "library" : "setup"
     property bool queueOpen: false
+    // The open plugin panel ("plugin/id", see Plugins.panels), or "". It and
+    // the queue share the right edge: opening one closes the other.
+    property string pluginPanel: ""
+    readonly property var currentPluginPanel: Plugins.panels.find(p => p.key === pluginPanel) || null
+    onQueueOpenChanged: if (queueOpen) pluginPanel = ""
+    onPluginPanelChanged: if (pluginPanel !== "") queueOpen = false
+    // Something on the right edge, which the album and playlist pages leave room for.
+    readonly property var sidePanel: queuePanel.open ? queuePanel : pluginPanelView.open ? pluginPanelView : null
 
     function openAlbum(key) {
         albumPage.albumKey = key
@@ -316,7 +324,7 @@ Window {
         // ---- Album page ----
         AlbumPage {
             id: albumPage
-            rightInset: queuePanel.open ? queuePanel.width - Theme.get("Main.albumPage.rightInset", 12) : 0
+            rightInset: window.sidePanel ? window.sidePanel.width - Theme.get("Main.albumPage.rightInset", 12) : 0
             visible: window.page === "album"
             anchors.top: divider.bottom
             anchors.left: parent.left
@@ -328,7 +336,7 @@ Window {
         // ---- Playlist page ----
         PlaylistPage {
             id: playlistPage
-            rightInset: queuePanel.open ? queuePanel.width - Theme.get("Main.playlistPage.rightInset", 12) : 0
+            rightInset: window.sidePanel ? window.sidePanel.width - Theme.get("Main.playlistPage.rightInset", 12) : 0
             visible: window.page === "playlist"
             anchors.top: divider.bottom
             anchors.left: parent.left
@@ -391,6 +399,15 @@ Window {
             y: divider.y + divider.height + Theme.get("Main.queuePanel.y", 101)
             height: parent.height - y
             onSaveRequested: saveQueuePopup.ask("")
+        }
+
+        // A plugin's side panel, in the queue panel's place.
+        PluginPanel {
+            id: pluginPanelView
+            panel: window.currentPluginPanel
+            open: panel !== null && window.page !== "options" && window.page !== "setup"
+            y: queuePanel.y
+            height: parent.height - y
         }
 
         // Saves the whole queue (played songs too) as a new playlist.
@@ -477,6 +494,8 @@ Window {
             id: playerBar
             queueOpen: queuePanel.open
             onMenuClicked: window.queueOpen = !window.queueOpen
+            openPanel: pluginPanelView.open ? window.pluginPanel : ""
+            onPanelClicked: (key) => window.pluginPanel = window.pluginPanel === key ? "" : key
             visible: window.page !== "options" && window.page !== "setup"
             anchors.left: parent.left
             anchors.right: parent.right

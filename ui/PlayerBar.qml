@@ -7,8 +7,12 @@ Rectangle {
     id: root
 
     property bool queueOpen: false
+    /// The open plugin panel's key ("plugin/id"), or "".
+    property string openPanel: ""
     signal settingsClicked()
     signal menuClicked()
+    /// A plugin panel was picked (Plugins.panels key): open or close it.
+    signal panelClicked(string key)
 
     implicitHeight: Theme.playerBarHeight
     color: Theme.surface
@@ -39,6 +43,7 @@ Rectangle {
     // and the least gap between them and the middle block.
     readonly property real rightMinWidth: rightControls.anchors.rightMargin + speaker.width
                                           + queueButton.width + settingsButton.width + 2 * rightControls.spacing
+                                          + (panelsButton.visible ? panelsButton.width + rightControls.spacing : 0)
     readonly property real controlsGap: Theme.get("PlayerBar.controlsGap", 24)
 
     // Transport: prev / play-pause / next, 32px icons, 34px apart, starting 55px from the left.
@@ -339,6 +344,45 @@ Rectangle {
             }
         }
 
+        // Plugin panels (not in the Figma): shown when a plugin has one. One
+        // panel opens and closes with it; several are picked from a menu.
+        IconButton {
+            id: panelsButton
+            readonly property var panels: Plugins.panels
+            visible: panels.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            source: Theme.iconSource("extension")
+            toolTip: panels.length === 1 ? panels[0].title : qsTr("plugins")
+            onClicked: {
+                if (panels.length === 1)
+                    root.panelClicked(panels[0].key)
+                else
+                    panelsMenu.popup(panelsButton, 0, -panelsMenu.implicitHeight)
+            }
+            Menu {
+                id: panelsMenu
+                topPadding: Theme.get("Menu.padding", 8)
+                bottomPadding: Theme.get("Menu.padding", 8)
+                background: Rectangle {
+                    implicitWidth: Theme.get("Menu.width", 220)
+                    radius: Theme.tabRadius
+                    color: Theme.surfaceHigh
+                    border.color: Theme.menuBorder
+                }
+                Instantiator {
+                    model: panelsButton.panels
+                    delegate: MenuEntry {
+                        required property var modelData
+                        text: modelData.title === modelData.name ? modelData.title
+                                                                 : qsTr("%1 (%2)").arg(modelData.title).arg(modelData.name)
+                        iconSource: Theme.iconSource("extension")
+                        onTriggered: root.panelClicked(modelData.key)
+                    }
+                    onObjectAdded: (index, object) => panelsMenu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => panelsMenu.removeItem(object)
+                }
+            }
+        }
         IconButton {
             id: queueButton
             source: root.queueOpen ? Theme.iconSource("menu_open") : Theme.iconSource("menu")

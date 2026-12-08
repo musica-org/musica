@@ -105,6 +105,8 @@ qt_add_qml_module(musica
         ui/OptionCheckBox.qml
         ui/SetupPage.qml
         ui/LanguageDropdown.qml
+        ui/PluginUi.qml
+        ui/PluginPanel.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg
@@ -140,6 +142,7 @@ qt_add_qml_module(musica
         ui/assets/icons/delete.svg
         ui/assets/icons/drag_indicator.svg
         ui/assets/icons/playlist_remove.svg
+        ui/assets/icons/extension.svg
         ui/themes/dark.json
         ui/themes/light.json
         ui/themes/oled.json
