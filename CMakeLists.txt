@@ -147,6 +147,19 @@ qt_add_qml_module(musica
         ui/assets/images/musica-tray.svg
 )
 
+# Translations: one Qt Linguist file per language, i18n/musica_<code>.ts
+# (docs/translations.md). Each is compiled to a .qm inside the app, under
+# :/i18n. Without any, the app is English only and Linguist isn't needed.
+file(GLOB MUSICA_TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/i18n/musica_*.ts)
+if(MUSICA_TS_FILES)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS LinguistTools)
+    # Also adds `update_translations`, which runs lupdate over the sources.
+    qt_add_translations(musica
+        TS_FILES ${MUSICA_TS_FILES}
+        RESOURCE_PREFIX /i18n
+        LUPDATE_OPTIONS -no-obsolete)
+endif()
+
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(musica PRIVATE

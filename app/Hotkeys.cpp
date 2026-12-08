@@ -1,5 +1,6 @@
 #include "app/Hotkeys.h"
 
+#include <QCoreApplication>
 #include <QKeySequence>
 #include "app/Paths.h"
 
@@ -10,20 +11,20 @@ QString key(const QString &id) { return QStringLiteral("hotkeys/") + id; }
 const QList<Hotkeys::Action> &Hotkeys::actionList()
 {
     static const QList<Action> list = {
-        {"playPause", "play / pause", "Space"},
-        {"next", "next song", "Ctrl+Right"},
-        {"previous", "previous song", "Ctrl+Left"},
-        {"forward", "skip forward 5s", "Right"},
-        {"back", "skip back 5s", "Left"},
-        {"volumeUp", "volume up", "Ctrl+Up"},
-        {"volumeDown", "volume down", "Ctrl+Down"},
-        {"mute", "mute", "M"},
-        {"shuffle", "shuffle on / off", "S"},
-        {"repeat", "repeat: off / queue / song", "R"},
-        {"queue", "show / hide queue", "Q"},
-        {"options", "options", "Ctrl+,"},
-        {"goBack", "go back", "Esc"},
-        {"refresh", "refresh the library", "F5"},
+        {"playPause", QT_TRANSLATE_NOOP("Hotkeys", "play / pause"), "Space"},
+        {"next", QT_TRANSLATE_NOOP("Hotkeys", "next song"), "Ctrl+Right"},
+        {"previous", QT_TRANSLATE_NOOP("Hotkeys", "previous song"), "Ctrl+Left"},
+        {"forward", QT_TRANSLATE_NOOP("Hotkeys", "skip forward 5s"), "Right"},
+        {"back", QT_TRANSLATE_NOOP("Hotkeys", "skip back 5s"), "Left"},
+        {"volumeUp", QT_TRANSLATE_NOOP("Hotkeys", "volume up"), "Ctrl+Up"},
+        {"volumeDown", QT_TRANSLATE_NOOP("Hotkeys", "volume down"), "Ctrl+Down"},
+        {"mute", QT_TRANSLATE_NOOP("Hotkeys", "mute"), "M"},
+        {"shuffle", QT_TRANSLATE_NOOP("Hotkeys", "shuffle on / off"), "S"},
+        {"repeat", QT_TRANSLATE_NOOP("Hotkeys", "repeat: off / queue / song"), "R"},
+        {"queue", QT_TRANSLATE_NOOP("Hotkeys", "show / hide queue"), "Q"},
+        {"options", QT_TRANSLATE_NOOP("Hotkeys", "options"), "Ctrl+,"},
+        {"goBack", QT_TRANSLATE_NOOP("Hotkeys", "go back"), "Esc"},
+        {"refresh", QT_TRANSLATE_NOOP("Hotkeys", "refresh the library"), "F5"},
     };
     return list;
 }
@@ -96,7 +97,7 @@ QString Hotkeys::sequenceFor(int key, int modifiers) const
 QString Hotkeys::display(const QString &sequence) const
 {
     if (sequence.isEmpty())
-        return QStringLiteral("none");
+        return {}; // QML shows "none", translated
     QString text = QKeySequence::fromString(sequence, QKeySequence::PortableText)
                        .toString(QKeySequence::NativeText);
     // Arrows read better as arrows, and "+" with spaces is easier on the eye.

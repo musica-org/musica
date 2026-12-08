@@ -9,14 +9,17 @@
 #include "app/Themes.h"
 #include "platform/MediaKeys.h"
 
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
 #include <QApplication>
 #include <QIcon>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QTranslator>
 #include <QUrl>
 #include <QWindow>
 #include <QQmlEngine>
@@ -88,6 +91,28 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
 
     QQmlApplicationEngine engine;
+
+    // Translations (docs/translations.md): i18n/musica_<code>.ts, compiled into
+    // :/i18n. The UI's language is the engine's uiLanguage: the code chosen in
+    // Options › general (ui/language), or empty to follow the system. Setting
+    // Qt.uiLanguage from QML swaps the translation and retranslates every qsTr.
+    QStringList languages{QStringLiteral("en")}; // the source language: no file
+    for (const QString &qm : QDir(QStringLiteral(":/i18n")).entryList({QStringLiteral("musica_*.qm")}))
+        languages.append(qm.mid(7, qm.size() - 10)); // musica_<code>.qm
+    engine.rootContext()->setContextProperty(QStringLiteral("musicaLanguages"), languages);
+    QTranslator translator;
+    const auto applyLanguage = [&] {
+        QCoreApplication::removeTranslator(&translator);
+        const QString code = engine.uiLanguage();
+        const QLocale locale = code.isEmpty() ? QLocale::system() : QLocale(code);
+        // Finds musica_<code>.qm for the locale's languages, e.g. pt_BR then pt.
+        if (translator.load(locale, QStringLiteral("musica"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+            QCoreApplication::installTranslator(&translator);
+        engine.retranslate();
+    };
+    engine.setUiLanguage(Settings().value(QStringLiteral("ui/language")).toString());
+    applyLanguage();
+    QObject::connect(&engine, &QJSEngine::uiLanguageChanged, &app, applyLanguage);
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider(&themes)); // engine owns it
     // For the Settings element in Main.qml: without a location it would use the
     // OS-native store under an unknown organization.
