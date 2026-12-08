@@ -95,8 +95,8 @@ and never block the main thread.
   re-enter itself.
 - Musica keeps `LC_NUMERIC` at "C" (set in `main.cpp`): with the system's
   locale, Lua printed and parsed numbers as `2,5` in Italian, for example.
-- **Library** (reading): `musica.library.albums()`, `tracks(albumKey)`,
-  `track(path)`. With `library`: `setCover(albumKey, imageBytes)`,
+- **Library** (reading): `musica.library.albums()`, `album(key)` (with its
+  songs), `track(path)`. With `library`: `setCover(albumKey, imageBytes)`,
   `setTags(path, {title=…, …})`, `playlist(name, paths)` (creates or
   replaces an `.m3u8` owned by the plugin, for "smart" playlists).
 - **HTTP** (`network`): `musica.http.request{url=…, method=…, headers=…,
@@ -116,10 +116,26 @@ and never block the main thread.
 
 ### Changes to the library stay in Musica's database
 `setTags` and `setCover` don't write the files, the same as the measured
-loudness. A new table (schema v5) keeps overrides per track (and the
-plugin that made them); the album model and the tracks read them on top
-of the tags. Removing or resetting a plugin can drop its overrides. Covers
-go to the cover cache, like embedded ones.
+loudness. Built in step 4 (schema v6, v5 being the loudness):
+- `overrides` (per song: title, artist, album, album artist, and the plugin)
+  and `album_overrides` (per album key: a cover) hold the changes, and a
+  `library` view lays them over `tracks`. Everything that shows songs reads
+  the view (album model, album page, playlists, ReplayGain's album
+  loudness); only the scanner writes `tracks`, so a rescan keeps them.
+- A changed album or album artist stores the song's new album key, computed
+  with the scanner's rule (`Library::albumKey`); after each scan it's
+  computed again, for when the file's other tag changed.
+- Covers go to the cover cache as `plugin-<sha1 of the image>`: a new cover
+  is a new URL, which QML doesn't serve from its cache. Unused ones are
+  deleted.
+- Removing a plugin, or its `reset()`, drops its changes. Refreshes are
+  batched (`Library::contentsChanged`, once per burst), so a plugin fixing
+  hundreds of albums in a loop doesn't reload the album list each time.
+- `musica.player.enqueue(paths, { next })` takes library songs only.
+- Playlists: `playlist(name, paths)` and `removePlaylist(name)`. Ownership is
+  a `#MUSICA-PLUGIN:<id>` line in the `.m3u8` (no table to keep in step with
+  renames); a hand edit through Playlists drops it, so the plugin never
+  overwrites the user's changes. Removing the plugin keeps them.
 
 ## UI
 Lua doesn't draw QML. Plugins describe their UI as tables, and Musica draws
@@ -233,8 +249,8 @@ Each step ends with something usable and committed:
    lyrics in a panel (from LRCLIB), the ListenBrainz scrobbler (moved here
    from step 2: its token needs settings), the sleep timer with settings
    and a panel, and a gallery of every widget.
-4. **Library and tags**: reading, overrides (schema v5), covers, playlists.
-   Test plugin: missing covers from the Cover Art Archive.
+4. **Library and tags**: reading, overrides (schema v6), covers, playlists.
+   Test plugin: missing covers from MusicBrainz and the Cover Art Archive.
 5. **Audio effects**: decoder-thread chain. Test plugin: a bass boost or
    stereo width.
 6. **Docs** (`docs/plugins.md`, progress, changelog) and the 0.3.0 dev build.

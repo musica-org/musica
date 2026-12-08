@@ -5,8 +5,8 @@ Plugins add features to Musica. They are written in [Lua](https://www.lua.org)
 besides the plugin's folder.
 
 This page is for people writing plugins. It covers what the plugin API can
-do today; it grows with each step of `docs/steps/13-plugins.md` (the library
-and audio effects are coming).
+do today; it grows with each step of `docs/steps/13-plugins.md` (audio effects
+are coming).
 
 ## Installing a plugin
 
@@ -68,7 +68,7 @@ hello/
 | `id` | optional | Letters, digits, `.`, `-` and `_`. Defaults to the folder name. Your settings are stored under it, so keep it the same across versions. |
 | `name` | optional | Defaults to the folder name. |
 | `version`, `author`, `description` | optional | Shown in Options › plugins. |
-| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). Only `network` has an API behind it so far (`musica.http`); using an API without its permission is an error. |
+| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). `network` (`musica.http`) and `library` (covers, tags and playlists, in `musica.library`) have APIs so far; using an API without its permission is an error. |
 
 ## What a plugin can use
 
@@ -127,8 +127,50 @@ URL, or empty).
 | `next()`, `previous()` | Like the player bar's buttons. |
 | `seek(ms)` | Jumps in the current song. |
 | `volume()`, `setVolume(v)` | The player bar's volume, 0 to 1. |
+| `enqueue(paths)`, `enqueue(paths, { next = true })` | Adds songs to the end of the queue, or after the current song. Only songs in the library; returns how many were added (10000 at most per call). |
 
-Adding songs to the queue comes with the library API.
+### musica.library
+Reading needs no permission:
+
+| | |
+|---|---|
+| `albums()` | Every album, in the album list's order: `{ key, title, artist, cover, tracks, single }` (`tracks` is how many; `cover` a URL or `""`; a song without an album tag is a `single` of its own). |
+| `album(key)` | One album with its songs, or `nil`: `{ key, title, artist, cover, single, duration, tracks = { { path, title, artist, album, duration, trackNo }, … } }`. |
+| `track(path)` | One song, or `nil`: `{ path, title, artist, album, albumArtist, albumKey, duration, trackNo, discNo, cover }`. |
+
+Durations are in ms. With the `library` permission, a plugin can change what
+the library shows:
+
+| | |
+|---|---|
+| `setTags(path, { title, artist, album, albumArtist })` | Changes a song's tags: give the ones to change, and the rest go back to the file's. A new album or album artist moves the song to that album (an empty `album` makes it a single). `nil` drops the change. |
+| `setCover(albumKey, image)` | Gives an album a cover: `image` is the bytes of a JPEG, PNG or other picture (16 MB at most), e.g. an HTTP response's `body`. `nil` drops it. |
+| `reset()` | Drops every tag and cover change the plugin made. |
+| `playlist(name, paths)` | Creates a playlist, or replaces the songs of one the plugin made (its picture stays). Songs not in the library are left out. For "smart" playlists: recently added, most played, … |
+| `removePlaylist(name)` | Moves a playlist the plugin made to the trash. |
+
+These return `true`, or `nil` and a message when the song or album isn't in
+the library, the image can't be read, or the playlist name is taken. Tag and
+cover changes are kept in Musica's database, never written to the files, and
+stay when the files are rescanned; removing the plugin drops them.
+
+A plugin's playlist is an ordinary `.m3u8` in the playlists folder, marked
+with a `#MUSICA-PLUGIN:<id>` line. A plugin can't touch playlists it didn't
+make. Once the user edits one by hand (adds, removes or moves songs, renames
+it), the mark goes and it's theirs: the plugin's next `playlist()` with that
+name fails rather than undo their edit. Removing the plugin keeps its
+playlists.
+
+```lua
+-- A cover for every album without one (with "network" and "library")
+for _, album in ipairs(musica.library.albums()) do
+    if album.cover == "" then
+        musica.http.get(coverUrlFor(album), function(r)
+            if r.ok then musica.library.setCover(album.key, r.body) end
+        end)
+    end
+end
+```
 
 ### musica.ui
 Plugins describe their UI as tables of **widgets**, and Musica draws them
