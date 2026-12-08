@@ -5,8 +5,8 @@ Plugins add features to Musica. They are written in [Lua](https://www.lua.org)
 besides the plugin's folder.
 
 This page is for people writing plugins. It covers what the plugin API can
-do today; it grows with each step of `docs/steps/13-plugins.md` (playback,
-UI, the library and audio effects are coming).
+do today; it grows with each step of `docs/steps/13-plugins.md` (panels and
+settings, the library and audio effects are coming).
 
 ## Installing a plugin
 
@@ -55,7 +55,7 @@ hello/
 | `id` | optional | Letters, digits, `.`, `-` and `_`. Defaults to the folder name. Your settings are stored under it, so keep it the same across versions. |
 | `name` | optional | Defaults to the folder name. |
 | `version`, `author`, `description` | optional | Shown in Options › plugins. |
-| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). The APIs behind them come in later steps. |
+| `permissions` | optional | What the plugin may do beyond the basics: `network` (use the internet), `library` (change covers, tags and playlists), `audio` (change the sound). Only `network` has an API behind it so far (`musica.http`); using an API without its permission is an error. |
 
 ## What a plugin can use
 
@@ -77,12 +77,81 @@ The standard library without what could reach outside the plugin:
 |---|---|
 | `musica.id`, `musica.api`, `musica.version` | The plugin's id, the plugin API version Musica offers, and Musica's version (`"0.2.0"`). |
 | `musica.log(...)` | Writes to Musica's log, as `[id] values…`. Run Musica from a terminal to see it. |
-| `musica.on(event, fn)` | Calls `fn` on an event. Today there is one: `"shutdown"`, when the plugin is turned off, changed, removed, or Musica quits. More come with playback. An unknown name is an error, to catch typos. |
+| `musica.on(event, fn)` | Calls `fn` on an event (see **Events** below). An unknown name is an error, to catch typos. |
 | `musica.timer.after(ms, fn)` | Calls `fn` once, `ms` milliseconds from now. Returns a timer. |
 | `musica.timer.every(ms, fn)` | Calls `fn` every `ms` milliseconds (10 at least). Returns a timer. |
 | `timer:stop()`, `timer:active()` | Stops it; whether it is still going. |
 | `musica.settings.get(key, default)` | A value the plugin saved, or `default`. |
 | `musica.settings.set(key, value)` | Saves a value: a string, number, boolean, or a table of those (lists, or tables with string keys). `nil` deletes it. Values come back as they went in. |
+
+### Events
+`musica.on(name, fn)`; a plugin can listen to the same event more than once.
+Events arrive just after the change, never in the middle of a call into the
+plugin: pausing in a `"state"` handler gives a new `"state"` event once the
+handler has returned.
+
+| Event | `fn` gets | When |
+|---|---|---|
+| `"track"` | the song (see below), or `nil` | Another song starts, or the queue ends. Not for the same song again (repeat one) or when shuffle moves it. |
+| `"state"` | `"playing"`, `"paused"` or `"stopped"` | Playback starts, pauses, or stops (nothing loaded). |
+| `"position"` | the position in ms | Once a second while playing. |
+| `"queue"` | nothing | Songs added, removed, moved or shuffled; read it with `musica.player.current()` for now. |
+| `"volume"` | the volume, 0 to 1 | The player bar's volume changes. |
+| `"library"` | nothing | A library scan finished (at startup, after changes in the folders, on F5). |
+| `"shutdown"` | nothing | The plugin is turned off, changed, removed, or Musica quits. Save what you need here. |
+
+A **song** is a table: `path`, `title`, `artist`, `album` (strings, maybe
+empty), `duration` (ms, 0 when unknown) and `cover` (a `file://`
+URL, or empty).
+
+### musica.player
+| | |
+|---|---|
+| `current()` | The current song, or `nil`. |
+| `state()` | `"playing"`, `"paused"` or `"stopped"`. |
+| `position()` | Where the current song is, in ms. |
+| `play()`, `pause()`, `toggle()` | Play or pause the current song. |
+| `next()`, `previous()` | Like the player bar's buttons. |
+| `seek(ms)` | Jumps in the current song. |
+| `volume()`, `setVolume(v)` | The player bar's volume, 0 to 1. |
+
+Adding songs to the queue comes with the library API.
+
+### musica.ui
+| | |
+|---|---|
+| `musica.ui.toast(text)` | Shows `text` in the toast above the player bar, as "Plugin name: text" (cut to 120 characters). |
+
+Panels and settings pages come next.
+
+### musica.http (permission `network`)
+```lua
+musica.http.get("https://example.org/data.json", function(response)
+    if response.ok then
+        local data = musica.json.decode(response.body)
+    end
+end)
+
+musica.http.request({
+    url = "https://example.org/api",
+    method = "POST",                -- GET by default
+    headers = { ["Content-Type"] = "application/json" },
+    body = musica.json.encode({ hello = "world" }),
+    timeout = 10000,                -- ms; 30 s by default, 1 to 120 s
+}, function(response) end)
+```
+The callback gets `status` (the HTTP status, 0 when there was no answer),
+`ok` (a 2xx status), `headers` (names in lower case), `body` (a string) and
+`error` (why there was no answer: no connection, a timeout, a response over
+16 MB; `nil` otherwise). `http://` and `https://` only; at most 16 requests
+at once. Requests carry `User-Agent: Musica/<version> (plugin <id>)` unless
+you set your own. Turning the plugin off cancels them.
+
+### musica.json
+| | |
+|---|---|
+| `musica.json.encode(value)` | A string, number, boolean or table (lists, or tables with string keys) as JSON text. |
+| `musica.json.decode(text)` | The value, or `nil` and a message when `text` isn't JSON. JSON `null` becomes `nil`. |
 
 ### Example
 

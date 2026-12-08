@@ -87,15 +87,24 @@ and never block the main thread.
     (once a second while playing), `queue`, `volume`, `library` (after a
     scan), `shutdown`.
 - **Player**: `musica.player.current()`, `state()`, `position()`,
-  `play()`, `pause()`, `next()`, `previous()`, `seek(ms)`,
-  `setVolume(v)`, `enqueue(paths)`.
+  `play()`, `pause()`, `toggle()`, `next()`, `previous()`, `seek(ms)`,
+  `volume()`, `setVolume(v)`. `enqueue(paths)` moves to step 4: the queue
+  needs each song's tags, which come from the library.
+- Events are delivered queued, after the change and never in the middle of a
+  call into the plugin, so a plugin changing playback from a handler doesn't
+  re-enter itself.
+- Musica keeps `LC_NUMERIC` at "C" (set in `main.cpp`): with the system's
+  locale, Lua printed and parsed numbers as `2,5` in Italian, for example.
 - **Library** (reading): `musica.library.albums()`, `tracks(albumKey)`,
   `track(path)`. With `library`: `setCover(albumKey, imageBytes)`,
   `setTags(path, {title=…, …})`, `playlist(name, paths)` (creates or
   replaces an `.m3u8` owned by the plugin, for "smart" playlists).
 - **HTTP** (`network`): `musica.http.request{url=…, method=…, headers=…,
-  body=…}` with a callback getting status, headers and body. Through
-  `QNetworkAccessManager` (adds Qt Network).
+  body=…, timeout=…}` and `musica.http.get(url, fn)`, with a callback getting
+  status, ok, headers, body and error. Through `QNetworkAccessManager` (adds
+  Qt Network). http and https only, 16 requests at once, 16 MB responses,
+  cancelled when the plugin stops.
+- **JSON**: `musica.json.encode(value)`, `musica.json.decode(text)`.
 - **Timers**: `musica.timer.after(ms, fn)`, `musica.timer.every(ms, fn)`
   (returns a handle with `:stop()`).
 - **Settings**: `musica.settings.get(key, default)`, `set(key, value)`,
@@ -127,7 +136,8 @@ no-hard-coded-values rule without plugins knowing about any of it.
     like the queue panel, opened from a button beside the queue button
     (one per panel; a menu if there are many). For lyrics, info, etc.
   - `musica.ui.toast(text)`: the short toast used by "refreshing the
-    library".
+    library", as "Plugin name: text", so a plugin can't pass itself off as
+    Musica (done in step 2).
 - Widgets with an `id` can be changed later: `musica.ui.update(id, {…})`.
   Callbacks (`onClick`, `onChange`) run in the plugin, through the same
   crash handling.
