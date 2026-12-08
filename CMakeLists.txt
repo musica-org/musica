@@ -98,6 +98,7 @@ qt_add_qml_module(musica
         ui/OptionRow.qml
         ui/OptionSlider.qml
         ui/OptionCheckBox.qml
+        ui/SetupPage.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg

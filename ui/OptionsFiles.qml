@@ -102,6 +102,7 @@ Flickable {
         FolderRow {
             name: "Playlists"
             path: Library.playlistsFolder
+            onClicked: { dialog.target = "playlists"; dialog.open() }
         }
 
         SectionHeading { text: "Custom folders" }
@@ -127,10 +128,13 @@ Flickable {
     FolderDialog {
         id: dialog
         property string target: "custom"
-        title: target === "albums" ? "Choose albums folder" : "Add a folder"
+        title: target === "albums" ? "Choose albums folder"
+             : target === "playlists" ? "Choose playlists folder" : "Add a folder"
         onAccepted: {
             if (target === "albums")
                 Library.setAlbumsFolder(selectedFolder)
+            else if (target === "playlists")
+                Library.setPlaylistsFolder(selectedFolder)
             else
                 Library.addFolder(selectedFolder)
         }

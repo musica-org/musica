@@ -7,6 +7,10 @@ Rectangle {
     required property Window window
     property alias currentTab: tabs.currentIndex
     property bool showTabs: true
+    /// First-run setup: "step 1/5" in place of the logo (empty: the logo;
+    /// the welcome screen hides both with showLogo).
+    property string stepLabel: ""
+    property bool showLogo: true
 
     implicitHeight: Theme.titleBarHeight
     color: Theme.surface
@@ -37,10 +41,21 @@ Rectangle {
         width: Theme.get("TitleBar.logo.width", 163)
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
+        visible: root.showLogo && root.stepLabel === ""
         text: "MUSICA"
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontLogo
+    }
+
+    Text {
+        x: Theme.get("TitleBar.stepLabel.x", 34)
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.stepLabel !== ""
+        text: root.stepLabel
+        color: Theme.textPrimary
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontListTitle
     }
 
     TabSwitch {

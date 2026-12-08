@@ -20,7 +20,8 @@ Window {
     // that as FullScreen (only showMaximized() gives Maximized): count both.
     readonly property bool maximized: visibility === Window.Maximized
                                       || visibility === Window.FullScreen
-    property string page: "library"     // "library" | "album" | "playlist" | "options"
+    // "setup" (first run) | "library" | "album" | "playlist" | "options"
+    property string page: appSettings.setupDone ? "library" : "setup"
     property bool queueOpen: false
 
     function openAlbum(key) {
@@ -47,10 +48,14 @@ Window {
         id: appSettings
         location: musicaSettingsFile   // app/Paths.h, set in main.cpp
         category: "ui"
+        // New keys go last: while loading, a key missing from the file makes
+        // Settings save every property's current value, and the ones declared
+        // after it haven't been read yet, so their defaults would overwrite them.
         property int startupTab: 0     // 0 = albums, 1 = playlists
         property int libraryView: 0    // 0 = grid, 1 = list
         property int playlistView: 0   // 0 = grid, 1 = list
         property bool closeToTray: false // the close button hides the window instead of quitting
+        property bool setupDone: false   // first-run setup finished or declined (main.cpp sets it for older installs)
     }
 
     Component.onCompleted: titleBar.currentTab = appSettings.startupTab
@@ -132,7 +137,9 @@ Window {
         TitleBar {
             id: titleBar
             window: window
-            showTabs: window.page !== "options"
+            showTabs: window.page !== "options" && window.page !== "setup"
+            showLogo: window.page !== "setup"
+            stepLabel: window.page === "setup" ? setupPage.stepLabel : ""
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -140,6 +147,7 @@ Window {
 
         Rectangle { // M3 Horizontal/Full-width divider
             id: divider
+            visible: window.page !== "setup"
             anchors.top: titleBar.bottom
             anchors.left: parent.left
             anchors.right: parent.right
@@ -342,11 +350,34 @@ Window {
             onBack: window.page = "library"
         }
 
+        // ---- First-run setup (Figma: First boot) ----
+        // Over the whole window below the title bar, on the title bar's colour.
+        SetupPage {
+            id: setupPage
+            visible: window.page === "setup"
+            settings: appSettings
+            trayAvailable: tray.available
+            anchors.top: titleBar.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            bottomLeftRadius: window.maximized ? 0 : Theme.windowRadius
+            bottomRightRadius: bottomLeftRadius
+            onFinished: (openHotkeys) => {
+                appSettings.setupDone = true
+                titleBar.currentTab = appSettings.startupTab
+                if (openHotkeys)
+                    window.openOptions(3)
+                else
+                    window.page = "library"
+            }
+        }
+
         // Queue side panel (Figma: Desktop - 5). Starts below the page heading and
         // runs down behind the player bar, which is declared after it.
         QueuePanel {
             id: queuePanel
-            open: window.queueOpen && window.page !== "options"
+            open: window.queueOpen && window.page !== "options" && window.page !== "setup"
             y: divider.y + divider.height + Theme.get("Main.queuePanel.y", 101)
             height: parent.height - y
             onSaveRequested: saveQueuePopup.ask("")
@@ -410,7 +441,7 @@ Window {
             id: playerBar
             queueOpen: queuePanel.open
             onMenuClicked: window.queueOpen = !window.queueOpen
-            visible: window.page !== "options"
+            visible: window.page !== "options" && window.page !== "setup"
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -440,9 +471,14 @@ Window {
     Hotkey {
         action: "queue"
         enabled: !Hotkeys.recording && sequence !== "" && window.page !== "options"
+                 && window.page !== "setup"
         onActivated: window.queueOpen = !window.queueOpen
     }
-    Hotkey { action: "options"; onActivated: window.openOptions(0) }
+    Hotkey {
+        action: "options"
+        enabled: !Hotkeys.recording && sequence !== "" && window.page !== "setup"
+        onActivated: window.openOptions(0)
+    }
     Hotkey {
         action: "refresh"
         onActivated: {
@@ -453,6 +489,7 @@ Window {
     Hotkey {
         action: "goBack"
         enabled: !Hotkeys.recording && sequence !== "" && window.page !== "library"
+                 && window.page !== "setup"
         onActivated: window.page = "library"
     }
 
