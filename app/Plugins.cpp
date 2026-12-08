@@ -145,7 +145,7 @@ void Plugins::showToast(const Plugin &plugin, const QString &message)
     // With the plugin's name, so a plugin can't pass itself off as Musica.
     QString text = message.simplified();
     if (text.size() > 120)
-        text = text.left(119) + QStringLiteral("…");
+        text = text.left(117) + QStringLiteral("...");
     emit toast(tr("%1: %2").arg(plugin.name, text));
 }
 

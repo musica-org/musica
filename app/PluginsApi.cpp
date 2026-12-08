@@ -1081,7 +1081,7 @@ QVariant widgetProperty(lua_State *L, const QString &name, Build &b, const QStri
     const int value = lua_gettop(L);
     if (lua_isfunction(L, value)) {
         if (!name.startsWith(QLatin1String("on")))
-            luaL_error(L, "only on… properties (onClick, onChange) can be functions, not '%s'", qUtf8Printable(name));
+            luaL_error(L, "only on... properties (onClick, onChange) can be functions, not '%s'", qUtf8Printable(name));
         return addCallback(L, value, b, key, name == QLatin1String("onChange"));
     }
     if (name == QLatin1String("image") || name == QLatin1String("source"))
