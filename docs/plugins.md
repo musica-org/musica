@@ -4,9 +4,9 @@ Plugins add features to Musica. They are written in [Lua](https://www.lua.org)
 5.4, and Musica runs them itself: there is nothing to build or install
 besides the plugin's folder.
 
-This page is for people writing plugins. It covers what the plugin API can
-do today; it grows with each step of `docs/steps/13-plugins.md` (see
-`docs/steps/13-plugins.md`).
+This page is for people writing plugins: it covers the whole plugin API,
+version 1. The built-in Lyrics plugin (`plugins/lyrics/`) is a complete
+example: a panel, settings, events and HTTP.
 
 ## Installing a plugin
 
@@ -89,7 +89,7 @@ The standard library without what could reach outside the plugin:
 ### musica
 | | |
 |---|---|
-| `musica.id`, `musica.api`, `musica.version` | The plugin's id, the plugin API version Musica offers, and Musica's version (`"0.2.0"`). |
+| `musica.id`, `musica.api`, `musica.version` | The plugin's id, the plugin API version Musica offers, and Musica's version (a string such as `"0.2.0"`). |
 | `musica.log(...)` | Writes to Musica's log, as `[id] values…`. Run Musica from a terminal to see it. |
 | `musica.on(event, fn)` | Calls `fn` on an event (see **Events** below). An unknown name is an error, to catch typos. |
 | `musica.timer.after(ms, fn)` | Calls `fn` once, `ms` milliseconds from now. Returns a timer. |
@@ -109,7 +109,7 @@ handler has returned.
 | `"track"` | the song (see below), or `nil` | Another song starts, or the queue ends. Not for the same song again (repeat one) or when shuffle moves it. |
 | `"state"` | `"playing"`, `"paused"` or `"stopped"` | Playback starts, pauses, or stops (nothing loaded). |
 | `"position"` | the position in ms | Once a second while playing. |
-| `"queue"` | nothing | Songs added, removed, moved or shuffled; read it with `musica.player.current()` for now. |
+| `"queue"` | nothing | Songs added, removed, moved or shuffled. Plugins can't read the queue yet, only the current song (`musica.player.current()`). |
 | `"volume"` | the volume, 0 to 1 | The player bar's volume changes. |
 | `"library"` | nothing | A library scan finished (at startup, after changes in the folders, on F5). |
 | `"shutdown"` | nothing | The plugin is turned off, changed, removed, or Musica quits. Save what you need here. |

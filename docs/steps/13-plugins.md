@@ -266,12 +266,11 @@ Each step ends with something usable and committed:
    and a panel, and a gallery of every widget.
 4. **Library and tags**: reading, overrides (schema v6), covers, playlists.
    Test plugin: missing covers from MusicBrainz and the Cover Art Archive.
-5. **Audio effects**: decoder-thread chain. Test plugin: a bass boost or
-   stereo width.
+5. **Audio effects**: decoder-thread chain. Test plugin: a bass boost.
 6. **Docs** (`docs/plugins.md`, progress, changelog) and the 0.3.0 dev build.
 
 ## Open questions
-- Ship the test plugins in the repo (`examples/plugins/`) as samples for
-  authors, or keep them out?
+- [x] Ship the test plugins in the repo as samples? No: they stay private;
+  only Lyrics is in the repo, as a built-in plugin.
 - Zips: unpack them on drop (needs a zip library, e.g. miniz) already in
   0.3.0, or wait for downloading?

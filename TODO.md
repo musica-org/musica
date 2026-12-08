@@ -69,7 +69,7 @@
       (`docs/steps/12-first-run.md`)
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
 - [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
-- [ ] Options › plugins (comes with the plugin engine, see 0.3.0 below)
+- [x] Options › plugins (comes with the plugin engine, see 0.3.0 below)
 - [ ] Options › updates
 
 ### Now: equalizer and ReplayGain
@@ -79,7 +79,7 @@
       background after a scan; stored in the library, files untouched)
 
 ### 0.3.0: plugin engine
-- [ ] Build the plugin engine, the main feature of the 0.3.0 dev build,
+- [x] Build the plugin engine, the main feature of the 0.3.0 dev build,
       and fill Options › plugins with it (`docs/steps/13-plugins.md`):
   - [x] 1. Engine: Lua, sandbox, crashes, Options › plugins, drop in
   - [x] 2. Playback: events, player control, HTTP, toasts

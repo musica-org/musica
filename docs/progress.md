@@ -22,6 +22,7 @@ list is `TODO.md`.
 | Media keys | The keyboard's media keys and the desktop's now-playing controls, with the window in the background or hidden: MPRIS on Linux, System Media Transport Controls on Windows | `10-media-keys.md` |
 | Watching folders | The library's folders are watched; new, removed and renamed songs and folders show up a moment later; F5 rescans by hand | `11-watching-folders.md` |
 | First-run setup | Welcome screen and five steps on a new install: albums folder, playlists folder, close to tray, hotkeys; the playlists folder can now be chosen | `12-first-run.md` |
+| Plugins | Lua plugins dropped into Options › plugins, sandboxed (memory and time limits, crashes stop only the plugin): playback events and control, HTTP, JSON, settings, toasts, side panels and settings built from widgets, the library (reading, tag and cover changes kept in the database, playlists, the queue) and audio effects on the decoder thread; built-in Lyrics plugin (LRCLIB) | `13-plugins.md`, `docs/plugins.md` |
 | Translations | Every UI string translatable; one Qt Linguist file per language, built into the app; language choice in Options › general and at the start of the setup, switching at once | `docs/translations.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
@@ -38,7 +39,7 @@ list is `TODO.md`.
 
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
-- **Options:** plugins and updates tabs
+- **Options:** updates tab
 - **Translations:** a first language (the engine and every string are ready, `docs/translations.md`)
 - **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
 
