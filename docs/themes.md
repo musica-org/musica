@@ -20,8 +20,11 @@ and how to write a theme.
   |---|---|---|
   | `%LOCALAPPDATA%\Musica\themes` | `~/.local/share/Musica/themes` | `~/Library/Application Support/Musica/themes` |
 
-  **Options › themes** has an "open themes folder" button, and a "reload"
-  button to pick up new or changed files without restarting.
+  The folder is watched: a theme added, changed or removed shows up at once,
+  and the theme in use is reapplied as soon as its file is saved, so you can
+  edit a theme and watch Musica change. **Options › themes** has an "open
+  themes folder" button, and a "reload" button for when a change isn't
+  noticed (some network drives don't report them).
 - **Every colour in the app** comes from the theme: 37 colours (listed
   below), including popups, menus, fields, buttons, checkboxes, sliders,
   error messages and hover highlights. None are hard-coded in the UI any
@@ -104,10 +107,9 @@ and how to write a theme.
 - **Recolouring is limited to the bundled icons.** It works only on their
   five known colours. Your own icons are used as you drew them; to tint them
   for another theme, ship a second set.
-- **No automatic reload.** Musica doesn't watch the themes folder, so press
-  "reload" after editing a theme.
-- **No in-app theme editor**, and the reasons a value was ignored only show
-  up in the log, not in the app.
+- **No in-app theme editor** (a separate one is being made:
+  [Musica Theme Creator](https://github.com/musica-org/theme-creator)), and
+  the reasons a value was ignored only show up in the log, not in the app.
 - **No following the system's light or dark mode** (left out on purpose).
 
 ## Writing a theme
