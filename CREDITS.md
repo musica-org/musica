@@ -26,6 +26,10 @@ Third-party assets bundled with Musica.
 - **Lua 5.4.9** by Lua.org, PUC-Rio (MIT), the language of plugins. Its
   library sources are bundled unchanged in `third_party/lua/` and built into
   the app; license in `third_party/lua/LICENSE`. https://www.lua.org
+- **miniz 3.1.2** by Rich Geldreich and others (MIT), which unpacks the zips
+  of themes downloaded from the catalog. The release's `miniz.c` and
+  `miniz.h` are bundled unchanged in `third_party/miniz/`; license in
+  `third_party/miniz/LICENSE`. https://github.com/richgel999/miniz
 - On Windows the app folder ships **FFmpeg** as DLLs built by vcpkg
   (`vcpkg.json`): LGPL v2.1+, no GPL parts, dynamically linked so it can be
   swapped. Its license is installed as `licenses/ffmpeg.txt`, and the source is

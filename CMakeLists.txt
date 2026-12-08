@@ -40,6 +40,8 @@ endif()
 
 # Plugins are written in Lua, bundled in third_party/lua.
 add_subdirectory(third_party/lua)
+# Zips from the theme and plugin catalogs are read with miniz (third_party/miniz).
+add_subdirectory(third_party/miniz)
 
 qt_add_executable(musica
     app/main.cpp
