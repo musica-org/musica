@@ -55,15 +55,20 @@ listenbrainz/
 - Later: download from a GitHub link or a list, with updates.
 
 ## Lua
-- Lua 5.4 (MIT), vendored as source in `third_party/lua/` and built as a
-  static library by CMake, so every OS gets the same version without a
+- Lua 5.4 (5.4.9, MIT), vendored as source in `third_party/lua/` and built
+  as a static library by CMake, so every OS gets the same version without a
   pkg-config or vcpkg package. Recorded in `CREDITS.md`.
+- Compiled as **C++**, which Lua supports: its errors are then C++
+  exceptions, which unwind through Musica's C++ API functions and run their
+  destructors (with `longjmp` they would skip them).
+- Each plugin's memory goes through its own allocator, capped at 64 MB.
 - One `lua_State` per plugin, on the main thread. Its own files are loaded
   with `require`, and nothing else.
 - **Sandbox**: base library without `dofile`/`loadfile` and with `load` for
   text only; `string`, `table`, `math`, `utf8`, `coroutine`; from `os` only
-  `time`, `clock` and `date`. No `io`, no `package`, no native modules: a
-  plugin can't touch files or run programs except through the `musica` API.
+  `time`, `clock`, `date` and `difftime`. No `io`, no `package`, no native
+  modules: a plugin can't touch files or run programs except through the
+  `musica` API.
 - **Crashes**: every call into a plugin goes through `lua_pcall`. An error,
   or a call that runs too long (an instruction-count hook stops it after
   about a second), stops the plugin: the "oops!" popup from the Figma shows
@@ -94,7 +99,8 @@ and never block the main thread.
 - **Timers**: `musica.timer.after(ms, fn)`, `musica.timer.every(ms, fn)`
   (returns a handle with `:stop()`).
 - **Settings**: `musica.settings.get(key, default)`, `set(key, value)`,
-  stored in Musica's settings under `plugins/<id>/`.
+  stored in Musica's settings under `plugins/<id>/`, as JSON text so
+  numbers, booleans and tables come back with their types.
 - **UI**: see below.
 - **Other**: `musica.log(...)`, `musica.language` (the UI language code),
   `musica.version`, `musica.api`.
@@ -152,7 +158,8 @@ blocks before they are buffered:
 ## Options › plugins
 Laid out like Options › themes:
 - Empty: the Figma's "404 - nothing found…" and "tip: download plugins from
-  github!".
+  github!", plus the two buttons below (not in the Figma: without them
+  there would be no way to find the folder).
 - One row per plugin: icon, name, version, author, description, permissions,
   a toggle; when stopped by a crash, the message and "turn on again". A
   chevron opens its settings (from `musica.ui.settings`).
@@ -178,11 +185,15 @@ CONTRIBUTING: no new classes unless needed. This needs one:
 Each step ends with something usable and committed:
 1. **Engine**: vendored Lua, `Plugins`, sandbox, crash handling and popup,
    Options › plugins (list, toggle, drop in, folder, remove), settings, log,
-   timers. Test plugin: a sleep timer.
-2. **Playback**: events, player control, HTTP. Test plugin: a ListenBrainz
-   scrobbler.
-3. **UI**: widgets, settings in Options › plugins, panels, toasts. Test
-   plugin: lyrics in a panel (from LRCLIB).
+   timers. Tested with throwaway plugins (timers, settings, `require`, an
+   endless loop, one hiding it in `pcall`, a memory hog, sandbox escapes,
+   bad manifests).
+2. **Playback**: events, player control, HTTP, and `musica.ui.toast()`
+   (moved here from step 3, so plugins can show something in the app from
+   the start). Test plugins: a sleep timer (moved here from step 1: it
+   needs player control) and a ListenBrainz scrobbler.
+3. **UI**: widgets, settings in Options › plugins, panels. Test plugin:
+   lyrics in a panel (from LRCLIB).
 4. **Library and tags**: reading, overrides (schema v5), covers, playlists.
    Test plugin: missing covers from the Cover Art Archive.
 5. **Audio effects**: decoder-thread chain. Test plugin: a bass boost or
