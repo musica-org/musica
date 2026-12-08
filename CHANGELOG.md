@@ -6,6 +6,71 @@ All notable changes to Musica. The format follows
 and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
 `-dev.N` pre-releases).
 
+## [0.3.0-dev.1] - 2026-12-08
+
+Third dev build: plugins. Lua plugins can control playback, go online, add
+settings and side panels, change the library and the sound; Lyrics comes
+built in. Expect rough edges.
+
+### Features
+
+**Plugins**
+- Lua plugin engine: plugins are folders dropped onto options › plugins or
+  into the plugins folder, start off, and show their permissions (internet,
+  library, sound) before they're turned on ([c2b9ecb], [aa45438])
+- Each plugin runs sandboxed with memory and time limits; one that breaks is
+  stopped and turned off with an "oops!" popup, and the rest of Musica
+  carries on ([c2b9ecb], [aa45438])
+- Playback events and control, HTTP, JSON, settings and toasts for plugins
+  ([2afa671], [5786332])
+- Plugin settings under their row in options › plugins, and side panels
+  opened from a new player bar button, built from widgets drawn with the
+  theme ([b1d18ee], [5ca67df])
+- Plugins can read the library, change songs' tags and albums' covers (kept
+  in the database, the files are never written), make their own playlists
+  and add songs to the queue ([c840bbb], [de7506b])
+- Audio effects: a plugin's `effect.lua` processes the sound on the decoder
+  thread ([3bc006a], [e447639])
+- Built-in Lyrics plugin: the playing song's lyrics in a side panel from
+  LRCLIB, following along when synced, with settings for how they look
+  ([44704db])
+
+**Library**
+- Folder changes are checked for every 5 seconds, paused while the window is
+  hidden in the tray, with one catch-up scan when it comes back ([915a3c0],
+  [666945d])
+
+**Interface**
+- The volume slider shows vertically on hovering the speaker icon when the
+  player bar is too narrow for it ([622206e])
+
+### Bug fixes
+- **ui:** the album page refreshes when a plugin changes the library
+  ([49b33fa])
+
+### Build and CI
+- Lua 5.4.9 bundled in `third_party/lua/` and compiled as C++ ([55a4773])
+
+### Documentation
+- Plans for the plugin engine ([5987fd2], [6cc8a33]) and the watcher
+  ([71524ef])
+- `docs/plugins.md`: the guide for writing plugins ([d85f841], [660881f],
+  [539f95b], [b2ab326], [b43bd8f], [96a2c49])
+- The progress page and `AGENTS.md` brought up to date ([3a50a99],
+  [96a2c49])
+
+### Known limitations
+- Plugins can't be installed from a zip yet, nor downloaded from the app.
+- A change to an audio effect's settings is heard after about a second (the
+  music is decoded ahead).
+- No translations yet: the app is English only until the first language is
+  added.
+- Not there yet: options › updates, installers, a macOS build.
+- The Linux build links against the system Qt (6.5+) and FFmpeg; it is built
+  and tested on Arch only.
+- Windows: the build isn't code-signed (SmartScreen warns on first start), and
+  Win+Left/Right don't snap the window to half the screen.
+
 ## [0.2.0-dev.1] - 2026-12-08
 
 Second dev build: sound options, themes, the tray, media keys, a first-run
@@ -178,6 +243,7 @@ Expect rough edges.
 - Windows: the build isn't code-signed (SmartScreen warns on first start), and
   Win+Left/Right don't snap the window to half the screen.
 
+[0.3.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.3.0-dev.1
 [0.2.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.2.0-dev.1
 [0.1.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.1.0-dev.1
 
@@ -275,3 +341,29 @@ Expect rough edges.
 [6f97377]: https://github.com/musica-org/musica/commit/6f97377
 [a0c261b]: https://github.com/musica-org/musica/commit/a0c261b
 [9dab885]: https://github.com/musica-org/musica/commit/9dab885
+[c2b9ecb]: https://github.com/musica-org/musica/commit/c2b9ecb
+[aa45438]: https://github.com/musica-org/musica/commit/aa45438
+[2afa671]: https://github.com/musica-org/musica/commit/2afa671
+[5786332]: https://github.com/musica-org/musica/commit/5786332
+[b1d18ee]: https://github.com/musica-org/musica/commit/b1d18ee
+[5ca67df]: https://github.com/musica-org/musica/commit/5ca67df
+[c840bbb]: https://github.com/musica-org/musica/commit/c840bbb
+[de7506b]: https://github.com/musica-org/musica/commit/de7506b
+[3bc006a]: https://github.com/musica-org/musica/commit/3bc006a
+[e447639]: https://github.com/musica-org/musica/commit/e447639
+[44704db]: https://github.com/musica-org/musica/commit/44704db
+[915a3c0]: https://github.com/musica-org/musica/commit/915a3c0
+[666945d]: https://github.com/musica-org/musica/commit/666945d
+[622206e]: https://github.com/musica-org/musica/commit/622206e
+[49b33fa]: https://github.com/musica-org/musica/commit/49b33fa
+[55a4773]: https://github.com/musica-org/musica/commit/55a4773
+[5987fd2]: https://github.com/musica-org/musica/commit/5987fd2
+[6cc8a33]: https://github.com/musica-org/musica/commit/6cc8a33
+[71524ef]: https://github.com/musica-org/musica/commit/71524ef
+[d85f841]: https://github.com/musica-org/musica/commit/d85f841
+[660881f]: https://github.com/musica-org/musica/commit/660881f
+[539f95b]: https://github.com/musica-org/musica/commit/539f95b
+[b2ab326]: https://github.com/musica-org/musica/commit/b2ab326
+[b43bd8f]: https://github.com/musica-org/musica/commit/b43bd8f
+[96a2c49]: https://github.com/musica-org/musica/commit/96a2c49
+[3a50a99]: https://github.com/musica-org/musica/commit/3a50a99
