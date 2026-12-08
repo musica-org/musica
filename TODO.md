@@ -65,7 +65,7 @@
       (`docs/steps/12-first-run.md`)
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
 - [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
-- [ ] Options › plugins
+- [ ] Options › plugins (comes with the plugin engine, see 0.3.0 below)
 - [ ] Options › updates
 
 ### Now: equalizer and ReplayGain
@@ -73,6 +73,10 @@
 - [x] ReplayGain
 - [x] Measure the loudness of songs without ReplayGain tags (EBU R128, in the
       background after a scan; stored in the library, files untouched)
+
+### 0.3.0: plugin engine
+- [ ] Build the plugin engine, the main feature of the 0.3.0 dev build
+      (plan in `docs/steps/` first), and fill Options › plugins with it
 
 ### Translations
 - [x] Translation engine: one Qt Linguist `.ts` file per language
