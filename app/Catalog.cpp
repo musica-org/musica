@@ -1,0 +1,351 @@
+#include "app/Catalog.h"
+
+#include "app/Paths.h"
+
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QRegularExpression>
+#include <QVersionNumber>
+
+#include <miniz.h>
+
+#include <algorithm>
+
+namespace {
+
+// The same limits as the catalogs' tools/check.py.
+qint64 maxDownload(const QString &kind)
+{
+    return (kind == QLatin1String("plugins") ? 5 : 20) * 1024 * 1024;
+}
+constexpr qint64 kMaxIndex = 5 * 1024 * 1024;
+constexpr int kMaxFiles = 2000;
+constexpr int kTimeout = 60 * 1000;
+
+const QRegularExpression kId(QStringLiteral("^[A-Za-z0-9._-]{1,64}$"));
+
+QNetworkRequest request(const QUrl &url)
+{
+    QNetworkRequest r(url);
+    r.setTransferTimeout(kTimeout);
+    r.setHeader(QNetworkRequest::UserAgentHeader,
+                QStringLiteral("Musica/%1").arg(QCoreApplication::applicationVersion()));
+    return r;
+}
+
+// A name from the zip that stays inside the folder it's unpacked in.
+bool safeName(const QString &name)
+{
+    if (name.isEmpty() || name.startsWith(QLatin1Char('/')) || name.contains(QLatin1Char(':')))
+        return false;
+    const QStringList parts = name.split(QLatin1Char('/'));
+    return !parts.contains(QStringLiteral("..")) && !parts.contains(QStringLiteral("."));
+}
+
+} // namespace
+
+Catalog::Catalog(const QString &kind, const QString &folder, QObject *parent)
+    : QObject(parent), m_kind(kind), m_folder(folder),
+      m_indexUrl(QStringLiteral("https://musica-org.github.io/%1/index.json").arg(kind))
+{
+}
+
+QNetworkAccessManager *Catalog::network()
+{
+    if (!m_network)
+        m_network = new QNetworkAccessManager(this);
+    return m_network;
+}
+
+void Catalog::setStatus(const QString &status, const QString &error)
+{
+    m_status = status;
+    m_error = error;
+    emit statusChanged();
+}
+
+void Catalog::refresh()
+{
+    if (m_index)
+        return;
+    setStatus(QStringLiteral("loading"));
+    m_index = network()->get(request(QUrl(m_indexUrl)));
+    connect(m_index, &QNetworkReply::downloadProgress, m_index, [reply = m_index](qint64 received, qint64) {
+        if (received > kMaxIndex)
+            reply->abort();
+    });
+    connect(m_index, &QNetworkReply::finished, this, [this, reply = m_index] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            qWarning().noquote() << "Catalog" << m_indexUrl << "couldn't be fetched:" << reply->errorString();
+            setStatus(QStringLiteral("failed"), reply->errorString());
+            return;
+        }
+        readIndex(reply->readAll());
+    });
+}
+
+void Catalog::readIndex(const QByteArray &data)
+{
+    const QJsonObject index = QJsonDocument::fromJson(data).object();
+    if (index.value(QStringLiteral("format")).toInt() != 1
+        || index.value(QStringLiteral("kind")).toString() != m_kind) {
+        setStatus(QStringLiteral("failed"), tr("The catalog isn't in a format this version of Musica can read."));
+        return;
+    }
+    m_entries.clear();
+    for (const QJsonValue &value : index.value(QStringLiteral("entries")).toArray()) {
+        const QVariantMap entry = value.toObject().toVariantMap();
+        // The catalog's CI checks the entries; these are the ones Musica
+        // relies on to install them safely.
+        if (!kId.match(entry.value(QStringLiteral("id")).toString()).hasMatch()
+            || !entry.value(QStringLiteral("download")).toString().startsWith(QLatin1String("https://"))
+            || entry.value(QStringLiteral("sha256")).toString().size() != 64)
+            continue;
+        m_entries.append(entry);
+    }
+    std::sort(m_entries.begin(), m_entries.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("name")).toString().compare(
+                   b.toMap().value(QStringLiteral("name")).toString(), Qt::CaseInsensitive) < 0;
+    });
+    updateInstalled();
+    setStatus(QStringLiteral("ready"));
+}
+
+void Catalog::updateInstalled()
+{
+    const Settings settings;
+    const QVersionNumber app = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+    for (QVariant &value : m_entries) {
+        QVariantMap entry = value.toMap();
+        const QString id = entry.value(QStringLiteral("id")).toString();
+        const bool installed = QFileInfo::exists(m_folder + QLatin1Char('/') + id)
+                               || (m_kind == QLatin1String("themes")
+                                   && QFileInfo::exists(m_folder + QLatin1Char('/') + id + QStringLiteral(".json")));
+        const QString key = QStringLiteral("catalog/%1/%2").arg(m_kind, id);
+        const bool fromCatalog = installed && settings.contains(key);
+        const QString installedVersion = fromCatalog ? settings.value(key).toString() : QString();
+        entry.insert(QStringLiteral("installed"), installed);
+        entry.insert(QStringLiteral("fromCatalog"), fromCatalog);
+        entry.insert(QStringLiteral("installedVersion"), installedVersion);
+        entry.insert(QStringLiteral("update"),
+                     fromCatalog && QVersionNumber::fromString(entry.value(QStringLiteral("version")).toString())
+                                        > QVersionNumber::fromString(installedVersion));
+        entry.insert(QStringLiteral("compatible"),
+                     QVersionNumber::fromString(entry.value(QStringLiteral("musica")).toString()) <= app);
+        value = entry;
+    }
+    emit entriesChanged();
+}
+
+QVariantMap Catalog::entry(const QString &id) const
+{
+    for (const QVariant &value : m_entries)
+        if (value.toMap().value(QStringLiteral("id")).toString() == id)
+            return value.toMap();
+    return {};
+}
+
+void Catalog::install(const QString &id)
+{
+    const QVariantMap e = entry(id);
+    if (e.isEmpty() || m_queue.contains(id))
+        return;
+    if (!e.value(QStringLiteral("compatible")).toBool()) {
+        emit installFailed(id, tr("It needs Musica %1 or newer.").arg(e.value(QStringLiteral("musica")).toString()));
+        return;
+    }
+    m_queue.append(id);
+    emit installingChanged();
+    if (m_queue.size() == 1)
+        next();
+}
+
+void Catalog::next()
+{
+    if (m_queue.isEmpty())
+        return;
+    const QVariantMap e = entry(m_queue.first());
+    const qint64 max = maxDownload(m_kind);
+    m_download = network()->get(request(QUrl(e.value(QStringLiteral("download")).toString())));
+    connect(m_download, &QNetworkReply::downloadProgress, m_download,
+            [reply = m_download, max](qint64 received, qint64 total) {
+                if (received > max || total > max) {
+                    reply->setProperty("tooBig", true);
+                    reply->abort();
+                }
+            });
+    connect(m_download, &QNetworkReply::finished, this, [this, e, max, reply = m_download] {
+        reply->deleteLater();
+        const QByteArray zip = reply->readAll();
+        if (reply->error() != QNetworkReply::NoError || zip.size() > max) {
+            const QString why = reply->property("tooBig").toBool() || zip.size() > max
+                                    ? tr("The download is over %1 MB.").arg(max / (1024 * 1024))
+                                    : reply->errorString();
+            emit installFailed(e.value(QStringLiteral("id")).toString(), why);
+        } else {
+            finishInstall(e, zip);
+        }
+        m_queue.removeFirst();
+        emit installingChanged();
+        next();
+    });
+}
+
+void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
+{
+    const QString id = entry.value(QStringLiteral("id")).toString();
+    const auto fail = [&](const QString &why) {
+        qWarning().noquote() << "Catalog: couldn't install" << m_kind << id << "-" << why;
+        emit installFailed(id, why);
+    };
+
+    // The checksum pins the zip the catalog reviewed.
+    if (QCryptographicHash::hash(zip, QCryptographicHash::Sha256).toHex()
+        != entry.value(QStringLiteral("sha256")).toString().toLatin1()) {
+        fail(tr("The download isn't the one the catalog lists: it may have changed since it was checked."));
+        return;
+    }
+
+    // Unpacked next to the folder (same disk, so moving it in is a rename),
+    // then moved in place of any older copy.
+    QDir staging(Paths::dataDir() + QStringLiteral("/catalog-download"));
+    staging.removeRecursively();
+    if (!QDir().mkpath(staging.path())) {
+        fail(tr("Couldn't make the folder %1.").arg(QDir::toNativeSeparators(staging.path())));
+        return;
+    }
+    if (const QString why = unpack(entry, zip, staging.path()); !why.isEmpty()) {
+        staging.removeRecursively();
+        fail(why);
+        return;
+    }
+    const bool single = QFileInfo::exists(staging.filePath(id + QStringLiteral(".json")));
+    const QString name = single ? id + QStringLiteral(".json") : id;
+    QDir().mkpath(m_folder);
+    const QString target = m_folder + QLatin1Char('/') + name;
+    // The older copy, as a file or a folder (a theme can change from one to the other).
+    for (const QString &old : {m_folder + QLatin1Char('/') + id, m_folder + QLatin1Char('/') + id + QStringLiteral(".json")}) {
+        const QFileInfo info(old);
+        if ((info.isDir() && !QDir(old).removeRecursively()) || (info.isFile() && !QFile::remove(old))) {
+            staging.removeRecursively();
+            fail(tr("Couldn't replace the copy already in %1: is it open somewhere?").arg(QDir::toNativeSeparators(m_folder)));
+            return;
+        }
+    }
+    if (!QDir().rename(staging.filePath(name), target)) {
+        staging.removeRecursively();
+        fail(tr("Couldn't move it into %1.").arg(QDir::toNativeSeparators(m_folder)));
+        return;
+    }
+    staging.removeRecursively();
+    Settings().setValue(QStringLiteral("catalog/%1/%2").arg(m_kind, id), entry.value(QStringLiteral("version")));
+
+    // A theme extending another catalog theme: install that too.
+    if (m_kind == QLatin1String("themes")) {
+        QFile file(single ? target : target + QStringLiteral("/theme.json"));
+        if (file.open(QIODevice::ReadOnly)) {
+            const QString base = QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("extends")).toString();
+            if (!base.isEmpty() && !this->entry(base).isEmpty()
+                && !QFileInfo::exists(m_folder + QLatin1Char('/') + base)
+                && !QFileInfo::exists(m_folder + QLatin1Char('/') + base + QStringLiteral(".json")))
+                install(base);
+        }
+    }
+    updateInstalled();
+    emit installed(id);
+}
+
+QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const QString &staging) const
+{
+    const QString id = entry.value(QStringLiteral("id")).toString();
+    const QString bad = tr("The download isn't a zip Musica can install.");
+    mz_zip_archive archive{};
+    if (!mz_zip_reader_init_mem(&archive, zip.constData(), static_cast<size_t>(zip.size()), 0))
+        return bad;
+
+    // Every file's name and data, checked before anything is written.
+    QList<std::pair<QString, QByteArray>> files;
+    qint64 total = 0;
+    const qint64 maxTotal = 4 * maxDownload(m_kind);
+    QString why;
+    const mz_uint count = mz_zip_reader_get_num_files(&archive);
+    if (count > kMaxFiles)
+        why = tr("The download holds over %1 files.").arg(kMaxFiles);
+    for (mz_uint i = 0; why.isEmpty() && i < count; ++i) {
+        mz_zip_archive_file_stat stat;
+        if (!mz_zip_reader_file_stat(&archive, i, &stat)) {
+            why = bad;
+            break;
+        }
+        const QString name = QString::fromUtf8(stat.m_filename).replace(QLatin1Char('\\'), QLatin1Char('/'));
+        if (!safeName(name.endsWith(QLatin1Char('/')) ? name.chopped(1) : name)) {
+            why = tr("The download has a file that would land outside its folder: %1").arg(name);
+            break;
+        }
+        if (((stat.m_external_attr >> 16) & 0170000) == 0120000) {
+            why = tr("The download has a link in it: %1").arg(name);
+            break;
+        }
+        if (stat.m_is_encrypted || !stat.m_is_supported) {
+            why = bad;
+            break;
+        }
+        if (stat.m_is_directory)
+            continue;
+        total += static_cast<qint64>(stat.m_uncomp_size);
+        if (total > maxTotal) {
+            why = tr("The download unpacks to over %1 MB.").arg(maxTotal / (1024 * 1024));
+            break;
+        }
+        size_t size = 0;
+        void *data = mz_zip_reader_extract_to_heap(&archive, i, &size, 0);
+        if (!data) {
+            why = bad;
+            break;
+        }
+        files.append({name, QByteArray(static_cast<const char *>(data), static_cast<qsizetype>(size))});
+        mz_free(data);
+    }
+    mz_zip_reader_end(&archive);
+    if (!why.isEmpty())
+        return why;
+
+    // Laid out as it's installed: a theme's file alone, or one folder named
+    // after the id (a theme's with theme.json, a plugin's with plugin.json
+    // and main.lua).
+    QStringList names;
+    for (const auto &[name, data] : files)
+        names.append(name);
+    const QString folder = id + QLatin1Char('/');
+    const bool inFolder = !names.isEmpty()
+                          && std::all_of(names.cbegin(), names.cend(), [&](const QString &n) { return n.startsWith(folder); });
+    bool laidOut = false;
+    if (m_kind == QLatin1String("themes"))
+        laidOut = names == QStringList{id + QStringLiteral(".json")}
+                  || (inFolder && names.contains(folder + QStringLiteral("theme.json")));
+    else
+        laidOut = inFolder && names.contains(folder + QStringLiteral("plugin.json"))
+                  && names.contains(folder + QStringLiteral("main.lua"));
+    if (!laidOut)
+        return bad;
+
+    const QDir dir(staging);
+    for (const auto &[name, data] : files) {
+        const QString path = dir.filePath(name);
+        QDir().mkpath(QFileInfo(path).path());
+        QFile out(path);
+        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+            return tr("Couldn't write %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
+    }
+    return {};
+}

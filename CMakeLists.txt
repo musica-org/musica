@@ -45,6 +45,7 @@ add_subdirectory(third_party/miniz)
 
 qt_add_executable(musica
     app/main.cpp
+    app/Catalog.h          app/Catalog.cpp
     app/Hotkeys.h          app/Hotkeys.cpp
     app/Paths.h            app/Paths.cpp
     app/Plugins.h          app/Plugins.cpp
@@ -186,9 +187,10 @@ target_link_libraries(musica PRIVATE
     # The tray menu (Qt.labs.platform) falls back to a widgets QMenu where the
     # platform has no native one (Windows, Linux without a StatusNotifier host).
     Qt6::Widgets
-    Qt6::Network # plugins' musica.http
+    Qt6::Network # plugins' musica.http, the catalogs
     musica_ffmpeg
     musica_lua
+    musica_miniz
 )
 
 # Media keys (platform/MediaKeys.h): one implementation per OS.

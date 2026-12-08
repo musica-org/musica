@@ -4,6 +4,7 @@
 #include "library/Database.h"
 #include "library/Library.h"
 #include "library/Playlists.h"
+#include "app/Catalog.h"
 #include "app/Hotkeys.h"
 #include "app/Paths.h"
 #include "app/Plugins.h"
@@ -96,6 +97,11 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
+    // Themes to download (musica-org/themes), fetched when the page opens.
+    Catalog themeCatalog(QStringLiteral("themes"), themes.folder());
+    QObject::connect(&themes, &Themes::themesChanged, &themeCatalog, &Catalog::updateInstalled);
+    QObject::connect(&themeCatalog, &Catalog::installed, &themes, &Themes::reload);
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "ThemeCatalog", &themeCatalog);
     // Lua plugins (docs/plugins.md); started once the UI is up.
     Plugins plugins(&player, &library, &playlists);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
