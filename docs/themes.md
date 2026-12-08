@@ -25,6 +25,13 @@ and how to write a theme.
   edit a theme and watch Musica change. **Options › themes** has an "open
   themes folder" button, and a "reload" button for when a change isn't
   noticed (some network drives don't report them).
+- **Themes other people share**: **Options › themes › more themes** lists
+  the [theme catalog](https://github.com/musica-org/themes) and installs
+  from it. The list is fetched only when you press "browse themes". Each
+  theme's zip is checked against the catalog's sha256 before it's unpacked,
+  installed into the themes folder (with the catalog theme it `extends`,
+  if any), and offered again as an update when the catalog lists a newer
+  version. To share yours, see the catalog's README.
 - **Every colour in the app** comes from the theme: 37 colours (listed
   below), including popups, menus, fields, buttons, checkboxes, sliders,
   error messages and hover highlights. None are hard-coded in the UI any
@@ -248,3 +255,10 @@ the theme's detail or the default written in place. A theme change updates
 every binding at once. `docs/theme-details.md` is generated from those calls. Icons go through an image provider
 (`Theme.iconSource("name")`, i.e. `image://icon/name`) that recolours the
 bundled SVG, or serves the theme's own.
+
+`app/Catalog.cpp` is the catalog: it reads
+`https://musica-org.github.io/themes/index.json`, downloads an entry's zip,
+checks its sha256, unpacks it with miniz (`third_party/miniz`; nothing
+outside the theme's folder, no links, at most 80 MB unpacked) and moves it
+into the themes folder. Installed versions are kept in the settings under
+`catalog/themes/<id>`.

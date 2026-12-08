@@ -91,7 +91,7 @@
 ### Sharing themes and plugins (catalogs: `musica-org/themes`, `musica-org/plugins`)
 - [x] Catalog repos: one entry per theme or plugin, checked by
   `tools/check.py` in CI, published as `index.json` on GitHub Pages
-- [ ] Browse and install themes from the catalog (options › themes)
+- [x] Browse and install themes from the catalog (options › themes)
 - [ ] Browse and install plugins, with their permissions shown before install
 - [ ] Update notices for installed themes and plugins
 - [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its

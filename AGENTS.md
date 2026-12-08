@@ -36,7 +36,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 ## Architecture
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
   settings paths (`Paths`), in-app hotkeys (`Hotkeys`), JSON themes and the
-  recoloured icons (`Themes`), Lua plugins (`Plugins`, with their sandbox
+  recoloured icons (`Themes`), the theme catalog's browsing and
+  installing (`Catalog`), Lua plugins (`Plugins`, with their sandbox
   and API in `PluginsApi.cpp`, audio effects in `PluginEffects.cpp`;
   `docs/plugins.md`)
 - `ui/` — QML views and components (match Figma); `Theme.qml` exposes the
@@ -51,7 +52,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - `plugins/` — built-in Lua plugins, compiled into the app (`Plugins` loads
   them from `:/qt/qml/Musica/plugins/`; list each file in `CMakeLists.txt`)
 - `third_party/` — bundled libraries built with the app: Lua 5.4
-  (`third_party/lua/`, compiled as C++)
+  (`third_party/lua/`, compiled as C++), miniz for reading zips
+  (`third_party/miniz/`)
 - `platform/` — per-OS bits: launcher entry and release tarball script
   (`linux/`), icons and resources (`windows/`, `macos/`), moving settings
   from older builds (`LegacySettings`), media keys (`MediaKeys`: one
