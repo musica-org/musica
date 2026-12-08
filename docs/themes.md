@@ -258,7 +258,8 @@ every binding at once. `docs/theme-details.md` is generated from those calls. Ic
 (`Theme.iconSource("name")`, i.e. `image://icon/name`) that recolours the
 bundled SVG, or serves the theme's own.
 
-`app/Catalog.cpp` is the catalog: it reads
+`app/Catalog.cpp` is the catalog (one for themes, one for plugins; the
+page is `ui/CatalogPage.qml`): it reads
 `https://musica-org.github.io/themes/index.json`, downloads an entry's zip,
 checks its sha256, unpacks it with miniz (`third_party/miniz`; nothing
 outside the theme's folder, no links, at most 80 MB unpacked) and moves it

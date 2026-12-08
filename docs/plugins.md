@@ -10,14 +10,27 @@ example: a panel, settings, events and HTTP.
 
 ## Installing a plugin
 
-Drag the plugin's folder onto **Options › plugins**, or copy it into the
-plugins folder:
+**From the catalog:** Options › plugins › **get new plugins** opens the
+[plugin catalog](https://github.com/musica-org/plugins) on a page of its
+own: search, a filter (all, installed, updates), a grid of plugins, and a
+page for each with what it may do, its version and license, and buttons to
+install, update, turn on or off, or remove it. A plugin that asks for
+permissions shows them before it's installed; installed from the catalog, a
+plugin is turned on at once. Each plugin's zip is checked against the
+catalog's sha256 before it's unpacked. The list is fetched when the page
+opens, never in the background. Musica's own plugins (Sleep Timer,
+ListenBrainz, Cover Finder, Bass Boost, Widget Gallery, and Lyrics' source)
+are in [musica-org/official-plugins](https://github.com/musica-org/official-plugins).
+To share yours, see the catalog's README.
+
+**By hand:** drag the plugin's folder onto **Options › plugins**, or copy it
+into the plugins folder:
 
 | Windows | Linux | macOS |
 |---|---|---|
 | `%LOCALAPPDATA%\Musica\plugins` | `~/.local/share/Musica/plugins` | `~/Library/Application Support/Musica/plugins` |
 
-New plugins start **off**: turn them on in Options › plugins. A plugin that
+Plugins added by hand start **off**: turn them on in Options › plugins. A plugin that
 asks for permissions shows them first. Musica remembers which plugins are on
 and starts them with the app.
 
@@ -36,7 +49,8 @@ off until you turn them on, and can't be removed. Their source is in
 | **Lyrics** | The playing song's lyrics in a panel, from [LRCLIB](https://lrclib.net), following the song when they are synced, with the full lyrics below. Settings: follow or not, show the full lyrics or not, size and highlight of the current line, the line before, lines after, and a timing offset. Sends LRCLIB the song's title, artist, album and length. |
 
 A plugin you install with the id of a built-in one doesn't run ("another
-plugin already uses the id").
+plugin already uses the id"). The catalog lists Lyrics too, marked "built
+in", without an install button.
 
 ## A plugin's folder
 

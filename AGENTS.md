@@ -36,8 +36,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 ## Architecture
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
   settings paths (`Paths`), in-app hotkeys (`Hotkeys`), JSON themes and the
-  recoloured icons (`Themes`), the theme catalog's browsing and
-  installing (`Catalog`), Lua plugins (`Plugins`, with their sandbox
+  recoloured icons (`Themes`), the theme and plugin catalogs'
+  browsing and installing (`Catalog`; their page is `ui/CatalogPage.qml`), Lua plugins (`Plugins`, with their sandbox
   and API in `PluginsApi.cpp`, audio effects in `PluginEffects.cpp`;
   `docs/plugins.md`)
 - `ui/` — QML views and components (match Figma); `Theme.qml` exposes the

@@ -92,7 +92,7 @@
 - [x] Catalog repos: one entry per theme or plugin, checked by
   `tools/check.py` in CI, published as `index.json` on GitHub Pages
 - [x] Browse and install themes from the catalog (options › themes)
-- [ ] Browse and install plugins, with their permissions shown before install
+- [x] Browse and install plugins, with their permissions shown before install
 - [ ] Update notices for installed themes and plugins
 - [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its
   catalog entry (sha256, version and permissions from `plugin.json`) and
