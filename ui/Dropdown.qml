@@ -57,11 +57,15 @@ ComboBox {
         width: root.width
         implicitHeight: contentItem.implicitHeight + Theme.get("Dropdown.Popup.implicitHeight", 12)
         padding: Theme.get("Dropdown.Popup.padding", 6)
+        // Stays inside the window: a long list scrolls instead of running off it.
+        margins: Theme.get("Dropdown.Popup.margins", 12)
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight
             model: root.popup.visible ? root.delegateModel : null
             currentIndex: root.highlightedIndex
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator {}
         }
         background: Rectangle {
             radius: Theme.get("Dropdown.Rectangle.radius", 20)

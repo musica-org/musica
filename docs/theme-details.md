@@ -9,7 +9,7 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-430 keys.
+431 keys.
 
 ## Field
 
@@ -148,10 +148,11 @@ an id; the "Where" column shows which.
 | Key | Default | Where |
 |---|---|---|
 | `Dropdown.Popup.implicitHeight` | 12 | `Dropdown.qml:58` `implicitHeight: contentItem.implicitHeight + 12` |
+| `Dropdown.Popup.margins` | 12 | `Dropdown.qml:61` `margins: 12` |
 | `Dropdown.Popup.padding` | 6 | `Dropdown.qml:59` `padding: 6` |
 | `Dropdown.Popup.y` | 4 | `Dropdown.qml:56` `y: root.height + 4` |
 | `Dropdown.Rectangle.opacity` | 0.9 | `Dropdown.qml:16` `opacity: root.hovered ? 0.9 : 1.0` |
-| `Dropdown.Rectangle.radius` | 20 | `Dropdown.qml:67` `radius: 20` |
+| `Dropdown.Rectangle.radius` | 20 | `Dropdown.qml:71` `radius: 20` |
 | `Dropdown.Text.leftPadding` | 20 | `Dropdown.qml:20` `leftPadding: 20` |
 | `Dropdown.option.Text.leftPadding` | 8 | `Dropdown.qml:47` `leftPadding: 8` |
 
