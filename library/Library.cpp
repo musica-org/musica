@@ -264,13 +264,13 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
     loadFolders();
     m_albums->reload();
 
-    // Changes come in bursts (a copy writes many files): rescan once they
-    // have stopped for a moment.
-    m_changeDelay.setSingleShot(true);
-    m_changeDelay.setInterval(2000);
-    connect(&m_changeDelay, &QTimer::timeout, this, &Library::rescan);
-    connect(&m_folderWatcher, &QFileSystemWatcher::directoryChanged, &m_changeDelay,
-            qOverload<>(&QTimer::start));
+    // Changes come in bursts (a copy writes many files): look for them every
+    // 5 seconds at most, so a long copy shows up album by album as it goes.
+    m_changeCheck.setSingleShot(true);
+    m_changeCheck.setInterval(5000);
+    connect(&m_changeCheck, &QTimer::timeout, this, &Library::rescan);
+    connect(&m_folderWatcher, &QFileSystemWatcher::directoryChanged, this,
+            &Library::folderChanged);
 
     connect(&m_scanner, &QFutureWatcher<QStringList>::finished, this, [this] {
         watchFolders(m_scanner.result());
@@ -403,9 +403,31 @@ void Library::rescan()
         m_stopMeasuring = true;
         return;
     }
-    m_changeDelay.stop(); // this scan covers what it was waiting for
+    m_changesSeen = false; // this scan covers them
+    m_changeCheck.stop();
     m_scanner.setFuture(QtConcurrent::run(scanFolders, scanRoots(), playlistsFolder()));
     emit scanningChanged();
+}
+
+void Library::folderChanged()
+{
+    m_changesSeen = true;
+    // Not restarted by later changes: a copy that keeps going is still
+    // picked up every 5 seconds.
+    if (m_watching && !m_changeCheck.isActive())
+        m_changeCheck.start();
+}
+
+void Library::setWatching(bool watching)
+{
+    if (watching == m_watching)
+        return;
+    m_watching = watching;
+    if (!watching)
+        m_changeCheck.stop(); // the changes stay seen, for later
+    else if (m_changesSeen)
+        rescan(); // catch up with what changed while hidden
+    emit watchingChanged();
 }
 
 void Library::watchFolders(const QStringList &dirs)
