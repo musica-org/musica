@@ -17,10 +17,12 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
 const QString kManifest = QStringLiteral("plugin.json");
+const QString kBuiltInDir = QStringLiteral(":/qt/qml/Musica/plugins"); // plugins/ in the repo
 const QString kMain = QStringLiteral("main.lua");
 const QString kEnabledKey = QStringLiteral("plugins/enabled");
 const QStringList kPermissions = {QStringLiteral("network"), QStringLiteral("library"),
@@ -216,6 +218,7 @@ QVariantList Plugins::plugins() const
             {QStringLiteral("description"), p->description},
             {QStringLiteral("permissions"), p->permissions},
             {QStringLiteral("icon"), p->icon},
+            {QStringLiteral("builtIn"), p->builtIn},
             {QStringLiteral("enabled"), p->problem.isEmpty() && m_enabled.contains(p->id)},
             {QStringLiteral("error"), p->problem.isEmpty() ? p->crash : p->problem},
         });
@@ -255,6 +258,79 @@ void Plugins::setEnabled(const QString &id, bool enabled)
     emit pluginsChanged();
 }
 
+QVariantMap Plugins::ui() const
+{
+    QVariantMap out;
+    for (const auto &p : m_plugins) {
+        if (!p->L || (!p->settingsUi.isValid() && p->panelsUi.isEmpty()))
+            continue;
+        QVariantList panels;
+        for (const QVariantMap &panel : p->panelsUi)
+            panels.append(panel);
+        out.insert(p->id, QVariantMap{{QStringLiteral("settings"), p->settingsUi},
+                                      {QStringLiteral("panels"), panels}});
+    }
+    return out;
+}
+
+QVariantMap Plugins::uiState() const
+{
+    QVariantMap out;
+    for (const auto &p : m_plugins)
+        if (p->L && !p->uiState.isEmpty())
+            out.insert(p->id, p->uiState);
+    return out;
+}
+
+QVariantList Plugins::panels() const
+{
+    QVariantList out;
+    for (const auto &p : m_plugins) {
+        if (!p->L)
+            continue;
+        for (QVariantMap panel : p->panelsUi) {
+            panel.insert(QStringLiteral("key"), p->id + QLatin1Char('/') + panel.value(QStringLiteral("id")).toString());
+            panel.insert(QStringLiteral("plugin"), p->id);
+            panel.insert(QStringLiteral("name"), p->name);
+            out.append(panel);
+        }
+    }
+    return out;
+}
+
+void Plugins::notifyUi(bool structure)
+{
+    if (structure)
+        emit uiChanged();
+    emit uiStateChanged();
+}
+
+void Plugins::invoke(const QString &pluginId, int callback, const QVariant &input)
+{
+    // QML numbers are all doubles: whole ones reach Lua as integers (3, not 3.0).
+    QVariant value = input;
+    if (value.typeId() == QMetaType::Double) {
+        const double d = value.toDouble();
+        if (d == std::floor(d) && std::abs(d) < 9007199254740992.0)
+            value = static_cast<qlonglong>(d);
+    }
+    Plugin *p = find(pluginId);
+    if (!p || !p->L || p->failing || !p->callbacks.contains(callback))
+        return;
+    const Plugin::Callback cb = p->callbacks.value(callback); // the call may replace the UI
+    if (!cb.setting.isEmpty())
+        PluginsApi::saveSetting(p->id, cb.setting, QJsonValue::fromVariant(value));
+    if (cb.change) {
+        // Kept, so the widget shows it again when the UI is drawn anew.
+        QVariantMap state = p->uiState.value(cb.key).toMap();
+        state.insert(QStringLiteral("value"), value);
+        p->uiState.insert(cb.key, state);
+        emit uiStateChanged();
+    }
+    if (cb.ref != -2) // LUA_NOREF
+        PluginsApi::callback(*p, cb.ref, value);
+}
+
 void Plugins::startPlugin(Plugin &p)
 {
     if (!p.L)
@@ -263,7 +339,15 @@ void Plugins::startPlugin(Plugin &p)
 
 void Plugins::stopPlugin(Plugin &p)
 {
+    const bool hadUi = p.settingsUi.isValid() || !p.panelsUi.isEmpty();
     PluginsApi::stop(p, !p.failing);
+    p.settingsUi = QVariant();
+    p.panelsUi.clear();
+    p.uiState.clear();
+    p.widgetIds.clear();
+    p.callbacks.clear();
+    if (hadUi)
+        notifyUi(true);
 }
 
 void Plugins::fail(Plugin &p, const QString &message)
@@ -296,15 +380,20 @@ void Plugins::scan()
     std::vector<std::unique_ptr<Plugin>> found;
     QStringList ids;
 
-    const QFileInfoList dirs = QDir(folder()).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (const QFileInfo &dir : dirs) {
+    // Built-in plugins first, so a user's plugin can't take their ids.
+    QFileInfoList dirs = QDir(kBuiltInDir).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+    const qsizetype builtIns = dirs.size();
+    dirs += QDir(folder()).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (qsizetype i = 0; i < dirs.size(); ++i) {
+        const QFileInfo &dir = dirs.at(i);
         const QString manifest = dir.filePath() + QLatin1Char('/') + kManifest;
         if (!QFile::exists(manifest))
             continue; // not a plugin (yet: maybe still being copied)
 
         auto p = std::make_unique<Plugin>();
         p->host = this;
-        p->dir = dir.absoluteFilePath();
+        p->builtIn = i < builtIns;
+        p->dir = p->builtIn ? dir.filePath() : dir.absoluteFilePath();
         p->id = dir.fileName();
         p->name = dir.fileName();
         p->fingerprint = fingerprint(p->dir);
@@ -340,7 +429,7 @@ void Plugins::scan()
         }
         const QString icon = p->dir + QStringLiteral("/icon.png");
         if (QFile::exists(icon))
-            p->icon = QUrl::fromLocalFile(icon).toString();
+            p->icon = PluginsApi::fileUrl(icon);
         ids.append(p->id);
         found.push_back(std::move(p));
     }
@@ -406,7 +495,7 @@ void Plugins::openFolder()
 void Plugins::remove(const QString &id)
 {
     Plugin *p = find(id);
-    if (!p)
+    if (!p || p->builtIn)
         return;
     const QString name = p->name;
     stopPlugin(*p);

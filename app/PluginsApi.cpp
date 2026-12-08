@@ -22,6 +22,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QRegularExpression>
+#include <QUrl>
 
 // Lua is built as C++ (third_party/lua/CMakeLists.txt): no extern "C".
 #include <lauxlib.h>
@@ -450,38 +451,28 @@ void pushJson(lua_State *L, const QJsonValue &value)
 
 // --- musica.settings ------------------------------------------------------------
 
-QString settingsKey(lua_State *L)
+const char *settingsKey(lua_State *L)
 {
     const char *key = luaL_checkstring(L, 1);
     luaL_argcheck(L, *key != '\0', 1, "empty key");
-    return QStringLiteral("plugins/%1/%2").arg(pluginOf(L).id, QString::fromUtf8(key));
+    return key;
 }
 
-// Values are stored as JSON text, so numbers, booleans and tables come back
-// as they went in (the INI file would turn them all into strings).
 int settingsGet(lua_State *L)
 {
-    const QString key = settingsKey(L);
-    const QVariant stored = Settings().value(key);
-    if (!stored.isValid()) {
+    const QJsonValue stored = PluginsApi::loadSetting(pluginOf(L).id, QString::fromUtf8(settingsKey(L)));
+    if (stored.isUndefined()) {
         lua_settop(L, 2); // the default, or nil
         return 1;
     }
-    const QJsonDocument doc = QJsonDocument::fromJson("[" + stored.toString().toUtf8() + "]");
-    pushJson(L, doc.array().at(0));
+    pushJson(L, stored);
     return 1;
 }
 
 int settingsSet(lua_State *L)
 {
-    const QString key = settingsKey(L);
-    if (lua_isnoneornil(L, 2)) {
-        Settings().remove(key);
-        return 0;
-    }
-    const QJsonValue value = toJson(L, 2, 0);
-    const QByteArray text = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
-    Settings().setValue(key, QString::fromUtf8(text.mid(1, text.size() - 2))); // without [ ]
+    const QString key = QString::fromUtf8(settingsKey(L));
+    PluginsApi::saveSetting(pluginOf(L).id, key, lua_isnoneornil(L, 2) ? QJsonValue() : toJson(L, 2, 0));
     return 0;
 }
 
@@ -764,6 +755,290 @@ int uiToast(lua_State *L)
     return 0;
 }
 
+// Widgets: Lua tables turned into maps for ui/PluginUi.qml. Functions become
+// callback ids (Plugin::callbacks) that QML passes back to Plugins::invoke().
+const QStringList kWidgetTypes = {QStringLiteral("text"), QStringLiteral("divider"), QStringLiteral("image"), QStringLiteral("button"),
+                                  QStringLiteral("toggle"), QStringLiteral("slider"), QStringLiteral("field"),
+                                  QStringLiteral("dropdown"), QStringLiteral("list"), QStringLiteral("row"),
+                                  QStringLiteral("column")};
+const QStringList kInputTypes = {QStringLiteral("toggle"), QStringLiteral("slider"), QStringLiteral("field"),
+                                 QStringLiteral("dropdown")};
+constexpr int kMaxWidgets = 2000; // per tree
+constexpr int kMaxPanels = 8;     // per plugin
+
+struct Build
+{
+    Plugin &p;
+    QString owner; ///< "settings" or "panel:<id>"
+    int count = 0;
+};
+
+// Frees what a tree of widgets held: its callbacks, ids and state.
+void releaseOwner(lua_State *L, Plugin &p, const QString &owner)
+{
+    for (auto it = p.callbacks.begin(); it != p.callbacks.end();) {
+        if (it->owner == owner) {
+            luaL_unref(L, LUA_REGISTRYINDEX, it->ref);
+            it = p.callbacks.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    for (auto it = p.widgetIds.begin(); it != p.widgetIds.end();) {
+        if (it.value() == owner) {
+            p.uiState.remove(it.key());
+            it = p.widgetIds.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+// An image: an http(s) URL (needs "network"), or a file in the plugin's folder.
+QString imageUrl(lua_State *L, const Plugin &p, const QString &source)
+{
+    if (source.isEmpty())
+        return {};
+    if (source.startsWith(QLatin1String("https://")) || source.startsWith(QLatin1String("http://"))) {
+        if (!p.permissions.contains(QLatin1String("network")))
+            luaL_error(L, "images from the internet need the \"network\" permission");
+        return source;
+    }
+    static const QRegularExpression file(QStringLiteral("^[A-Za-z0-9_][A-Za-z0-9_ ./-]*$"));
+    if (!file.match(source).hasMatch() || source.contains(QLatin1String("..")))
+        luaL_error(L, "image '%s' must be a file in the plugin's folder or an http(s) URL", qUtf8Printable(source));
+    return PluginsApi::fileUrl(p.dir + QLatin1Char('/') + source);
+}
+
+int addCallback(lua_State *L, int function, Build &b, const QString &key, bool change)
+{
+    Plugin::Callback cb;
+    cb.key = key;
+    cb.owner = b.owner;
+    cb.change = change;
+    if (function) {
+        lua_pushvalue(L, function);
+        cb.ref = luaL_ref(L, LUA_REGISTRYINDEX);
+    }
+    const int id = b.p.nextCallback++;
+    b.p.callbacks.insert(id, cb);
+    return id;
+}
+
+// One property of a widget (value at the top of the stack).
+QVariant widgetProperty(lua_State *L, const QString &name, Build &b, const QString &key)
+{
+    const int value = lua_gettop(L);
+    if (lua_isfunction(L, value)) {
+        if (!name.startsWith(QLatin1String("on")))
+            luaL_error(L, "only on… properties (onClick, onChange) can be functions, not '%s'", qUtf8Printable(name));
+        return addCallback(L, value, b, key, name == QLatin1String("onChange"));
+    }
+    if (name == QLatin1String("image") || name == QLatin1String("source"))
+        return imageUrl(L, b.p, QString::fromUtf8(luaL_checkstring(L, value)));
+    if (name == QLatin1String("items")) { // list: { title, subtitle, image }
+        luaL_checktype(L, value, LUA_TTABLE);
+        QVariantList items;
+        for (lua_Integer i = 1, n = static_cast<lua_Integer>(lua_rawlen(L, value)); i <= n; ++i) {
+            lua_rawgeti(L, value, i);
+            luaL_checktype(L, -1, LUA_TTABLE);
+            QVariantMap item;
+            for (const char *field : {"title", "subtitle"}) {
+                lua_getfield(L, -1, field);
+                item.insert(QString::fromUtf8(field), lua_isnil(L, -1) ? QString() : QString::fromUtf8(luaL_tolstring(L, -1, nullptr)));
+                lua_pop(L, lua_isnil(L, -1) ? 1 : 2);
+            }
+            lua_getfield(L, -1, "image");
+            item.insert(QStringLiteral("image"), lua_isnil(L, -1) ? QString() : imageUrl(L, b.p, QString::fromUtf8(luaL_checkstring(L, -1))));
+            lua_pop(L, 2);
+            items.append(item);
+        }
+        return items;
+    }
+    if (name == QLatin1String("options")) { // dropdown: "a" or { value = …, label = … }
+        luaL_checktype(L, value, LUA_TTABLE);
+        QVariantList options;
+        for (lua_Integer i = 1, n = static_cast<lua_Integer>(lua_rawlen(L, value)); i <= n; ++i) {
+            lua_rawgeti(L, value, i);
+            if (lua_istable(L, -1)) {
+                lua_getfield(L, -1, "value");
+                const QVariant v = toJson(L, -1, 0).toVariant();
+                lua_getfield(L, -2, "label");
+                const QString label = lua_isnil(L, -1) ? v.toString() : QString::fromUtf8(luaL_checkstring(L, -1));
+                lua_pop(L, 2);
+                options.append(QVariantMap{{QStringLiteral("value"), v}, {QStringLiteral("label"), label}});
+            } else {
+                const QVariant v = toJson(L, -1, 0).toVariant();
+                options.append(QVariantMap{{QStringLiteral("value"), v}, {QStringLiteral("label"), v.toString()}});
+            }
+            lua_pop(L, 1);
+        }
+        return options;
+    }
+    return toJson(L, value, 1).toVariant();
+}
+
+QVariantMap buildWidget(lua_State *L, int index, Build &b, int depth)
+{
+    index = lua_absindex(L, index);
+    if (!lua_istable(L, index))
+        luaL_error(L, "a widget must be a table");
+    if (++b.count > kMaxWidgets || depth > 32)
+        luaL_error(L, "too many widgets (%d at most in one tree)", kMaxWidgets);
+    luaL_checkstack(L, 8, "widgets nested too deeply");
+
+    // A table without a type is a column of the widgets in it.
+    lua_getfield(L, index, "type");
+    const QString type = lua_isnil(L, -1) ? QStringLiteral("column") : QString::fromUtf8(luaL_checkstring(L, -1));
+    lua_pop(L, 1);
+    if (!kWidgetTypes.contains(type))
+        luaL_error(L, "unknown widget type '%s'", qUtf8Printable(type));
+
+    QString key;
+    lua_getfield(L, index, "id");
+    if (!lua_isnil(L, -1)) {
+        key = QString::fromUtf8(luaL_checkstring(L, -1));
+        if (key.isEmpty() || key.startsWith(QLatin1Char('_')))
+            luaL_error(L, "widget ids can't be empty or start with _");
+        if (b.p.widgetIds.contains(key))
+            luaL_error(L, "two widgets use the id '%s'", qUtf8Printable(key));
+    } else {
+        key = QStringLiteral("_%1").arg(b.p.nextWidget++);
+    }
+    lua_pop(L, 1);
+    b.p.widgetIds.insert(key, b.owner);
+
+    QVariantMap widget{{QStringLiteral("type"), type}, {QStringLiteral("key"), key}};
+    QString setting;
+    lua_pushnil(L);
+    while (lua_next(L, index)) {
+        if (lua_type(L, -2) == LUA_TSTRING) {
+            const QString name = QString::fromUtf8(lua_tostring(L, -2));
+            if (name == QLatin1String("setting"))
+                setting = QString::fromUtf8(luaL_checkstring(L, -1));
+            else if (name != QLatin1String("type") && name != QLatin1String("id"))
+                widget.insert(name, widgetProperty(L, name, b, key));
+        }
+        lua_pop(L, 1);
+    }
+
+    // `setting = "key"`: the widget shows that setting and saves changes to it.
+    if (!setting.isEmpty()) {
+        if (!kInputTypes.contains(type))
+            luaL_error(L, "only toggles, sliders, fields and dropdowns can have a setting");
+        int id = widget.value(QStringLiteral("onChange")).toInt();
+        if (!id) {
+            id = addCallback(L, 0, b, key, true);
+            widget.insert(QStringLiteral("onChange"), id);
+        }
+        b.p.callbacks[id].setting = setting;
+        const QJsonValue stored = PluginsApi::loadSetting(b.p.id, setting);
+        if (!stored.isUndefined())
+            widget.insert(QStringLiteral("value"), stored.toVariant());
+    }
+
+    if (type == QLatin1String("row") || type == QLatin1String("column")) {
+        QVariantList children;
+        for (lua_Integer i = 1, n = static_cast<lua_Integer>(lua_rawlen(L, index)); i <= n; ++i) {
+            lua_rawgeti(L, index, i);
+            children.append(buildWidget(L, -1, b, depth + 1));
+            lua_pop(L, 1);
+        }
+        widget.insert(QStringLiteral("children"), children);
+    }
+    return widget;
+}
+
+// musica.ui.settings(widgets): the plugin's settings in Options › plugins;
+// nil removes them.
+int uiSettings(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    const QString owner = QStringLiteral("settings");
+    releaseOwner(L, p, owner);
+    if (lua_isnoneornil(L, 1)) {
+        p.settingsUi = QVariant();
+    } else {
+        Build b{p, owner};
+        p.settingsUi = buildWidget(L, 1, b, 0);
+    }
+    p.host->notifyUi(true);
+    return 0;
+}
+
+// musica.ui.panel{ id = …, title = …, content = { widgets } }: adds or
+// replaces a side panel.
+int uiPanel(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    luaL_checktype(L, 1, LUA_TTABLE);
+    lua_getfield(L, 1, "id");
+    const QString id = QString::fromUtf8(luaL_checkstring(L, -1));
+    lua_getfield(L, 1, "title");
+    const QString title = lua_isnil(L, -1) ? p.name : QString::fromUtf8(luaL_checkstring(L, -1));
+    lua_getfield(L, 1, "content");
+    const int content = lua_gettop(L);
+    luaL_argcheck(L, !id.isEmpty() && !id.contains(QLatin1Char('/')), 1, "a panel needs an id without '/'");
+
+    const auto existing = std::find_if(p.panelsUi.begin(), p.panelsUi.end(), [&id](const QVariantMap &panel) {
+        return panel.value(QStringLiteral("id")).toString() == id;
+    });
+    if (existing == p.panelsUi.end() && p.panelsUi.size() >= kMaxPanels)
+        return luaL_error(L, "too many panels (%d at most)", kMaxPanels);
+
+    const QString owner = QStringLiteral("panel:") + id;
+    releaseOwner(L, p, owner);
+    Build b{p, owner};
+    const QVariantMap panel{{QStringLiteral("id"), id},
+                            {QStringLiteral("title"), title},
+                            {QStringLiteral("content"), lua_isnil(L, content) ? QVariantMap() : buildWidget(L, content, b, 0)}};
+    const auto again = std::find_if(p.panelsUi.begin(), p.panelsUi.end(), [&id](const QVariantMap &panel) {
+        return panel.value(QStringLiteral("id")).toString() == id;
+    });
+    if (again != p.panelsUi.end())
+        *again = panel;
+    else
+        p.panelsUi.append(panel);
+    p.host->notifyUi(true);
+    return 0;
+}
+
+int uiRemovePanel(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    const QString id = QString::fromUtf8(luaL_checkstring(L, 1));
+    releaseOwner(L, p, QStringLiteral("panel:") + id);
+    p.panelsUi.removeIf([&id](const QVariantMap &panel) { return panel.value(QStringLiteral("id")).toString() == id; });
+    p.host->notifyUi(true);
+    return 0;
+}
+
+// musica.ui.update(id, { property = value, … }): changes a widget.
+int uiUpdate(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    const QString id = QString::fromUtf8(luaL_checkstring(L, 1));
+    luaL_checktype(L, 2, LUA_TTABLE);
+    if (!p.widgetIds.contains(id))
+        return luaL_error(L, "no widget has the id '%s'", qUtf8Printable(id));
+    Build b{p, p.widgetIds.value(id)};
+    QVariantMap state = p.uiState.value(id).toMap();
+    lua_pushnil(L);
+    while (lua_next(L, 2)) {
+        if (lua_type(L, -2) == LUA_TSTRING) {
+            const QString name = QString::fromUtf8(lua_tostring(L, -2));
+            if (name == QLatin1String("type") || name == QLatin1String("id") || name == QLatin1String("setting")
+                || name == QLatin1String("children"))
+                luaL_error(L, "'%s' can't be changed with update", qUtf8Printable(name));
+            state.insert(name, widgetProperty(L, name, b, id));
+        }
+        lua_pop(L, 1);
+    }
+    p.uiState.insert(id, state);
+    p.host->notifyUi(false);
+    return 0;
+}
+
 // --- The state ----------------------------------------------------------------
 
 // Opens the sandboxed libraries and the musica table (run through call()).
@@ -861,7 +1136,8 @@ int openState(lua_State *L)
     lua_setfield(L, -2, "http");
 
     lua_newtable(L);
-    static const luaL_Reg ui[] = {{"toast", uiToast}, {nullptr, nullptr}};
+    static const luaL_Reg ui[] = {{"toast", uiToast},   {"settings", uiSettings}, {"panel", uiPanel},
+                                  {"removePanel", uiRemovePanel}, {"update", uiUpdate}, {nullptr, nullptr}};
     luaL_setfuncs(L, ui, 0);
     lua_setfield(L, -2, "ui");
 
@@ -926,6 +1202,44 @@ void stop(Plugins::Plugin &p, bool graceful)
     lua_close(p.L);
     p.L = nullptr;
     p.memory = 0;
+}
+
+QString fileUrl(const QString &path)
+{
+    return path.startsWith(QLatin1Char(':')) ? QStringLiteral("qrc") + path : QUrl::fromLocalFile(path).toString();
+}
+
+void callback(Plugins::Plugin &p, int ref, const QVariant &value)
+{
+    if (!usable(p))
+        return;
+    lua_pushcfunction(p.L, callRef);
+    lua_pushinteger(p.L, ref);
+    lua_pushboolean(p.L, 0);
+    lua_pushlightuserdata(p.L, value.isValid() ? const_cast<QVariant *>(&value) : nullptr);
+    call(p, 3);
+}
+
+// Stored as JSON text, so numbers, booleans and tables come back as they
+// went in (the INI file would turn them all into strings).
+QJsonValue loadSetting(const QString &pluginId, const QString &key)
+{
+    const QVariant stored = Settings().value(QStringLiteral("plugins/%1/%2").arg(pluginId, key));
+    if (!stored.isValid())
+        return QJsonValue(QJsonValue::Undefined);
+    const QJsonDocument doc = QJsonDocument::fromJson("[" + stored.toString().toUtf8() + "]");
+    return doc.isArray() && doc.array().size() == 1 ? doc.array().at(0) : QJsonValue(QJsonValue::Undefined);
+}
+
+void saveSetting(const QString &pluginId, const QString &key, const QJsonValue &value)
+{
+    const QString settingsKey = QStringLiteral("plugins/%1/%2").arg(pluginId, key);
+    if (value.isUndefined() || value.isNull()) {
+        Settings().remove(settingsKey);
+        return;
+    }
+    const QByteArray text = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
+    Settings().setValue(settingsKey, QString::fromUtf8(text.mid(1, text.size() - 2))); // without [ ]
 }
 
 void emitEvent(Plugins::Plugin &p, const char *event, const QVariantList &args)

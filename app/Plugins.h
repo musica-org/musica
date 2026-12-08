@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QFileSystemWatcher>
 #include <QHash>
+#include <QJsonValue>
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
@@ -20,6 +21,7 @@ class QNetworkAccessManager;
 
 /// Lua plugins (docs/steps/13-plugins.md, docs/plugins.md): each is a folder
 /// in `<data dir>/plugins/` with a `plugin.json` manifest and a `main.lua`.
+/// Built-in plugins come from `plugins/` in the repo, compiled into the app.
 ///
 /// New plugins start off; the ones turned on are remembered
 /// (`plugins/enabled`) and started with Musica. Each runs in its own
@@ -36,12 +38,24 @@ class Plugins : public QObject
 {
     Q_OBJECT
     /// Every plugin found, by name: `{ id, name, version, author,
-    /// description, permissions, icon, enabled, error }`. `error` is why it
+    /// description, permissions, icon, builtIn, enabled, error }`. `error` is why it
     /// can't run (a bad manifest, a newer API) or the message it crashed
     /// with; `enabled` is whether it is on.
     Q_PROPERTY(QVariantList plugins READ plugins NOTIFY pluginsChanged)
     /// Where plugins go.
     Q_PROPERTY(QString folder READ folder CONSTANT)
+    /// The running plugins' UI (musica.ui), by plugin id: `{ settings, panels }`.
+    /// `settings` is a widget tree (or null), `panels` a list of `{ id, title,
+    /// content }`. A widget is a map with its `type`, a `key` naming it in
+    /// uiState, its properties, `children` (row, column), and callback ids
+    /// (onClick, onChange) to pass to invoke(). Drawn by ui/PluginUi.qml.
+    Q_PROPERTY(QVariantMap ui READ ui NOTIFY uiChanged)
+    /// What musica.ui.update() and the user changed since, by plugin id, then
+    /// widget key: properties that override the tree's.
+    Q_PROPERTY(QVariantMap uiState READ uiState NOTIFY uiStateChanged)
+    /// Every plugin panel, for the player bar's button: `{ key, plugin, name,
+    /// id, title, content }` (`key` is "plugin/id", `name` the plugin's name).
+    Q_PROPERTY(QVariantList panels READ panels NOTIFY uiChanged)
 
 public:
     /// The plugin API version this Musica offers (`api` in plugin.json).
@@ -56,6 +70,14 @@ public:
 
     QVariantList plugins() const;
     QString folder() const;
+    QVariantMap ui() const;
+    QVariantMap uiState() const;
+    QVariantList panels() const;
+
+    /// A widget's callback was triggered in the UI: `value` is the new value
+    /// (toggle, slider, field, dropdown), the item's number (list) or nothing
+    /// (button). Widgets tied to a setting save it first.
+    Q_INVOKABLE void invoke(const QString &pluginId, int callback, const QVariant &value = {});
 
     /// Turns a plugin on (starting it) or off (stopping it).
     Q_INVOKABLE void setEnabled(const QString &id, bool enabled);
@@ -84,7 +106,8 @@ public:
     {
         Plugins *host = nullptr;
         QString id;          ///< from plugin.json, or the folder name
-        QString dir;         ///< its folder
+        QString dir;         ///< its folder (":/…" for built-in plugins)
+        bool builtIn = false; ///< bundled with Musica (plugins/ in the repo): can't be removed
         QString name, version, author, description;
         QStringList permissions;
         QString icon;        ///< file URL of icon.png, or empty
@@ -103,10 +126,29 @@ public:
         QHash<int, int> timerRefs;     ///< timer id → callback, in the registry
         int nextTimer = 1;
         int requests = 0;              ///< HTTP requests in flight
+
+        // musica.ui
+        struct Callback
+        {
+            int ref = -2;          ///< the Lua function in the registry (LUA_NOREF: none)
+            bool change = false;   ///< an onChange: its value is kept in uiState
+            QString key;           ///< the widget it belongs to
+            QString owner;         ///< "settings" or "panel:<id>": what replacing frees it
+            QString setting;       ///< a musica.settings key the widget is tied to
+        };
+        QVariant settingsUi;               ///< widget tree, or invalid
+        QList<QVariantMap> panelsUi;       ///< { id, title, content }, in order
+        QVariantMap uiState;               ///< widget key → overriding properties
+        QHash<QString, QString> widgetIds; ///< a plugin-given id → its owner
+        QHash<int, Callback> callbacks;
+        int nextCallback = 1;
+        int nextWidget = 1;
     };
 
     /// Shows `message` from `plugin` in the app's toast.
     void showToast(const Plugin &plugin, const QString &message);
+    /// For PluginsApi.cpp, after it changed a plugin's UI or its state.
+    void notifyUi(bool structure);
 
     /// Called by PluginsApi.cpp when `plugin` errors: it is stopped right
     /// after the current call returns, turned off, and crashed() is emitted.
@@ -120,6 +162,8 @@ signals:
     void failed(const QString &message);
     /// A plugin's message for the toast (musica.ui.toast), with its name.
     void toast(const QString &message);
+    void uiChanged();
+    void uiStateChanged();
 
 private:
     void scan();
@@ -159,5 +203,14 @@ bool start(Plugins::Plugin &p);
 void stop(Plugins::Plugin &p, bool graceful);
 /// Calls the plugin's handlers for `event` (see musica.on) with `args`.
 void emitEvent(Plugins::Plugin &p, const char *event, const QVariantList &args);
+/// URL for a file in a plugin's folder: file:// for the user's, qrc: for
+/// built-in ones.
+QString fileUrl(const QString &path);
+/// Calls the Lua function kept as registry `ref`, with `value` unless invalid.
+void callback(Plugins::Plugin &p, int ref, const QVariant &value);
+/// A plugin's saved setting (musica.settings), undefined when unset.
+QJsonValue loadSetting(const QString &pluginId, const QString &key);
+/// Saves a setting; an undefined or null value deletes it.
+void saveSetting(const QString &pluginId, const QString &key, const QJsonValue &value);
 
 } // namespace PluginsApi
