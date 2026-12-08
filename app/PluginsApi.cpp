@@ -1,0 +1,601 @@
+// The Lua side of Plugins: each plugin's sandboxed state and the `musica`
+// API it gets (docs/plugins.md).
+//
+// Every call into a plugin goes through call(), a protected call with a
+// deadline: an error, a call running over a second, or the plugin's state
+// going over its memory limit stops the plugin (Plugins::fail()). Work on a
+// plugin's state from outside Lua goes through a C function run by call()
+// as well, since a memory error outside a protected call would abort the app.
+// Lua is compiled as C++, so its errors unwind through these functions as
+// exceptions, running destructors.
+
+#include "app/Paths.h"
+#include "app/Plugins.h"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
+
+// Lua is built as C++ (third_party/lua/CMakeLists.txt): no extern "C".
+#include <lauxlib.h>
+#include <lua.h>
+#include <lualib.h>
+
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+
+namespace {
+
+using Plugin = Plugins::Plugin;
+using Clock = std::chrono::steady_clock;
+
+constexpr std::size_t kMemoryLimit = 64 * 1024 * 1024;
+constexpr auto kTimeLimit = std::chrono::milliseconds(1000);
+constexpr int kHookEvery = 10000; // instructions between looks at the clock
+constexpr int kMaxDepth = 32;     // nested tables in settings values
+const char *const kTimeoutMessage = "took too long (a call into a plugin may run for 1 second at most)";
+const char *const kMemoryMessage = "ran out of memory (a plugin may use 64 MB at most)";
+
+// Registry keys
+const char *const kEventsKey = "musica.events"; // event name → { handlers }
+const char *const kLoadedKey = "musica.loaded"; // require()d modules
+const char *const kTimerType = "musica.timer";  // metatable of timer handles
+
+// The events plugins can listen to with musica.on().
+const char *const kEvents[] = {"shutdown"};
+
+Plugin &pluginOf(lua_State *L)
+{
+    return **static_cast<Plugin **>(lua_getextraspace(L));
+}
+
+// The plugin's allocator: counts its memory and refuses to go over the limit.
+void *allocate(void *ud, void *ptr, size_t osize, size_t nsize)
+{
+    auto *p = static_cast<Plugin *>(ud);
+    const std::size_t old = ptr ? osize : 0; // without ptr, osize is a type tag
+    if (nsize == 0) {
+        p->memory -= old;
+        std::free(ptr);
+        return nullptr;
+    }
+    if (nsize > old && p->memory - old + nsize > kMemoryLimit)
+        return nullptr; // Lua turns this into a memory error
+    void *block = std::realloc(ptr, nsize);
+    if (block)
+        p->memory = p->memory - old + nsize;
+    return block;
+}
+
+// Count hook: stops a call that runs past its deadline. Once past it, it
+// keeps failing, so code that catches the error (pcall) can't go on.
+void timeHook(lua_State *L, lua_Debug *)
+{
+    Plugin &p = pluginOf(L);
+    if (p.timedOut || Clock::now() > p.deadline) {
+        p.timedOut = true;
+        luaL_error(L, "%s", kTimeoutMessage);
+    }
+}
+
+int traceback(lua_State *L)
+{
+    const char *message = lua_tostring(L, 1);
+    luaL_traceback(L, L, message ? message : "(error object is not a string)", 1);
+    return 1;
+}
+
+// Calls the function below `nargs` arguments on the stack, protected and
+// with the deadline. False when it failed (and Plugins::fail() was called).
+bool call(Plugin &p, int nargs, int nresults = 0)
+{
+    lua_State *L = p.L;
+    if (p.depth++ == 0) {
+        p.deadline = Clock::now() + kTimeLimit;
+        p.timedOut = false;
+    }
+    const int handler = lua_gettop(L) - nargs;
+    lua_pushcfunction(L, traceback);
+    lua_insert(L, handler);
+    const int status = lua_pcall(L, nargs, nresults, handler);
+    --p.depth;
+    if (status == LUA_OK) {
+        lua_remove(L, handler);
+        return true;
+    }
+    QString message;
+    if (p.timedOut)
+        message = QString::fromUtf8(kTimeoutMessage);
+    else if (status == LUA_ERRMEM)
+        message = QString::fromUtf8(kMemoryMessage);
+    else
+        message = QString::fromUtf8(lua_tostring(L, -1));
+    lua_settop(L, handler - 1);
+    p.host->fail(p, message);
+    return false;
+}
+
+bool usable(const Plugin &p)
+{
+    return p.L && !p.failing;
+}
+
+// After a pcall/xpcall/coroutine.resume inside the plugin: a timeout stays
+// an error, so the plugin can't catch its way past the deadline.
+int rethrowTimeout(lua_State *L, int, lua_KContext)
+{
+    if (pluginOf(L).timedOut)
+        return luaL_error(L, "%s", kTimeoutMessage);
+    return lua_gettop(L);
+}
+
+// Wraps the original function (upvalue 1) with rethrowTimeout.
+int guarded(lua_State *L)
+{
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_insert(L, 1);
+    lua_callk(L, lua_gettop(L) - 1, LUA_MULTRET, 0, rethrowTimeout);
+    return rethrowTimeout(L, LUA_OK, 0);
+}
+
+void guard(lua_State *L, int table, const char *name)
+{
+    table = lua_absindex(L, table);
+    lua_getfield(L, table, name);
+    lua_pushcclosure(L, guarded, 1);
+    lua_setfield(L, table, name);
+}
+
+// load() for text only: precompiled chunks could break out of the sandbox.
+int loadText(lua_State *L)
+{
+    const int n = std::max(lua_gettop(L), 3);
+    lua_settop(L, n); // keeps an `env` argument where it is (none stays none)
+    lua_pushliteral(L, "t");
+    lua_replace(L, 3);
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_insert(L, 1);
+    lua_call(L, n, LUA_MULTRET);
+    return lua_gettop(L);
+}
+
+// Loads `file` (relative to the plugin's folder) as a chunk; errors as Lua errors.
+void loadFile(lua_State *L, const QString &file)
+{
+    const Plugin &p = pluginOf(L);
+    QFile f(p.dir + QLatin1Char('/') + file);
+    if (!f.open(QIODevice::ReadOnly))
+        luaL_error(L, "can't open %s: %s", qUtf8Printable(file), qUtf8Printable(f.errorString()));
+    const QByteArray code = f.readAll();
+    const QByteArray chunkName = '@' + p.id.toUtf8() + '/' + file.toUtf8();
+    if (luaL_loadbufferx(L, code.constData(), code.size(), chunkName.constData(), "t") != LUA_OK)
+        lua_error(L);
+}
+
+// require("name") or require("folder.name"): the plugin's own .lua files only.
+int require(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    static const QRegularExpression valid(QStringLiteral("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"));
+    QString module = QString::fromUtf8(name);
+    if (!valid.match(module).hasMatch())
+        return luaL_error(L, "bad module name '%s' (plugins can only require their own files)", name);
+    lua_getfield(L, LUA_REGISTRYINDEX, kLoadedKey);
+    if (lua_getfield(L, -1, name) != LUA_TNIL)
+        return 1;
+    lua_pop(L, 1);
+    loadFile(L, module.replace(QLatin1Char('.'), QLatin1Char('/')) + QStringLiteral(".lua"));
+    lua_pushstring(L, name);
+    lua_call(L, 1, 1);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_pushboolean(L, 1);
+    }
+    lua_pushvalue(L, -1);
+    lua_setfield(L, -3, name);
+    return 1;
+}
+
+// --- musica.log, print ------------------------------------------------------
+
+int log(lua_State *L)
+{
+    QStringList parts;
+    const int n = lua_gettop(L);
+    luaL_checkstack(L, n, "too many values to log");
+    for (int i = 1; i <= n; ++i)
+        parts.append(QString::fromUtf8(luaL_tolstring(L, i, nullptr)));
+    qInfo().noquote() << QStringLiteral("[%1]").arg(pluginOf(L).id) << parts.join(QLatin1Char('\t'));
+    return 0;
+}
+
+// --- musica.on ----------------------------------------------------------------
+
+int on(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    bool known = false;
+    for (const char *event : kEvents)
+        known = known || std::strcmp(event, name) == 0;
+    if (!known)
+        return luaL_error(L, "unknown event '%s'", name);
+    lua_getfield(L, LUA_REGISTRYINDEX, kEventsKey);
+    if (lua_getfield(L, -1, name) == LUA_TNIL) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        lua_pushvalue(L, -1);
+        lua_setfield(L, -3, name);
+    }
+    lua_pushvalue(L, 2);
+    lua_rawseti(L, -2, static_cast<lua_Integer>(lua_rawlen(L, -2)) + 1);
+    return 0;
+}
+
+// Runs the handlers of the event named at 1 (through call()).
+int emitEvent(lua_State *L)
+{
+    const char *name = lua_tostring(L, 1);
+    lua_getfield(L, LUA_REGISTRYINDEX, kEventsKey);
+    if (lua_getfield(L, -1, name) != LUA_TTABLE)
+        return 0;
+    const lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, -1));
+    for (lua_Integer i = 1; i <= n; ++i) {
+        lua_rawgeti(L, -1, i);
+        lua_call(L, 0, 0);
+    }
+    return 0;
+}
+
+// --- musica.timer -------------------------------------------------------------
+
+void dropTimer(Plugin &p, int id)
+{
+    if (QTimer *t = p.timers.take(id))
+        t->deleteLater(); // may be the timer whose timeout is running
+    p.timerRefs.remove(id);
+}
+
+// Calls a timer's callback (registry ref at 1); unrefs it first when it was
+// the last time (2 is true).
+int fireTimer(lua_State *L)
+{
+    const int ref = static_cast<int>(lua_tointeger(L, 1));
+    const bool last = lua_toboolean(L, 2);
+    lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
+    if (last)
+        luaL_unref(L, LUA_REGISTRYINDEX, ref);
+    lua_call(L, 0, 0);
+    return 0;
+}
+
+int startTimer(lua_State *L, bool repeat)
+{
+    Plugin &p = pluginOf(L);
+    const lua_Integer ms = luaL_checkinteger(L, 1);
+    luaL_argcheck(L, ms >= (repeat ? 10 : 0) && ms <= 24 * 3600 * 1000, 1,
+                  repeat ? "between 10 ms and a day" : "between 0 ms and a day");
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+
+    auto *handle = static_cast<int *>(lua_newuserdatauv(L, sizeof(int), 0));
+    luaL_setmetatable(L, kTimerType);
+    lua_pushvalue(L, 2);
+    const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+
+    const int id = p.nextTimer++;
+    *handle = id;
+    auto *timer = new QTimer(p.context.get());
+    timer->setSingleShot(!repeat);
+    timer->setInterval(static_cast<int>(ms));
+    Plugin *plugin = &p;
+    QObject::connect(timer, &QTimer::timeout, timer, [plugin, id, ref, repeat] {
+        if (!usable(*plugin) || !plugin->timers.contains(id))
+            return;
+        if (!repeat)
+            dropTimer(*plugin, id);
+        lua_pushcfunction(plugin->L, fireTimer);
+        lua_pushinteger(plugin->L, ref);
+        lua_pushboolean(plugin->L, !repeat);
+        call(*plugin, 2);
+    });
+    p.timers.insert(id, timer);
+    p.timerRefs.insert(id, ref);
+    timer->start();
+    return 1;
+}
+
+int timerAfter(lua_State *L) { return startTimer(L, false); }
+int timerEvery(lua_State *L) { return startTimer(L, true); }
+
+int timerStop(lua_State *L)
+{
+    const int id = *static_cast<int *>(luaL_checkudata(L, 1, kTimerType));
+    Plugin &p = pluginOf(L);
+    if (p.timerRefs.contains(id)) {
+        luaL_unref(L, LUA_REGISTRYINDEX, p.timerRefs.value(id));
+        dropTimer(p, id);
+    }
+    return 0;
+}
+
+int timerActive(lua_State *L)
+{
+    const int id = *static_cast<int *>(luaL_checkudata(L, 1, kTimerType));
+    lua_pushboolean(L, pluginOf(L).timers.contains(id));
+    return 1;
+}
+
+// --- Lua values ↔ JSON (settings) ---------------------------------------------
+
+QJsonValue toJson(lua_State *L, int index, int depth)
+{
+    index = lua_absindex(L, index);
+    switch (lua_type(L, index)) {
+    case LUA_TNIL:
+        return QJsonValue::Null;
+    case LUA_TBOOLEAN:
+        return lua_toboolean(L, index) != 0;
+    case LUA_TNUMBER:
+        if (lua_isinteger(L, index))
+            return static_cast<qint64>(lua_tointeger(L, index));
+        return lua_tonumber(L, index);
+    case LUA_TSTRING:
+        return QString::fromUtf8(lua_tostring(L, index));
+    case LUA_TTABLE: {
+        if (depth > kMaxDepth)
+            luaL_error(L, "table nested too deeply");
+        // A sequence 1..n is an array; anything else an object with string keys.
+        const lua_Integer length = static_cast<lua_Integer>(lua_rawlen(L, index));
+        lua_Integer count = 0;
+        bool stringKeys = true;
+        lua_pushnil(L);
+        while (lua_next(L, index)) {
+            ++count;
+            stringKeys = stringKeys && lua_type(L, -2) == LUA_TSTRING;
+            lua_pop(L, 1);
+        }
+        if (length > 0 && count == length) {
+            QJsonArray array;
+            for (lua_Integer i = 1; i <= length; ++i) {
+                lua_rawgeti(L, index, i);
+                array.append(toJson(L, -1, depth + 1));
+                lua_pop(L, 1);
+            }
+            return array;
+        }
+        if (!stringKeys)
+            luaL_error(L, "tables must be lists or have string keys");
+        QJsonObject object;
+        lua_pushnil(L);
+        while (lua_next(L, index)) {
+            object.insert(QString::fromUtf8(lua_tostring(L, -2)), toJson(L, -1, depth + 1));
+            lua_pop(L, 1);
+        }
+        return object;
+    }
+    default:
+        luaL_error(L, "can't store a %s", luaL_typename(L, index));
+        return {};
+    }
+}
+
+void pushJson(lua_State *L, const QJsonValue &value)
+{
+    luaL_checkstack(L, 3, "value nested too deeply");
+    switch (value.type()) {
+    case QJsonValue::Bool:
+        lua_pushboolean(L, value.toBool());
+        break;
+    case QJsonValue::Double: {
+        const double d = value.toDouble();
+        double whole;
+        if (std::modf(d, &whole) == 0.0 && std::abs(d) < 9007199254740992.0)
+            lua_pushinteger(L, static_cast<lua_Integer>(d));
+        else
+            lua_pushnumber(L, d);
+        break;
+    }
+    case QJsonValue::String:
+        lua_pushstring(L, value.toString().toUtf8().constData());
+        break;
+    case QJsonValue::Array: {
+        const QJsonArray array = value.toArray();
+        lua_createtable(L, static_cast<int>(array.size()), 0);
+        for (qsizetype i = 0; i < array.size(); ++i) {
+            pushJson(L, array.at(i));
+            lua_rawseti(L, -2, i + 1);
+        }
+        break;
+    }
+    case QJsonValue::Object: {
+        const QJsonObject object = value.toObject();
+        lua_createtable(L, 0, static_cast<int>(object.size()));
+        for (auto it = object.begin(); it != object.end(); ++it) {
+            pushJson(L, it.value());
+            lua_setfield(L, -2, it.key().toUtf8().constData());
+        }
+        break;
+    }
+    default:
+        lua_pushnil(L);
+    }
+}
+
+// --- musica.settings ------------------------------------------------------------
+
+QString settingsKey(lua_State *L)
+{
+    const char *key = luaL_checkstring(L, 1);
+    luaL_argcheck(L, *key != '\0', 1, "empty key");
+    return QStringLiteral("plugins/%1/%2").arg(pluginOf(L).id, QString::fromUtf8(key));
+}
+
+// Values are stored as JSON text, so numbers, booleans and tables come back
+// as they went in (the INI file would turn them all into strings).
+int settingsGet(lua_State *L)
+{
+    const QString key = settingsKey(L);
+    const QVariant stored = Settings().value(key);
+    if (!stored.isValid()) {
+        lua_settop(L, 2); // the default, or nil
+        return 1;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson("[" + stored.toString().toUtf8() + "]");
+    pushJson(L, doc.array().at(0));
+    return 1;
+}
+
+int settingsSet(lua_State *L)
+{
+    const QString key = settingsKey(L);
+    if (lua_isnoneornil(L, 2)) {
+        Settings().remove(key);
+        return 0;
+    }
+    const QJsonValue value = toJson(L, 2, 0);
+    const QByteArray text = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
+    Settings().setValue(key, QString::fromUtf8(text.mid(1, text.size() - 2))); // without [ ]
+    return 0;
+}
+
+// --- The state ----------------------------------------------------------------
+
+// Opens the sandboxed libraries and the musica table (run through call()).
+int openState(lua_State *L)
+{
+    // Standard libraries, without io, package, debug and most of os.
+    luaL_requiref(L, LUA_GNAME, luaopen_base, 1);
+    lua_pop(L, 1);
+    luaL_requiref(L, LUA_COLIBNAME, luaopen_coroutine, 1);
+    guard(L, -1, "resume");
+    lua_pop(L, 1);
+    luaL_requiref(L, LUA_TABLIBNAME, luaopen_table, 1);
+    luaL_requiref(L, LUA_STRLIBNAME, luaopen_string, 1);
+    luaL_requiref(L, LUA_MATHLIBNAME, luaopen_math, 1);
+    luaL_requiref(L, LUA_UTF8LIBNAME, luaopen_utf8, 1);
+    lua_pop(L, 4);
+    luaL_requiref(L, LUA_OSLIBNAME, luaopen_os, 0);
+    lua_createtable(L, 0, 4);
+    for (const char *keep : {"time", "clock", "date", "difftime"}) {
+        lua_getfield(L, -2, keep);
+        lua_setfield(L, -2, keep);
+    }
+    lua_setglobal(L, LUA_OSLIBNAME);
+    lua_pop(L, 1);
+
+    lua_pushglobaltable(L);
+    const int g = lua_gettop(L);
+    lua_pushnil(L);
+    lua_setfield(L, g, "dofile");
+    lua_pushnil(L);
+    lua_setfield(L, g, "loadfile");
+    lua_getfield(L, g, "load");
+    lua_pushcclosure(L, loadText, 1);
+    lua_setfield(L, g, "load");
+    guard(L, g, "pcall");
+    guard(L, g, "xpcall");
+    lua_pushcfunction(L, require);
+    lua_setfield(L, g, "require");
+    lua_pushcfunction(L, log);
+    lua_setfield(L, g, "print");
+
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, kEventsKey);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, kLoadedKey);
+
+    luaL_newmetatable(L, kTimerType);
+    lua_newtable(L);
+    static const luaL_Reg timerMethods[] = {{"stop", timerStop}, {"active", timerActive}, {nullptr, nullptr}};
+    luaL_setfuncs(L, timerMethods, 0);
+    lua_setfield(L, -2, "__index");
+    lua_pushliteral(L, "musica.timer");
+    lua_setfield(L, -2, "__name");
+    lua_pop(L, 1);
+
+    // musica
+    const Plugin &p = pluginOf(L);
+    lua_newtable(L);
+    static const luaL_Reg top[] = {{"log", log}, {"on", on}, {nullptr, nullptr}};
+    luaL_setfuncs(L, top, 0);
+    lua_pushstring(L, p.id.toUtf8().constData());
+    lua_setfield(L, -2, "id");
+    lua_pushstring(L, QCoreApplication::applicationVersion().toUtf8().constData());
+    lua_setfield(L, -2, "version");
+    lua_pushinteger(L, Plugins::kApiVersion);
+    lua_setfield(L, -2, "api");
+
+    lua_newtable(L);
+    static const luaL_Reg timer[] = {{"after", timerAfter}, {"every", timerEvery}, {nullptr, nullptr}};
+    luaL_setfuncs(L, timer, 0);
+    lua_setfield(L, -2, "timer");
+
+    lua_newtable(L);
+    static const luaL_Reg settings[] = {{"get", settingsGet}, {"set", settingsSet}, {nullptr, nullptr}};
+    luaL_setfuncs(L, settings, 0);
+    lua_setfield(L, -2, "settings");
+
+    lua_setfield(L, g, "musica");
+    return 0;
+}
+
+// Loads and runs main.lua (through call()).
+int runMain(lua_State *L)
+{
+    loadFile(L, QStringLiteral("main.lua"));
+    lua_call(L, 0, 0);
+    return 0;
+}
+
+} // namespace
+
+namespace PluginsApi {
+
+bool start(Plugins::Plugin &p)
+{
+    p.memory = 0;
+    p.failing = false;
+    p.timedOut = false;
+    p.depth = 0;
+    p.context = std::make_unique<QObject>();
+    p.L = lua_newstate(allocate, &p);
+    if (!p.L) {
+        p.host->fail(p, QString::fromUtf8(kMemoryMessage));
+        return false;
+    }
+    *static_cast<Plugin **>(lua_getextraspace(p.L)) = &p;
+    lua_sethook(p.L, timeHook, LUA_MASKCOUNT, kHookEvery);
+
+    lua_pushcfunction(p.L, openState);
+    if (!call(p, 0))
+        return false;
+    lua_pushcfunction(p.L, runMain);
+    return call(p, 0);
+}
+
+void stop(Plugins::Plugin &p, bool graceful)
+{
+    if (!p.L)
+        return;
+    if (graceful && usable(p)) {
+        lua_pushcfunction(p.L, emitEvent);
+        lua_pushliteral(p.L, "shutdown");
+        call(p, 1);
+    }
+    p.timers.clear();
+    p.timerRefs.clear();
+    p.context.reset(); // deletes the timers
+    // Closing runs the plugin's __gc metamethods: they get the time limit too
+    // (errors in them are dropped by Lua).
+    p.deadline = Clock::now() + kTimeLimit;
+    p.timedOut = false;
+    lua_close(p.L);
+    p.L = nullptr;
+    p.memory = 0;
+}
+
+} // namespace PluginsApi

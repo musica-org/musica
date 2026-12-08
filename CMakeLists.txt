@@ -45,6 +45,8 @@ qt_add_executable(musica
     app/main.cpp
     app/Hotkeys.h          app/Hotkeys.cpp
     app/Paths.h            app/Paths.cpp
+    app/Plugins.h          app/Plugins.cpp
+    app/PluginsApi.cpp
     app/Themes.h           app/Themes.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
     platform/MediaKeys.h
@@ -176,6 +178,7 @@ target_link_libraries(musica PRIVATE
     # platform has no native one (Windows, Linux without a StatusNotifier host).
     Qt6::Widgets
     musica_ffmpeg
+    musica_lua
 )
 
 # Media keys (platform/MediaKeys.h): one implementation per OS.

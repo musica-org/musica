@@ -1,0 +1,129 @@
+#pragma once
+
+#include <QDateTime>
+#include <QFileSystemWatcher>
+#include <QHash>
+#include <QObject>
+#include <QStringList>
+#include <QTimer>
+#include <QUrl>
+#include <QVariantList>
+
+#include <chrono>
+#include <memory>
+#include <vector>
+
+struct lua_State;
+
+/// Lua plugins (docs/steps/13-plugins.md, docs/plugins.md): each is a folder
+/// in `<data dir>/plugins/` with a `plugin.json` manifest and a `main.lua`.
+///
+/// New plugins start off; the ones turned on are remembered
+/// (`plugins/enabled`) and started with Musica. Each runs in its own
+/// sandboxed Lua state on the main thread (set up in PluginsApi.cpp). A
+/// plugin that errors, runs too long or uses too much memory is stopped and
+/// turned off, and `crashed()` tells the UI. The folder is watched: plugins
+/// added, changed or removed show up at once, and a changed plugin that is
+/// on is restarted.
+class Plugins : public QObject
+{
+    Q_OBJECT
+    /// Every plugin found, by name: `{ id, name, version, author,
+    /// description, permissions, icon, enabled, error }`. `error` is why it
+    /// can't run (a bad manifest, a newer API) or the message it crashed
+    /// with; `enabled` is whether it is on.
+    Q_PROPERTY(QVariantList plugins READ plugins NOTIFY pluginsChanged)
+    /// Where plugins go.
+    Q_PROPERTY(QString folder READ folder CONSTANT)
+
+public:
+    /// The plugin API version this Musica offers (`api` in plugin.json).
+    static constexpr int kApiVersion = 1;
+
+    explicit Plugins(QObject *parent = nullptr);
+    ~Plugins() override;
+
+    /// Starts the plugins that are on. Call once the UI is up, so a plugin
+    /// that crashes at once still gets its popup.
+    void start();
+
+    QVariantList plugins() const;
+    QString folder() const;
+
+    /// Turns a plugin on (starting it) or off (stopping it).
+    Q_INVOKABLE void setEnabled(const QString &id, bool enabled);
+    /// Stops a plugin and moves its folder to the trash.
+    Q_INVOKABLE void remove(const QString &id);
+    /// Copies plugin folders into the plugins folder (dropped on
+    /// Options › plugins). Each URL is a plugin folder (with a plugin.json),
+    /// its plugin.json, or a folder of plugin folders. A plugin already there
+    /// is replaced. Reports through installed() and failed().
+    Q_INVOKABLE void install(const QList<QUrl> &urls);
+    /// Looks at the folder again (it is watched, so rarely needed).
+    Q_INVOKABLE void reload();
+    /// Opens the plugins folder in the file manager.
+    Q_INVOKABLE void openFolder();
+
+    /// One plugin. Public for PluginsApi.cpp, which runs its Lua state.
+    struct Plugin
+    {
+        Plugins *host = nullptr;
+        QString id;          ///< from plugin.json, or the folder name
+        QString dir;         ///< its folder
+        QString name, version, author, description;
+        QStringList permissions;
+        QString icon;        ///< file URL of icon.png, or empty
+        QString problem;     ///< why it can't run at all (manifest, API)
+        QString crash;       ///< why it was stopped, until turned on again
+        QString fingerprint; ///< its files' names, sizes and times
+
+        lua_State *L = nullptr;
+        bool failing = false;          ///< an error is being handled: call nothing
+        bool timedOut = false;         ///< the call running now went past its deadline
+        std::size_t memory = 0;        ///< bytes its Lua state uses
+        std::chrono::steady_clock::time_point deadline; ///< for the call running now
+        int depth = 0;                 ///< nested calls into it
+        std::unique_ptr<QObject> context; ///< parent of its timers
+        QHash<int, QTimer *> timers;   ///< by the id its Lua handles hold
+        QHash<int, int> timerRefs;     ///< timer id → callback, in the registry
+        int nextTimer = 1;
+    };
+
+    /// Called by PluginsApi.cpp when `plugin` errors: it is stopped right
+    /// after the current call returns, turned off, and crashed() is emitted.
+    void fail(Plugin &plugin, const QString &message);
+
+signals:
+    void pluginsChanged();
+    /// A plugin was stopped by an error (Figma: the "oops!" popup).
+    void crashed(const QString &name, const QString &message);
+    void installed(const QString &name);
+    void failed(const QString &message);
+
+private:
+    void scan();
+    void startPlugin(Plugin &p);
+    void stopPlugin(Plugin &p);
+    Plugin *find(const QString &id);
+    void saveEnabled();
+    void watch();
+
+    std::vector<std::unique_ptr<Plugin>> m_plugins;
+    QStringList m_enabled;
+    bool m_started = false;
+    QFileSystemWatcher m_watcher;
+    QTimer m_rescan; ///< waits for changes to settle
+};
+
+/// The Lua side of Plugins, in PluginsApi.cpp.
+namespace PluginsApi {
+
+/// Creates the plugin's sandboxed Lua state with the `musica` API and runs
+/// its main.lua. On an error, Plugins::fail() has been called and false is
+/// returned.
+bool start(Plugins::Plugin &p);
+/// Runs its `shutdown` handlers (when `graceful`), then closes its state and
+/// timers.
+void stop(Plugins::Plugin &p, bool graceful);
+
+} // namespace PluginsApi

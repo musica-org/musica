@@ -6,6 +6,7 @@
 #include "library/Playlists.h"
 #include "app/Hotkeys.h"
 #include "app/Paths.h"
+#include "app/Plugins.h"
 #include "app/Themes.h"
 #include "platform/MediaKeys.h"
 
@@ -89,6 +90,9 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
+    // Lua plugins (docs/plugins.md); started once the UI is up.
+    Plugins plugins;
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
 
     QQmlApplicationEngine engine;
 
@@ -124,6 +128,7 @@ int main(int argc, char *argv[])
 
     // System-wide media keys and the desktop's now-playing controls.
     MediaKeys mediaKeys(&player, qobject_cast<QWindow *>(engine.rootObjects().value(0)));
+    plugins.start();
 
     return app.exec();
 }
