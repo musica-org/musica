@@ -55,11 +55,11 @@ void AlbumModel::reload()
         "       MAX(COALESCE(NULLIF(album_artist, ''), artist)) AS a,"
         "       MAX(cover_path),"
         "       COUNT(*),"
-        "       (SELECT t2.title FROM tracks t2 WHERE t2.album_key = t.album_key"
+        "       (SELECT t2.title FROM library t2 WHERE t2.album_key = t.album_key"
         "        ORDER BY t2.disc_no, t2.track_no, t2.path LIMIT 1),"
         "       MAX(track_total),"
         "       MAX(COALESCE(release_type, ''))"
-        " FROM tracks t GROUP BY album_key"
+        " FROM library t GROUP BY album_key"
         " ORDER BY lower(a), lower(COALESCE(NULLIF(MAX(album), ''), MAX(title)))"));
     while (q.next()) {
         const QString firstTitle = q.value(5).toString();

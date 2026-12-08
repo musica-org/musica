@@ -34,6 +34,8 @@ public:
 
     using QAbstractListModel::QAbstractListModel;
 
+    const QList<AlbumEntry> &entries() const { return m_albums; }
+
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;

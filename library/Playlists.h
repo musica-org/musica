@@ -64,6 +64,15 @@ public:
     /// Path of the playlist with this name, or "".
     Q_INVOKABLE QString pathForName(const QString &name) const;
 
+    // For plugins (musica.library.playlist): a plugin's playlists carry a
+    // "#MUSICA-PLUGIN:<id>" line. Editing one by hand (adding, removing,
+    // moving songs, renaming) drops the line: it's the user's from then on.
+    /// Creates the playlist `name` with `paths`, or replaces the songs of the
+    /// one `plugin` made (keeping its picture). Returns "" or an error.
+    QString writeForPlugin(const QString &plugin, const QString &name, const QStringList &paths);
+    /// Moves the playlist `name` that `plugin` made to the trash. Returns "" or an error.
+    QString removeForPlugin(const QString &plugin, const QString &name);
+
 signals:
     void listChanged();
     /// A playlist was renamed, so pages showing it can follow the new path.
@@ -87,6 +96,7 @@ private:
     {
         QList<Entry> entries;
         QString image; ///< absolute path from \#EXTIMG ("" = none)
+        QString plugin; ///< id from \#MUSICA-PLUGIN, for a plugin's playlist ("" = the user's)
     };
 
     void reload();

@@ -66,14 +66,44 @@ public:
     /// All tags plus audio/file details of one file (see TagReader::describe).
     Q_INVOKABLE QVariantMap fileMetadata(const QString &path) const;
 
+    // For plugins (musica.library, docs/plugins.md).
+    /// Every album, in the album list's order: [{ key, title, artist, cover,
+    /// tracks (how many), single }].
+    QVariantList albumList();
+    /// One song: { path, title, artist, album, albumArtist, albumKey,
+    /// duration, trackNo, discNo, cover }, or an empty map if not in the library.
+    QVariantMap track(const QString &path) const;
+    /// Changes a song's title, artist, album and album artist (`tags` has the
+    /// ones to change; empty = back to the file's tags). Kept in the
+    /// database, never written to the file. Returns "" or an error.
+    QString setTags(const QString &plugin, const QString &path, const QVariantMap &tags);
+    /// Gives an album a new cover (image file bytes; empty = back to its own).
+    /// Returns "" or an error.
+    QString setCover(const QString &plugin, const QString &albumKey, const QByteArray &image);
+    /// Drops every change `plugin` made (it was removed).
+    void dropChanges(const QString &plugin);
+    /// The key that groups a song into its album (a song without an album is
+    /// a single, keyed by its path).
+    static QString albumKey(const QString &path, const QString &album, const QString &albumArtist);
+
 signals:
     void foldersChanged();
     void scanningChanged();
     void loudnessLeftChanged();
     void watchingChanged();
+    /// Albums or songs changed: after a scan, or a plugin's change.
+    void contentsChanged();
 
 private:
     void loadFolders();
+    /// Plugins changed songs' albums: their album keys follow the file's
+    /// tags for what the plugin didn't change. Run after each scan.
+    void updateChangedAlbums();
+    /// Reloads the albums and tells the UI (contentsChanged), once for a
+    /// burst of changes (a plugin fixing many albums in a loop).
+    void changed();
+    /// Deletes a cover file a plugin set, once nothing uses it.
+    void removeUnusedCover(const QString &path);
     QStringList scanRoots() const;
     /// Measures the songs that need it, in the background, after a scan.
     void startMeasuring();
@@ -97,6 +127,7 @@ private:
     bool m_changesSeen = false;
     bool m_watching = true;
     bool m_rescanQueued = false;
+    bool m_changePending = false;
     QFutureWatcher<void> m_meter;
     std::atomic<bool> m_stopMeasuring{false};
     int m_loudnessLeft = 0;

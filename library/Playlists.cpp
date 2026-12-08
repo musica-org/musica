@@ -48,7 +48,7 @@ TrackInfo lookup(const QString &path, const QString &extTitle)
     if (!path.isEmpty()) {
         QSqlQuery q(Database::open(QStringLiteral("main")));
         q.prepare(QStringLiteral("SELECT title, artist, album, duration_ms, cover_path"
-                                 " FROM tracks WHERE path = ?"));
+                                 " FROM library WHERE path = ?"));
         q.addBindValue(path);
         if (q.exec() && q.next()) {
             info.title = q.value(0).toString();
@@ -143,7 +143,7 @@ void Playlists::reload()
                 continue;
             const QVariantMap d = details(fi.absoluteFilePath());
             QVariantMap item;
-            for (const char *key : {"path", "name", "cover", "mosaic", "totalMs"})
+            for (const char *key : {"path", "name", "cover", "mosaic", "totalMs", "plugin"})
                 item.insert(QLatin1String(key), d.value(QLatin1String(key)));
             item.insert(QStringLiteral("count"), d.value(QStringLiteral("tracks")).toList().size());
             m_list.append(item);
@@ -193,6 +193,8 @@ Playlists::File Playlists::readFile(const QString &playlistPath) const
                 extTitle = comma >= 0 ? line.mid(comma + 1).trimmed() : QString();
             } else if (line.startsWith(QLatin1String("#EXTIMG:"), Qt::CaseInsensitive) && file.image.isEmpty()) {
                 file.image = resolveLocation(base, line.mid(8).trimmed());
+            } else if (line.startsWith(QLatin1String("#MUSICA-PLUGIN:")) && file.plugin.isEmpty()) {
+                file.plugin = line.mid(15).trimmed();
             }
             continue;
         }
@@ -210,6 +212,8 @@ bool Playlists::writeFile(const QString &playlistPath, const File &file) const
 {
     const QDir base = QFileInfo(playlistPath).absoluteDir();
     QString out = QStringLiteral("#EXTM3U\n");
+    if (!file.plugin.isEmpty())
+        out += QStringLiteral("#MUSICA-PLUGIN:") + file.plugin + QLatin1Char('\n');
     if (!file.image.isEmpty()) {
         // Relative inside the playlists folder (so the folder can move as a
         // whole), absolute anywhere else.
@@ -288,7 +292,8 @@ QVariantMap Playlists::details(const QString &playlistPath) const
 {
     if (playlistPath.isEmpty() || !QFileInfo(playlistPath).isFile())
         return {};
-    const QVariantList tracks = resolveTracks(readFile(playlistPath).entries);
+    const File file = readFile(playlistPath);
+    const QVariantList tracks = resolveTracks(file.entries);
 
     qint64 totalMs = 0;
     int missing = 0;
@@ -314,6 +319,7 @@ QVariantMap Playlists::details(const QString &playlistPath) const
         {QStringLiteral("totalMs"), totalMs},
         {QStringLiteral("missing"), missing},
         {QStringLiteral("tracks"), tracks},
+        {QStringLiteral("plugin"), file.plugin},
     };
 }
 
@@ -408,6 +414,11 @@ QString Playlists::rename(const QString &playlistPath, const QString &rawName)
         return fail(tr("couldn't rename the playlist file."));
     for (const QString &pic : pictures)
         move(pic, dir + name + QLatin1Char('.') + QFileInfo(pic).suffix());
+    File file = readFile(newPath);
+    if (!file.plugin.isEmpty()) {
+        file.plugin.clear(); // renamed by hand: the user's now
+        writeFile(newPath, file);
+    }
 
     reload();
     emit renamed(playlistPath, newPath);
@@ -475,6 +486,7 @@ int Playlists::countDuplicates(const QString &playlistPath, const QVariantList &
 int Playlists::addTracks(const QString &playlistPath, const QVariantList &tracks, bool skipDuplicates)
 {
     File file = readFile(playlistPath);
+    file.plugin.clear(); // edited by hand: the user's now
     QList<Entry> &entries = file.entries;
     QSet<QString> present;
     for (const Entry &e : std::as_const(entries))
@@ -502,6 +514,7 @@ int Playlists::addTracks(const QString &playlistPath, const QVariantList &tracks
 bool Playlists::removeAt(const QString &playlistPath, int index)
 {
     File file = readFile(playlistPath);
+    file.plugin.clear(); // edited by hand: the user's now
     QList<Entry> &entries = file.entries;
     if (index < 0 || index >= entries.size())
         return false;
@@ -516,6 +529,7 @@ bool Playlists::removeAt(const QString &playlistPath, int index)
 bool Playlists::move(const QString &playlistPath, int from, int to)
 {
     File file = readFile(playlistPath);
+    file.plugin.clear(); // edited by hand: the user's now
     QList<Entry> &entries = file.entries;
     if (from < 0 || from >= entries.size() || to < 0 || to >= entries.size() || from == to)
         return false;
@@ -525,4 +539,43 @@ bool Playlists::move(const QString &playlistPath, int from, int to)
         fail(tr("couldn't write the playlist file."));
     reload();
     return ok;
+}
+
+QString Playlists::writeForPlugin(const QString &plugin, const QString &rawName, const QStringList &paths)
+{
+    const QString name = rawName.trimmed();
+    QString path = pathForName(name);
+    File file;
+    if (!path.isEmpty()) {
+        file = readFile(path);
+        if (file.plugin != plugin)
+            return tr("there's already a playlist called “%1” that this plugin didn't make").arg(name);
+        file.entries.clear();
+    } else {
+        const QString error = checkName(name);
+        if (!error.isEmpty())
+            return error;
+        const QString folder = m_library->playlistsFolder();
+        if (!QDir().mkpath(folder))
+            return tr("couldn't create the playlists folder.");
+        path = folder + QLatin1Char('/') + name + QStringLiteral(".m3u8");
+        file.plugin = plugin;
+    }
+    for (const QString &p : paths)
+        file.entries.append(Entry{p, p, {}});
+    if (!writeFile(path, file))
+        return tr("couldn't write the playlist file.");
+    reload();
+    return {};
+}
+
+QString Playlists::removeForPlugin(const QString &plugin, const QString &name)
+{
+    const QString path = pathForName(name);
+    if (path.isEmpty() || readFile(path).plugin != plugin)
+        return tr("this plugin has no playlist called “%1”").arg(name.trimmed());
+    if (!QFile::moveToTrash(path))
+        return tr("couldn't move the playlist to the trash.");
+    reload();
+    return {};
 }

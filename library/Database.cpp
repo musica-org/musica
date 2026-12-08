@@ -46,6 +46,17 @@ QSqlDatabase open(const QString &connectionName)
                           " cover_path TEXT)"));
     q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS tracks_album_key ON tracks(album_key)"));
 
+    // Changes plugins made (musica.library), kept apart from the tags read
+    // from the files so a rescan never undoes them, and the files are never
+    // written. `plugin` is the plugin that made the change. album_key is
+    // set when the album or album artist is changed: computed by Musica like
+    // the scanner's (Unicode lower case), so the song joins its new album.
+    q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS overrides ("
+                          " path TEXT PRIMARY KEY, plugin TEXT NOT NULL,"
+                          " title TEXT, artist TEXT, album TEXT, album_artist TEXT, album_key TEXT)"));
+    q.exec(QStringLiteral("CREATE TABLE IF NOT EXISTS album_overrides ("
+                          " album_key TEXT PRIMARY KEY, plugin TEXT NOT NULL, cover_path TEXT)"));
+
     // Schema/data migrations, tracked with PRAGMA user_version.
     q.exec(QStringLiteral("PRAGMA user_version"));
     const int version = q.next() ? q.value(0).toInt() : 0;
@@ -92,6 +103,29 @@ QSqlDatabase open(const QString &connectionName)
         q.exec(QStringLiteral("ALTER TABLE tracks ADD COLUMN peak REAL"));
         q.exec(QStringLiteral("PRAGMA user_version = 5"));
     }
+    if (version < 6) {
+        // v6: plugins' changes (the overrides tables above, the library view
+        // below).
+        q.exec(QStringLiteral("PRAGMA user_version = 6"));
+    }
+    // What the app shows: the tracks with the plugins' changes on top. After
+    // the migrations, which add some of its columns to tracks. Read
+    // from this; write to tracks. (A change to it needs DROP VIEW in a
+    // migration: IF NOT EXISTS keeps an old definition.)
+    q.exec(QStringLiteral(
+        "CREATE VIEW IF NOT EXISTS library AS"
+        " SELECT s.id, s.path, s.mtime, s.title, s.artist, s.album, s.album_artist, s.album_key,"
+        "        s.track_no, s.disc_no, s.duration_ms, COALESCE(a.cover_path, s.cover_path) AS cover_path,"
+        "        s.track_total, s.release_type, s.loudness, s.peak"
+        " FROM (SELECT t.id, t.path, t.mtime,"
+        "              COALESCE(o.title, t.title) AS title, COALESCE(o.artist, t.artist) AS artist,"
+        "              COALESCE(o.album, t.album) AS album,"
+        "              COALESCE(o.album_artist, t.album_artist) AS album_artist,"
+        "              COALESCE(o.album_key, t.album_key) AS album_key,"
+        "              t.track_no, t.disc_no, t.duration_ms, t.cover_path, t.track_total,"
+        "              t.release_type, t.loudness, t.peak"
+        "       FROM tracks t LEFT JOIN overrides o ON o.path = t.path) s"
+        " LEFT JOIN album_overrides a ON a.album_key = s.album_key"));
     return db;
 }
 
@@ -105,8 +139,8 @@ StoredLoudness loudness(const QString &path)
     {
         QSqlDatabase db = open(name);
         QSqlQuery q(db);
-        q.prepare(QStringLiteral("SELECT loudness, peak, duration_ms FROM tracks WHERE album_key ="
-                                 " (SELECT album_key FROM tracks WHERE path = ?)"
+        q.prepare(QStringLiteral("SELECT loudness, peak, duration_ms FROM library WHERE album_key ="
+                                 " (SELECT album_key FROM library WHERE path = ?)"
                                  " ORDER BY path = ? DESC")); // the song itself first
         q.addBindValue(path);
         q.addBindValue(path);

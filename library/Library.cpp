@@ -4,7 +4,9 @@
 #include "library/Database.h"
 #include "library/TagReader.h"
 
+#include <QBuffer>
 #include <QCryptographicHash>
+#include <QImageReader>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -124,9 +126,7 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
                                                         QRegularExpression::CaseInsensitiveOption);
             const QString album = QString(t.album).remove(albumPrefix);
             const QString albumArtist = t.albumArtist.isEmpty() ? artist : t.albumArtist;
-            const QString albumKey = album.isEmpty()
-                ? QStringLiteral("single") + QChar(0x1f) + path
-                : albumArtist.toLower() + QChar(0x1f) + album.toLower();
+            const QString albumKey = Library::albumKey(path, album, albumArtist);
 
             QString coverPath;
             if (!t.coverData.isEmpty()) {
@@ -274,8 +274,10 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
 
     connect(&m_scanner, &QFutureWatcher<QStringList>::finished, this, [this] {
         watchFolders(m_scanner.result());
+        updateChangedAlbums();
         m_albums->reload();
         emit scanningChanged();
+        emit contentsChanged();
         if (m_rescanQueued) {
             m_rescanQueued = false;
             rescan();
@@ -468,7 +470,7 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
     QSqlQuery q(Database::open(QStringLiteral("main")));
     q.prepare(QStringLiteral("SELECT path, title, artist, album, album_artist, duration_ms,"
                              "       track_no, cover_path, track_total, release_type"
-                             " FROM tracks WHERE album_key = ?"
+                             " FROM library WHERE album_key = ?"
                              " ORDER BY disc_no, track_no, path"));
     q.addBindValue(albumKey);
     q.exec();
@@ -529,7 +531,7 @@ QVariantList Library::tracksForAlbum(const QString &albumKey) const
 {
     QVariantList out;
     QSqlQuery q(Database::open(QStringLiteral("main")));
-    q.prepare(QStringLiteral("SELECT path, title, artist, album FROM tracks WHERE album_key = ?"
+    q.prepare(QStringLiteral("SELECT path, title, artist, album FROM library WHERE album_key = ?"
                              " ORDER BY disc_no, track_no, path"));
     q.addBindValue(albumKey);
     q.exec();
@@ -539,4 +541,206 @@ QVariantList Library::tracksForAlbum(const QString &albumKey) const
                                {QStringLiteral("artist"), q.value(2)},
                                {QStringLiteral("album"), q.value(3)}});
     return out;
+}
+
+// --- Plugins' changes ---------------------------------------------------------------
+
+QString Library::albumKey(const QString &path, const QString &album, const QString &albumArtist)
+{
+    return album.isEmpty() ? QStringLiteral("single") + QChar(0x1f) + path
+                           : albumArtist.toLower() + QChar(0x1f) + album.toLower();
+}
+
+QVariantList Library::albumList()
+{
+    if (m_changePending)
+        m_albums->reload(); // a change made just before, still to be shown
+    QVariantList out;
+    for (const AlbumEntry &a : m_albums->entries())
+        out.append(QVariantMap{{QStringLiteral("key"), a.key},
+                               {QStringLiteral("title"), a.title},
+                               {QStringLiteral("artist"), a.artist},
+                               {QStringLiteral("cover"), a.coverPath.isEmpty() ? QString()
+                                                         : QUrl::fromLocalFile(a.coverPath).toString()},
+                               {QStringLiteral("tracks"), a.trackCount},
+                               {QStringLiteral("single"), a.isSingle}});
+    return out;
+}
+
+QVariantMap Library::track(const QString &path) const
+{
+    QSqlQuery q(Database::open(QStringLiteral("main")));
+    q.prepare(QStringLiteral("SELECT path, title, artist, album, album_artist, album_key, duration_ms,"
+                             "       track_no, disc_no, cover_path FROM library WHERE path = ?"));
+    q.addBindValue(path);
+    if (!q.exec() || !q.next())
+        return {};
+    const QString cover = q.value(9).toString();
+    return {{QStringLiteral("path"), q.value(0)},
+            {QStringLiteral("title"), q.value(1)},
+            {QStringLiteral("artist"), q.value(2)},
+            {QStringLiteral("album"), q.value(3)},
+            {QStringLiteral("albumArtist"), q.value(4)},
+            {QStringLiteral("albumKey"), q.value(5)},
+            {QStringLiteral("duration"), q.value(6).toLongLong()},
+            {QStringLiteral("trackNo"), q.value(7).toInt()},
+            {QStringLiteral("discNo"), q.value(8).toInt()},
+            {QStringLiteral("cover"), cover.isEmpty() ? QString() : QUrl::fromLocalFile(cover).toString()}};
+}
+
+QString Library::setTags(const QString &plugin, const QString &path, const QVariantMap &tags)
+{
+    QSqlDatabase db = Database::open(QStringLiteral("main"));
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("SELECT album, album_artist FROM tracks WHERE path = ?"));
+    q.addBindValue(path);
+    if (!q.exec() || !q.next())
+        return tr("this song isn't in the library");
+    const QString fileAlbum = q.value(0).toString();
+    const QString fileAlbumArtist = q.value(1).toString();
+
+    if (tags.isEmpty()) {
+        q.prepare(QStringLiteral("DELETE FROM overrides WHERE path = ?"));
+        q.addBindValue(path);
+    } else {
+        // NULL keeps the file's tag; "" (not NULL) is a real value, e.g. no album.
+        const auto value = [&tags](const char *key) {
+            const QString k = QString::fromLatin1(key);
+            if (!tags.contains(k))
+                return QVariant(QMetaType::fromType<QString>());
+            const QString text = tags.value(k).toString();
+            return QVariant(text.isEmpty() ? QStringLiteral("") : text);
+        };
+        const bool movesAlbum = tags.contains(QStringLiteral("album")) || tags.contains(QStringLiteral("albumArtist"));
+        const QString key = albumKey(path, tags.value(QStringLiteral("album"), fileAlbum).toString(),
+                                     tags.value(QStringLiteral("albumArtist"), fileAlbumArtist).toString());
+        q.prepare(QStringLiteral("INSERT OR REPLACE INTO overrides"
+                                 " (path, plugin, title, artist, album, album_artist, album_key)"
+                                 " VALUES (?,?,?,?,?,?,?)"));
+        q.addBindValue(path);
+        q.addBindValue(plugin);
+        q.addBindValue(value("title"));
+        q.addBindValue(value("artist"));
+        q.addBindValue(value("album"));
+        q.addBindValue(value("albumArtist"));
+        q.addBindValue(movesAlbum ? QVariant(key) : QVariant(QMetaType::fromType<QString>()));
+    }
+    if (!q.exec())
+        return tr("couldn't save the change in the library");
+    changed();
+    return {};
+}
+
+QString Library::setCover(const QString &plugin, const QString &albumKey, const QByteArray &image)
+{
+    QSqlDatabase db = Database::open(QStringLiteral("main"));
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("SELECT 1 FROM library WHERE album_key = ? LIMIT 1"));
+    q.addBindValue(albumKey);
+    if (!q.exec() || !q.next())
+        return tr("there's no album with this key");
+
+    QString old;
+    q.prepare(QStringLiteral("SELECT cover_path FROM album_overrides WHERE album_key = ?"));
+    q.addBindValue(albumKey);
+    if (q.exec() && q.next())
+        old = q.value(0).toString();
+
+    if (image.isEmpty()) {
+        q.prepare(QStringLiteral("DELETE FROM album_overrides WHERE album_key = ?"));
+        q.addBindValue(albumKey);
+    } else {
+        QBuffer buffer;
+        buffer.setData(image);
+        QImageReader reader(&buffer);
+        if (!reader.canRead() || reader.size().isEmpty())
+            return tr("this isn't an image Musica can show");
+        // Named after the picture, so a new cover is a new URL (QML caches images).
+        const QString path = coverCacheDir() + QStringLiteral("/plugin-")
+                           + QString::fromLatin1(QCryptographicHash::hash(image, QCryptographicHash::Sha1).toHex());
+        QFile f(path);
+        if (!f.exists() && (!f.open(QIODevice::WriteOnly) || f.write(image) != image.size())) {
+            f.remove();
+            return tr("couldn't save the cover");
+        }
+        q.prepare(QStringLiteral("INSERT OR REPLACE INTO album_overrides (album_key, plugin, cover_path)"
+                                 " VALUES (?,?,?)"));
+        q.addBindValue(albumKey);
+        q.addBindValue(plugin);
+        q.addBindValue(path);
+    }
+    if (!q.exec())
+        return tr("couldn't save the change in the library");
+    if (!old.isEmpty())
+        removeUnusedCover(old);
+    changed();
+    return {};
+}
+
+void Library::dropChanges(const QString &plugin)
+{
+    QSqlDatabase db = Database::open(QStringLiteral("main"));
+    QSqlQuery q(db);
+    QStringList covers;
+    q.prepare(QStringLiteral("SELECT cover_path FROM album_overrides WHERE plugin = ?"));
+    q.addBindValue(plugin);
+    q.exec();
+    while (q.next())
+        covers.append(q.value(0).toString());
+    q.prepare(QStringLiteral("DELETE FROM album_overrides WHERE plugin = ?"));
+    q.addBindValue(plugin);
+    const bool albums = q.exec() && q.numRowsAffected() > 0;
+    q.prepare(QStringLiteral("DELETE FROM overrides WHERE plugin = ?"));
+    q.addBindValue(plugin);
+    const bool songs = q.exec() && q.numRowsAffected() > 0;
+    for (const QString &cover : std::as_const(covers))
+        removeUnusedCover(cover);
+    if (albums || songs)
+        changed();
+}
+
+void Library::removeUnusedCover(const QString &path)
+{
+    if (!QFileInfo(path).fileName().startsWith(QLatin1String("plugin-")))
+        return;
+    QSqlQuery q(Database::open(QStringLiteral("main")));
+    q.prepare(QStringLiteral("SELECT 1 FROM album_overrides WHERE cover_path = ? LIMIT 1"));
+    q.addBindValue(path);
+    if (q.exec() && !q.next())
+        QFile::remove(path);
+}
+
+void Library::updateChangedAlbums()
+{
+    QSqlDatabase db = Database::open(QStringLiteral("main"));
+    QSqlQuery q(db);
+    q.exec(QStringLiteral("SELECT o.path, COALESCE(o.album, t.album), COALESCE(o.album_artist, t.album_artist),"
+                          "       o.album_key"
+                          " FROM overrides o JOIN tracks t ON t.path = o.path"
+                          " WHERE o.album IS NOT NULL OR o.album_artist IS NOT NULL"));
+    QSqlQuery update(db);
+    update.prepare(QStringLiteral("UPDATE overrides SET album_key = ? WHERE path = ?"));
+    db.transaction();
+    while (q.next()) {
+        const QString path = q.value(0).toString();
+        const QString key = albumKey(path, q.value(1).toString(), q.value(2).toString());
+        if (key != q.value(3).toString()) {
+            update.addBindValue(key);
+            update.addBindValue(path);
+            update.exec();
+        }
+    }
+    db.commit();
+}
+
+void Library::changed()
+{
+    if (m_changePending)
+        return;
+    m_changePending = true;
+    QTimer::singleShot(0, this, [this] {
+        m_changePending = false;
+        m_albums->reload();
+        emit contentsChanged();
+    });
 }
