@@ -22,19 +22,19 @@ using EqGains = std::array<float, AudioEngine::kEqBands>;
 const QList<std::pair<QString, EqGains>> &eqPresets()
 {
     static const QList<std::pair<QString, EqGains>> list = {
-        {QStringLiteral("flat"), {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-        {QStringLiteral("bass boost"), {6, 5, 4, 2, 0, 0, 0, 0, 0, 0}},
-        {QStringLiteral("bass cut"), {-6, -5, -4, -2, 0, 0, 0, 0, 0, 0}},
-        {QStringLiteral("treble boost"), {0, 0, 0, 0, 0, 1, 2, 4, 5, 6}},
-        {QStringLiteral("vocal"), {-2, -2, -1, 1, 3, 4, 3, 1, 0, -1}},
-        {QStringLiteral("loudness"), {5, 4, 2, 0, -1, -1, 0, 2, 4, 5}},
-        {QStringLiteral("rock"), {4, 3, 2, 0, -1, -1, 0, 2, 3, 4}},
-        {QStringLiteral("electronic"), {5, 4, 1, 0, -2, 0, 1, 2, 4, 5}},
-        {QStringLiteral("classical"), {0, 0, 0, 0, 0, 0, -2, -3, -3, -4}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "flat")), {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "bass boost")), {6, 5, 4, 2, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "bass cut")), {-6, -5, -4, -2, 0, 0, 0, 0, 0, 0}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "treble boost")), {0, 0, 0, 0, 0, 1, 2, 4, 5, 6}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "vocal")), {-2, -2, -1, 1, 3, 4, 3, 1, 0, -1}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "loudness")), {5, 4, 2, 0, -1, -1, 0, 2, 4, 5}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "rock")), {4, 3, 2, 0, -1, -1, 0, 2, 3, 4}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "electronic")), {5, 4, 1, 0, -2, 0, 1, 2, 4, 5}},
+        {QStringLiteral(QT_TRANSLATE_NOOP("Player", "classical")), {0, 0, 0, 0, 0, 0, -2, -3, -3, -4}},
     };
     return list;
 }
-const QString kCustomPreset = QStringLiteral("custom");
+const QString kCustomPreset = QStringLiteral(QT_TRANSLATE_NOOP("Player", "custom"));
 }
 
 Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this))
@@ -272,7 +272,7 @@ void Player::applyEqualizer()
 QVariantList Player::outputDevices() const
 {
     QVariantList list{QVariantMap{{QStringLiteral("id"), QString()},
-                                  {QStringLiteral("name"), QStringLiteral("system default")}}};
+                                  {QStringLiteral("name"), QStringLiteral(QT_TRANSLATE_NOOP("Player", "system default"))}}};
     const QList<QAudioDevice> outputs = QMediaDevices::audioOutputs();
     for (const QAudioDevice &d : outputs)
         list.append(QVariantMap{{QStringLiteral("id"), QString::fromUtf8(d.id())},
