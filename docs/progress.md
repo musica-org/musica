@@ -1,6 +1,6 @@
 # Current progress {#progress}
 
-Where Musica stands, as of 6 December 2026. Update this page when a feature
+Where Musica stands, as of 8 December 2026. Update this page when a feature
 lands. The detailed plans are under `docs/steps/`, and the short-term to-do
 list is `TODO.md`.
 
@@ -32,6 +32,9 @@ list is `TODO.md`.
 ## Released
 - **Dev build 0.1.0** (`v0.1.0-dev.1`, 6 December 2026): Windows zip and
   Linux tarball.
+- **Dev build 0.2.0** (`v0.2.0-dev.1`, 8 December 2026): Windows zip and
+  Linux tarball; equalizer, ReplayGain, themes, tray, media keys, folder
+  watching, first-run setup and translation support.
 
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
