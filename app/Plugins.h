@@ -1,5 +1,7 @@
 #pragma once
 
+#include "audio/AudioEngine.h"
+
 #include <QDateTime>
 #include <QFileSystemWatcher>
 #include <QHash>
@@ -17,6 +19,9 @@
 struct lua_State;
 class Library;
 class Playlists;
+namespace PluginsApi {
+struct Effect;
+}
 class Player;
 class QNetworkAccessManager;
 
@@ -110,6 +115,9 @@ public:
         Plugins *host = nullptr;
         QString id;          ///< from plugin.json, or the folder name
         QString dir;         ///< its folder (":/…" for built-in plugins)
+        /// Its effect.lua while it runs (PluginEffects.cpp); shared with the
+        /// audio engine's decoder thread.
+        std::shared_ptr<PluginsApi::Effect> effect;
         bool builtIn = false; ///< bundled with Musica (plugins/ in the repo): can't be removed
         QString name, version, author, description;
         QStringList permissions;
@@ -156,6 +164,11 @@ public:
     /// Called by PluginsApi.cpp when `plugin` errors: it is stopped right
     /// after the current call returns, turned off, and crashed() is emitted.
     void fail(Plugin &plugin, const QString &message);
+    /// Gives the audio engine the running plugins' effects, in plugin order.
+    void updateEffects();
+    /// From the decoder thread (queued): `effect` of plugin `id` errored or
+    /// couldn't keep up. Fails the plugin if that effect is still its own.
+    void effectFailed(const QString &id, const PluginsApi::Effect *effect, const QString &message);
 
 signals:
     void pluginsChanged();
@@ -210,6 +223,15 @@ void emitEvent(Plugins::Plugin &p, const char *event, const QVariantList &args);
 /// URL for a file in a plugin's folder: file:// for the user's, qrc: for
 /// built-in ones.
 QString fileUrl(const QString &path);
+/// Starts the plugin's effect.lua in a Lua state of its own (it will run on
+/// the decoder thread). Null and `error` set when it fails.
+std::shared_ptr<Effect> startEffect(const Plugins::Plugin &p, QString *error);
+/// Sets a parameter the effect sees in `params` (musica.audio.set); an
+/// invalid value removes it. Any thread.
+void setEffectParam(Effect &effect, const QString &key, const QVariant &value);
+QVariant effectParam(Effect &effect, const QString &key);
+/// The effect as the audio engine runs it.
+AudioEngine::Effect effectFunction(const std::shared_ptr<Effect> &effect);
 /// Calls the Lua function kept as registry `ref`, with `value` unless invalid.
 void callback(Plugins::Plugin &p, int ref, const QVariant &value);
 /// A plugin's saved setting (musica.settings), undefined when unset.

@@ -39,6 +39,7 @@
 namespace {
 
 using Plugin = Plugins::Plugin;
+using PluginsApi::Effect;
 using Clock = std::chrono::steady_clock;
 
 constexpr std::size_t kMemoryLimit = 64 * 1024 * 1024;
@@ -803,6 +804,48 @@ int libraryRemovePlaylist(lua_State *L)
     return changeResult(L, p.host->playlists()->removeForPlugin(p.id, QString::fromUtf8(luaL_checkstring(L, 1))));
 }
 
+// --- musica.audio (permission "audio") ------------------------------------------------
+
+Effect &effectOf(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "audio");
+    if (!p.effect)
+        luaL_error(L, "this plugin has no effect.lua");
+    return *p.effect;
+}
+
+// set(key, value): a number, boolean or string the effect sees in `params`; nil removes it.
+int audioSet(lua_State *L)
+{
+    Effect &e = effectOf(L);
+    const QString key = QString::fromUtf8(luaL_checkstring(L, 1));
+    QVariant value;
+    switch (lua_type(L, 2)) {
+    case LUA_TNONE:
+    case LUA_TNIL: break;
+    case LUA_TBOOLEAN: value = bool(lua_toboolean(L, 2)); break;
+    case LUA_TNUMBER:
+        value = lua_isinteger(L, 2) ? QVariant(qlonglong(lua_tointeger(L, 2))) : QVariant(lua_tonumber(L, 2));
+        break;
+    case LUA_TSTRING: value = QString::fromUtf8(lua_tostring(L, 2)); break;
+    default: luaL_error(L, "audio.set: values can be numbers, booleans or strings");
+    }
+    PluginsApi::setEffectParam(e, key, value);
+    return 0;
+}
+
+int audioGet(lua_State *L)
+{
+    Effect &e = effectOf(L);
+    const QVariant value = PluginsApi::effectParam(e, QString::fromUtf8(luaL_checkstring(L, 1)));
+    if (value.isValid())
+        pushVariant(L, value);
+    else
+        lua_pushnil(L);
+    return 1;
+}
+
 // reset(): drops every tag and cover change the plugin made.
 int libraryReset(lua_State *L)
 {
@@ -1343,6 +1386,11 @@ int openState(lua_State *L)
     lua_setfield(L, -2, "library");
 
     lua_newtable(L);
+    static const luaL_Reg audio[] = {{"set", audioSet}, {"get", audioGet}, {nullptr, nullptr}};
+    luaL_setfuncs(L, audio, 0);
+    lua_setfield(L, -2, "audio");
+
+    lua_newtable(L);
     static const luaL_Reg json[] = {{"encode", jsonEncode}, {"decode", jsonDecode}, {nullptr, nullptr}};
     luaL_setfuncs(L, json, 0);
     lua_setfield(L, -2, "json");
@@ -1392,8 +1440,23 @@ bool start(Plugins::Plugin &p)
     lua_pushcfunction(p.L, openState);
     if (!call(p, 0))
         return false;
+    // The audio effect first, so main.lua can set its parameters.
+    if (QFile::exists(p.dir + QStringLiteral("/effect.lua"))) {
+        QString error;
+        if (!p.permissions.contains(QLatin1String("audio")))
+            error = QStringLiteral("effect.lua needs the \"audio\" permission in plugin.json");
+        else
+            p.effect = startEffect(p, &error);
+        if (!p.effect) {
+            p.host->fail(p, error);
+            return false;
+        }
+    }
     lua_pushcfunction(p.L, runMain);
-    return call(p, 0);
+    const bool ok = call(p, 0);
+    if (ok && p.effect)
+        p.host->updateEffects();
+    return ok;
 }
 
 void stop(Plugins::Plugin &p, bool graceful)
@@ -1419,6 +1482,10 @@ void stop(Plugins::Plugin &p, bool graceful)
     lua_close(p.L);
     p.L = nullptr;
     p.memory = 0;
+    if (p.effect) {
+        p.effect.reset(); // closed once the decoder thread lets go of it too
+        p.host->updateEffects();
+    }
 }
 
 QString fileUrl(const QString &path)

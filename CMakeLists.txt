@@ -47,6 +47,7 @@ qt_add_executable(musica
     app/Paths.h            app/Paths.cpp
     app/Plugins.h          app/Plugins.cpp
     app/PluginsApi.cpp
+    app/PluginEffects.cpp
     app/Themes.h           app/Themes.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
     platform/MediaKeys.h

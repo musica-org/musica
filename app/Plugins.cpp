@@ -350,6 +350,22 @@ void Plugins::stopPlugin(Plugin &p)
         notifyUi(true);
 }
 
+void Plugins::updateEffects()
+{
+    QList<AudioEngine::Effect> effects;
+    for (const auto &p : m_plugins)
+        if (p->effect)
+            effects.append(PluginsApi::effectFunction(p->effect));
+    m_player->engine()->setEffects(effects);
+}
+
+void Plugins::effectFailed(const QString &id, const PluginsApi::Effect *effect, const QString &message)
+{
+    Plugin *p = find(id);
+    if (p && p->L && p->effect.get() == effect)
+        fail(*p, message);
+}
+
 void Plugins::fail(Plugin &p, const QString &message)
 {
     if (p.failing)
