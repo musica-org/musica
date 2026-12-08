@@ -143,6 +143,22 @@ no-hard-coded-values rule without plugins knowing about any of it.
   crash handling.
 - No new pages or tabs in 0.3.0: panels and settings cover lyrics, scrobbler
   settings, sleep timers and so on, and keep the Figma's layout intact.
+- Built in step 3:
+  - `ui/PluginUi.qml` draws one widget (rows and columns load their children
+    as PluginUi again). Trees come from `Plugins.ui`, and `Plugins.uiState`
+    holds what `update()` and the user changed since, so an update changes
+    one widget instead of drawing the tree anew.
+  - Lua functions in a tree become callback ids; QML calls
+    `Plugins.invoke(plugin, id, value)`. Replacing a tree frees its callbacks.
+  - `setting = "key"` ties an input to a `musica.settings` value: loaded when
+    the tree is built, saved by `invoke()` before the plugin's `onChange`.
+  - Images: files in the plugin's folder, or http(s) with `network` (QML
+    would otherwise fetch from the internet for a plugin without it).
+  - Panels: `ui/PluginPanel.qml`, in the queue panel's place (opening one
+    closes the other), opened from a puzzle-piece button beside the queue
+    button (Material Symbols `extension`), a menu when there are several.
+  - Settings: an arrow on the plugin's row in Options › plugins opens them
+    below it.
 
 ## Audio effects
 The equalizer runs inside the audio callback (`AudioEngine::readPcm`), where
@@ -191,6 +207,17 @@ CONTRIBUTING: no new classes unless needed. This needs one:
 - `docs/plugins.md`: the reference for plugin authors (manifest, API,
   widgets, examples), like `docs/themes.md`.
 
+## Built-in plugins
+Plugins in `plugins/<id>/` in the repo are compiled into the app
+(`:/qt/qml/Musica/plugins/`) and found before the user's, so a user's plugin
+can't take their ids. They show "built into Musica", start off like any
+other, and can't be removed. The first is **Lyrics** (from the step 3 test
+plugin, refined: a divider between the synced and full lyrics, and settings
+for following, the full lyrics, the current line's size and highlight, the
+lines around it and a timing offset). Step 3 also added the `divider`
+widget and `accent` text for it. The other test plugins stay out of the
+repo.
+
 ## Order of work
 Each step ends with something usable and committed:
 1. **Engine**: vendored Lua, `Plugins`, sandbox, crash handling and popup,
@@ -202,8 +229,10 @@ Each step ends with something usable and committed:
    (moved here from step 3, so plugins can show something in the app from
    the start). Test plugins: a sleep timer (moved here from step 1: it
    needs player control) and a ListenBrainz scrobbler.
-3. **UI**: widgets, settings in Options › plugins, panels. Test plugin:
-   lyrics in a panel (from LRCLIB).
+3. **UI**: widgets, settings in Options › plugins, panels. Test plugins:
+   lyrics in a panel (from LRCLIB), the ListenBrainz scrobbler (moved here
+   from step 2: its token needs settings), the sleep timer with settings
+   and a panel, and a gallery of every widget.
 4. **Library and tags**: reading, overrides (schema v5), covers, playlists.
    Test plugin: missing covers from the Cover Art Archive.
 5. **Audio effects**: decoder-thread chain. Test plugin: a bass boost or

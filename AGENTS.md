@@ -23,9 +23,10 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
   folder changes, and on F5.
 - Playlists: `.m3u8` files in the playlists folder.
 - First run: a setup for new installs (folders, close to tray, hotkeys).
-- Plugins: Lua plugins installed by dropping their folder in, sandboxed;
-  the engine is done, the API is growing *(planned: playback, UI, library,
-  audio effects; `docs/steps/13-plugins.md`)*.
+- Plugins: Lua plugins installed by dropping their folder in, sandboxed,
+  with player control, HTTP, settings, panels and widgets; built-in Lyrics
+  plugin *(planned: library and audio effects APIs;
+  `docs/steps/13-plugins.md`)*.
 - Integrations: in-app hotkeys, system tray (optional close to tray),
   system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
 - Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
@@ -46,6 +47,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - `library/` — scanner and background loudness measuring (`Library`), tag
   reader (`TagReader`), SQLite schema and migrations (`Database`), album
   model (`AlbumModel`), `.m3u8` playlists (`Playlists`)
+- `plugins/` — built-in Lua plugins, compiled into the app (`Plugins` loads
+  them from `:/qt/qml/Musica/plugins/`; list each file in `CMakeLists.txt`)
 - `third_party/` — bundled libraries built with the app: Lua 5.4
   (`third_party/lua/`, compiled as C++)
 - `platform/` — per-OS bits: launcher entry and release tarball script

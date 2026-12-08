@@ -83,7 +83,7 @@
       and fill Options › plugins with it (`docs/steps/13-plugins.md`):
   - [x] 1. Engine: Lua, sandbox, crashes, Options › plugins, drop in
   - [x] 2. Playback: events, player control, HTTP, toasts
-  - [ ] 3. UI: widgets, plugin settings, panels
+  - [x] 3. UI: widgets, plugin settings, panels
   - [ ] 4. Library and tags: overrides (schema v5), covers, playlists
   - [ ] 5. Audio effects on the decoder thread
   - [ ] 6. Docs (`docs/plugins.md`) and the 0.3.0 dev build

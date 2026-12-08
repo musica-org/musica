@@ -5,8 +5,8 @@ Plugins add features to Musica. They are written in [Lua](https://www.lua.org)
 besides the plugin's folder.
 
 This page is for people writing plugins. It covers what the plugin API can
-do today; it grows with each step of `docs/steps/13-plugins.md` (panels and
-settings, the library and audio effects are coming).
+do today; it grows with each step of `docs/steps/13-plugins.md` (the library
+and audio effects are coming).
 
 ## Installing a plugin
 
@@ -24,6 +24,19 @@ and starts them with the app.
 The folder is watched: adding, changing or deleting a plugin's files shows up
 at once, and a plugin that is on restarts when its files change, which makes
 trying out changes quick.
+
+## Built-in plugins
+
+Some plugins come with Musica. They are in Options › plugins like the rest,
+off until you turn them on, and can't be removed. Their source is in
+`plugins/` in Musica's repository, and they are good examples to start from.
+
+| Plugin | |
+|---|---|
+| **Lyrics** | The playing song's lyrics in a panel, from [LRCLIB](https://lrclib.net), following the song when they are synced, with the full lyrics below. Settings: follow or not, show the full lyrics or not, size and highlight of the current line, the line before, lines after, and a timing offset. Sends LRCLIB the song's title, artist, album and length. |
+
+A plugin you install with the id of a built-in one doesn't run ("another
+plugin already uses the id").
 
 ## A plugin's folder
 
@@ -118,11 +131,55 @@ URL, or empty).
 Adding songs to the queue comes with the library API.
 
 ### musica.ui
+Plugins describe their UI as tables of **widgets**, and Musica draws them
+with its own controls, so they follow the theme and look like the rest of
+the app.
+
 | | |
 |---|---|
 | `musica.ui.toast(text)` | Shows `text` in the toast above the player bar, as "Plugin name: text" (cut to 120 characters). |
+| `musica.ui.settings(widgets)` | The plugin's settings, under its row in Options › plugins (an arrow opens them). `nil` removes them. |
+| `musica.ui.panel{ id = …, title = …, content = widgets }` | Adds a side panel, or replaces the one with that `id`. A button with a puzzle piece appears in the player bar to open it (a menu when there are several). `title` defaults to the plugin's name. 8 panels at most. |
+| `musica.ui.removePanel(id)` | Removes a panel. |
+| `musica.ui.update(id, { … })` | Changes properties of the widget with that `id`, e.g. `{ text = "…" }` or `{ visible = false }`. |
 
-Panels and settings pages come next.
+```lua
+musica.ui.settings{
+    { type = "text", text = "Find your token on example.org.", style = "secondary" },
+    { type = "field", text = "Token", setting = "token", secret = true },
+    { type = "toggle", text = "Show a toast for each song", setting = "toasts", value = true },
+}
+
+musica.ui.panel{ id = "info", title = "Song info", content = {
+    { type = "text", id = "title", style = "title", text = "" },
+    { type = "button", text = "refresh", onClick = function() refresh() end },
+} }
+musica.ui.update("title", { text = "Hello" })
+```
+
+#### Widgets
+Every widget is a table with a `type`. Any widget can have an `id` (to
+`update` it; unique, not starting with `_`) and `visible` (`true` by
+default). A table without a `type` is a column of the widgets in it.
+
+| `type` | Properties | Calls |
+|---|---|---|
+| `text` | `text`; `style`: `"body"` (default), `"title"`, `"heading"`, `"secondary"`; `accent` (in the theme's accent colour) | |
+| `divider` | a thin line across | |
+| `image` | `source`: a file in the plugin's folder (`"art.png"`) or an `https://` URL (needs `network`); `width`, `height` | |
+| `button` | `text`, `enabled` | `onClick()` |
+| `toggle` | `text`, `value` (true/false) | `onChange(value)` |
+| `slider` | `text`, `min` (0), `max` (100), `step` (1), `value` | `onChange(value)`, once let go |
+| `field` | `text` (label), `value`, `placeholder`, `secret` (hides what's typed) | `onChange(value)`, on Enter or leaving the field |
+| `dropdown` | `text`, `options` (`"a"` or `{ value = …, label = … }`), `value` | `onChange(value)` |
+| `list` | `items`: `{ title, subtitle, image }` | `onClick(number)`, the item's number from 1 |
+| `row` | the widgets in it, side by side (wrapping when there's no room); `spacing` | |
+| `column` | the widgets in it, one below the other; `spacing` | |
+
+**Settings without code:** give a toggle, slider, field or dropdown a
+`setting = "key"`, and it shows that `musica.settings` value and saves
+whatever the user picks; `value` is then only the default until something is
+saved. An `onChange` is still called after saving.
 
 ### musica.http (permission `network`)
 ```lua
