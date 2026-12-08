@@ -147,6 +147,25 @@ void Catalog::updateInstalled()
     emit entriesChanged();
 }
 
+bool Catalog::remove(const QString &id)
+{
+    const QVariantMap e = entry(id);
+    if (!e.value(QStringLiteral("fromCatalog")).toBool() || m_queue.contains(id))
+        return false;
+    const QString file = m_folder + QLatin1Char('/') + id + QStringLiteral(".json");
+    const QString dir = m_folder + QLatin1Char('/') + id;
+    const bool ok = (!QFileInfo(dir).isDir() || QDir(dir).removeRecursively())
+                    && (!QFileInfo(file).isFile() || QFile::remove(file));
+    if (!ok) {
+        qWarning().noquote() << "Catalog: couldn't remove" << m_kind << id;
+        return false;
+    }
+    Settings().remove(QStringLiteral("catalog/%1/%2").arg(m_kind, id));
+    updateInstalled();
+    emit removed(id);
+    return true;
+}
+
 QVariantMap Catalog::entry(const QString &id) const
 {
     for (const QVariant &value : m_entries)

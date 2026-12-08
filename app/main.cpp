@@ -101,6 +101,7 @@ int main(int argc, char *argv[])
     Catalog themeCatalog(QStringLiteral("themes"), themes.folder());
     QObject::connect(&themes, &Themes::themesChanged, &themeCatalog, &Catalog::updateInstalled);
     QObject::connect(&themeCatalog, &Catalog::installed, &themes, &Themes::reload);
+    QObject::connect(&themeCatalog, &Catalog::removed, &themes, &Themes::reload);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "ThemeCatalog", &themeCatalog);
     // Lua plugins (docs/plugins.md); started once the UI is up.
     Plugins plugins(&player, &library, &playlists);

@@ -51,6 +51,9 @@ public:
     /// Downloads and installs entry `id` (and, for a theme, the catalog theme
     /// it extends when that isn't installed). One at a time: others wait.
     Q_INVOKABLE void install(const QString &id);
+    /// Deletes entry `id`'s copy from the folder (only one installed from
+    /// here); false if it couldn't be.
+    Q_INVOKABLE bool remove(const QString &id);
     /// Looks at the folder again for what is installed (call when it changes).
     Q_INVOKABLE void updateInstalled();
 
@@ -60,6 +63,8 @@ signals:
     void installingChanged();
     /// `id` is in the folder now.
     void installed(const QString &id);
+    /// `id` was removed from the folder.
+    void removed(const QString &id);
     /// `id` couldn't be installed; `error` says why, for the UI.
     void installFailed(const QString &id, const QString &error);
 
