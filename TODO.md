@@ -88,6 +88,18 @@
   - [x] 5. Audio effects on the decoder thread
   - [x] 6. Docs (`docs/plugins.md`) and the 0.3.0 dev build
 
+### Sharing themes and plugins (catalogs: `musica-org/themes`, `musica-org/plugins`)
+- [x] Catalog repos: one entry per theme or plugin, checked by
+  `tools/check.py` in CI, published as `index.json` on GitHub Pages
+- [ ] Browse and install themes from the catalog (options › themes)
+- [ ] Browse and install plugins, with their permissions shown before install
+- [ ] Update notices for installed themes and plugins
+- [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its
+  catalog entry (sha256, version and permissions from `plugin.json`) and
+  opens the pull request
+- [ ] Theme creator: "share", the same for themes
+- [ ] Link the catalogs from `docs/themes.md` and `docs/plugins.md`
+
 ### Translations
 - [x] Translation engine: one Qt Linguist `.ts` file per language
       (`i18n/musica_<code>.ts`), compiled into the app, and a language choice
