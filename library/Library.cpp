@@ -243,6 +243,7 @@ QStringList scanFolders(const QStringList &folders, const QString &skip)
 namespace {
 
 QString settingsKeyAlbumsFolder() { return QStringLiteral("library/albumsFolder"); }
+QString settingsKeyPlaylistsFolder() { return QStringLiteral("library/playlistsFolder"); }
 
 bool isInside(const QString &path, const QString &folder)
 {
@@ -258,6 +259,7 @@ Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(thi
     const QString defaultMusic =
         QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
     m_albumsFolder = Settings().value(settingsKeyAlbumsFolder(), defaultMusic).toString();
+    m_playlistsFolder = Settings().value(settingsKeyPlaylistsFolder()).toString();
 
     loadFolders();
     m_albums->reload();
@@ -305,6 +307,8 @@ QAbstractItemModel *Library::albums() const
 
 QString Library::playlistsFolder() const
 {
+    if (!m_playlistsFolder.isEmpty())
+        return m_playlistsFolder;
     return m_albumsFolder.isEmpty() ? QString() : m_albumsFolder + QStringLiteral("/Playlists");
 }
 
@@ -377,6 +381,17 @@ void Library::setAlbumsFolder(const QUrl &folder)
     Settings().setValue(settingsKeyAlbumsFolder(), path);
     loadFolders();
     rescan();
+}
+
+void Library::setPlaylistsFolder(const QUrl &folder)
+{
+    const QString path = QDir::cleanPath(folder.toLocalFile());
+    if (path.isEmpty() || !QFileInfo(path).isDir() || path == playlistsFolder())
+        return;
+    m_playlistsFolder = path;
+    Settings().setValue(settingsKeyPlaylistsFolder(), path);
+    emit foldersChanged(); // Playlists reloads from the new folder
+    rescan();              // the scan leaves the playlists folder out
 }
 
 void Library::rescan()

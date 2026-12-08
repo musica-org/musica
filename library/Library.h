@@ -25,6 +25,7 @@ class Library : public QObject
     Q_PROPERTY(QStringList folders READ folders NOTIFY foldersChanged)
     /// Default folders (Figma: options > files > "Default folders").
     Q_PROPERTY(QString albumsFolder READ albumsFolder NOTIFY foldersChanged)
+    /// `.m3u8` playlists; `<albums folder>/Playlists` unless one was chosen.
     Q_PROPERTY(QString playlistsFolder READ playlistsFolder NOTIFY foldersChanged)
     Q_PROPERTY(bool scanning READ isScanning NOTIFY scanningChanged)
     /// Songs still waiting to have their loudness measured (for ReplayGain
@@ -45,6 +46,7 @@ public:
     Q_INVOKABLE void addFolder(const QUrl &folder);
     Q_INVOKABLE void removeFolder(const QString &path);
     Q_INVOKABLE void setAlbumsFolder(const QUrl &folder);
+    Q_INVOKABLE void setPlaylistsFolder(const QUrl &folder);
     /// Scans the folders again, picking up new, changed and removed songs
     /// (the F5 hotkey; also runs by itself when a watched folder changes).
     Q_INVOKABLE void rescan();
@@ -73,6 +75,7 @@ private:
     AlbumModel *m_albums;
     QStringList m_folders;
     QString m_albumsFolder;
+    QString m_playlistsFolder; ///< chosen one; empty for the default
     /// The running scan; its result is every folder it went through.
     QFutureWatcher<QStringList> m_scanner;
     /// The library's folders and all their subfolders (QFileSystemWatcher
