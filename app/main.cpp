@@ -10,6 +10,7 @@
 #include "platform/MediaKeys.h"
 
 #include <QDirIterator>
+#include <QFile>
 #include <QFont>
 #include <QFontDatabase>
 #include <QApplication>
@@ -33,6 +34,13 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
     // Data, cache and settings locations; moves files from older versions.
     Paths::init();
+    // The first-run setup (ui/SetupPage.qml) is for new installs: a settings
+    // file from a version before it means Musica is already set up.
+    {
+        Settings settings;
+        if (QFile::exists(Paths::settingsFile()) && !settings.contains(QStringLiteral("ui/setupDone")))
+            settings.setValue(QStringLiteral("ui/setupDone"), true);
+    }
     // Wayland matches the window to platform/linux/musica.desktop by this name
     // to pick the icon; X11, Windows and some Wayland desktops use the window
     // icon directly.
