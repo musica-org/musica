@@ -25,7 +25,7 @@ and how to write a theme.
   edit a theme and watch Musica change. **Options › themes** has an "open
   themes folder" button, and a "reload" button for when a change isn't
   noticed (some network drives don't report them).
-- **Themes other people share**: **Options › themes › get new themes…**
+- **Themes other people share**: **Options › themes › get new themes**
   opens a page of its own with the
   [theme catalog](https://github.com/musica-org/themes): search, a filter
   (all, installed, updates), a grid of themes, and a page for each with its
