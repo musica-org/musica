@@ -332,21 +332,21 @@ QString Playlists::checkName(const QString &rawName, const QString &ignorePath) 
 {
     const QString name = rawName.trimmed();
     if (name.isEmpty())
-        return QStringLiteral("give the playlist a name.");
+        return tr("give the playlist a name.");
     // Also rejected on Linux, so the folder can be synced to Windows.
     static const QString forbidden = QStringLiteral("/\\:*?\"<>|");
     for (const QChar c : name)
         if (forbidden.contains(c) || c.unicode() < 0x20)
             return QStringLiteral("names can't contain / \\ : * ? \" < > |");
     if (name.startsWith(QLatin1Char('.')))
-        return QStringLiteral("names can't start with a dot.");
+        return tr("names can't start with a dot.");
     if (name.size() > 120)
-        return QStringLiteral("that name is too long.");
+        return tr("that name is too long.");
     if (m_library->playlistsFolder().isEmpty())
-        return QStringLiteral("set an albums folder in options › files first.");
+        return tr("set an albums folder in options › files first.");
     const QString existing = pathForName(name);
     if (!existing.isEmpty() && existing != ignorePath)
-        return QStringLiteral("you already have a playlist called “%1”.").arg(playlistName(existing));
+        return tr("you already have a playlist called “%1”.").arg(playlistName(existing));
     return {};
 }
 
@@ -363,7 +363,7 @@ QString Playlists::create(const QString &rawName, const QVariantList &tracks, co
         return fail(error);
     const QString folder = m_library->playlistsFolder();
     if (!QDir().mkpath(folder))
-        return fail(QStringLiteral("couldn't create the playlists folder."));
+        return fail(tr("couldn't create the playlists folder."));
     const QString path = folder + QLatin1Char('/') + rawName.trimmed() + QStringLiteral(".m3u8");
 
     File file;
@@ -374,7 +374,7 @@ QString Playlists::create(const QString &rawName, const QVariantList &tracks, co
     }
     const QList<Entry> &entries = file.entries;
     if (!writeFile(path, file))
-        return fail(QStringLiteral("couldn't write the playlist file."));
+        return fail(tr("couldn't write the playlist file."));
     if (!picture.isEmpty())
         setPicture(path, picture); // a failed picture still leaves a usable playlist
 
@@ -405,7 +405,7 @@ QString Playlists::rename(const QString &playlistPath, const QString &rawName)
         return QFile::rename(from, tmp) && QFile::rename(tmp, to);
     };
     if (!move(playlistPath, newPath))
-        return fail(QStringLiteral("couldn't rename the playlist file."));
+        return fail(tr("couldn't rename the playlist file."));
     for (const QString &pic : pictures)
         move(pic, dir + name + QLatin1Char('.') + QFileInfo(pic).suffix());
 
@@ -419,9 +419,9 @@ QString Playlists::setPicture(const QString &playlistPath, const QUrl &picture)
     // The playlist points at the image where it is; nothing is copied.
     const QFileInfo src(picture.toLocalFile());
     if (!kPictureSuffixes.contains(src.suffix().toLower()))
-        return fail(QStringLiteral("pick a jpg, png or webp image."));
+        return fail(tr("pick a jpg, png or webp image."));
     if (!src.isFile())
-        return fail(QStringLiteral("couldn't find that picture."));
+        return fail(tr("couldn't find that picture."));
     return writePicture(playlistPath, src.absoluteFilePath());
 }
 
@@ -435,10 +435,10 @@ QString Playlists::writePicture(const QString &playlistPath, const QString &imag
 {
     File file = readFile(playlistPath);
     if (!QFileInfo(playlistPath).isFile())
-        return fail(QStringLiteral("couldn't find the playlist file."));
+        return fail(tr("couldn't find the playlist file."));
     file.image = image;
     if (!writeFile(playlistPath, file))
-        return fail(QStringLiteral("couldn't write the playlist file."));
+        return fail(tr("couldn't write the playlist file."));
     // Same-name pictures were Musica's own copies; left there, they'd show up
     // again as the fallback. Not the one just chosen, if it's one of them.
     const QString chosen = QFileInfo(image).canonicalFilePath();
@@ -452,7 +452,7 @@ QString Playlists::writePicture(const QString &playlistPath, const QString &imag
 QString Playlists::remove(const QString &playlistPath)
 {
     if (!QFile::moveToTrash(playlistPath))
-        return fail(QStringLiteral("couldn't move the playlist to the trash."));
+        return fail(tr("couldn't move the playlist to the trash."));
     // Same-name pictures go with it; an #EXTIMG picture is the user's and stays.
     for (const QString &pic : existingPictures(playlistPath))
         QFile::moveToTrash(pic);
@@ -490,7 +490,7 @@ int Playlists::addTracks(const QString &playlistPath, const QVariantList &tracks
         ++added;
     }
     if (added > 0 && !writeFile(playlistPath, file)) {
-        fail(QStringLiteral("couldn't write the playlist file."));
+        fail(tr("couldn't write the playlist file."));
         return -1;
     }
     reload();
@@ -508,7 +508,7 @@ bool Playlists::removeAt(const QString &playlistPath, int index)
     entries.removeAt(index);
     const bool ok = writeFile(playlistPath, file);
     if (!ok)
-        fail(QStringLiteral("couldn't write the playlist file."));
+        fail(tr("couldn't write the playlist file."));
     reload();
     return ok;
 }
@@ -522,7 +522,7 @@ bool Playlists::move(const QString &playlistPath, int from, int to)
     entries.move(from, to);
     const bool ok = writeFile(playlistPath, file);
     if (!ok)
-        fail(QStringLiteral("couldn't write the playlist file."));
+        fail(tr("couldn't write the playlist file."));
     reload();
     return ok;
 }

@@ -1,5 +1,6 @@
 #include "library/TagReader.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QLocale>
@@ -169,16 +170,16 @@ QVariantMap describe(const QString &path)
     if (audio) {
         const AVCodecParameters *par = audio->codecpar;
         const AVCodecDescriptor *desc = avcodec_descriptor_get(par->codec_id);
-        audioRows.append(row(QStringLiteral("codec"),
-                             desc ? QString::fromUtf8(desc->long_name) : QStringLiteral("unknown")));
-        audioRows.append(row(QStringLiteral("sample rate"), QStringLiteral("%1 Hz").arg(par->sample_rate)));
+        audioRows.append(row(QCoreApplication::translate("TagReader", "codec"),
+                             desc ? QString::fromUtf8(desc->long_name) : QCoreApplication::translate("TagReader", "unknown")));
+        audioRows.append(row(QCoreApplication::translate("TagReader", "sample rate"), QCoreApplication::translate("TagReader", "%1 Hz").arg(par->sample_rate)));
 
         char layout[64] = {};
         av_channel_layout_describe(&par->ch_layout, layout, sizeof(layout));
-        audioRows.append(row(QStringLiteral("channels"),
+        audioRows.append(row(QCoreApplication::translate("TagReader", "channels"),
                              QStringLiteral("%1 (%2)").arg(par->ch_layout.nb_channels).arg(QString::fromUtf8(layout))));
         if (par->bits_per_raw_sample > 0)
-            audioRows.append(row(QStringLiteral("bit depth"), QStringLiteral("%1 bit").arg(par->bits_per_raw_sample)));
+            audioRows.append(row(QCoreApplication::translate("TagReader", "bit depth"), QCoreApplication::translate("TagReader", "%1 bit").arg(par->bits_per_raw_sample)));
 
         // The container bitrate only describes the audio when there's no video track
         // (yt-dlp .mkv/.webm files carry one); otherwise leave the row out.
@@ -189,7 +190,7 @@ QVariantMap describe(const QString &path)
                 hasVideo = true;
         const int64_t bitRate = par->bit_rate > 0 ? par->bit_rate : (hasVideo ? 0 : fmt->bit_rate);
         if (bitRate > 0)
-            audioRows.append(row(QStringLiteral("bitrate"), QStringLiteral("%1 kbps").arg(bitRate / 1000)));
+            audioRows.append(row(QCoreApplication::translate("TagReader", "bitrate"), QCoreApplication::translate("TagReader", "%1 kbps").arg(bitRate / 1000)));
 
         qint64 ms = 0;
         if (audio->duration != AV_NOPTS_VALUE)
@@ -197,7 +198,7 @@ QVariantMap describe(const QString &path)
         else if (fmt->duration != AV_NOPTS_VALUE)
             ms = fmt->duration / (AV_TIME_BASE / 1000);
         if (ms > 0)
-            audioRows.append(row(QStringLiteral("length"), formatDuration(ms)));
+            audioRows.append(row(QCoreApplication::translate("TagReader", "length"), formatDuration(ms)));
     }
 
     bool hasCover = false;
@@ -212,13 +213,13 @@ QVariantMap describe(const QString &path)
 
     const QFileInfo fi(path);
     QVariantList fileRows;
-    fileRows.append(row(QStringLiteral("path"), fi.absoluteFilePath()));
-    fileRows.append(row(QStringLiteral("container"), QString::fromUtf8(fmt->iformat->long_name)));
-    fileRows.append(row(QStringLiteral("size"), QLocale().formattedDataSize(fi.size())));
-    fileRows.append(row(QStringLiteral("modified"),
+    fileRows.append(row(QCoreApplication::translate("TagReader", "path"), fi.absoluteFilePath()));
+    fileRows.append(row(QCoreApplication::translate("TagReader", "container"), QString::fromUtf8(fmt->iformat->long_name)));
+    fileRows.append(row(QCoreApplication::translate("TagReader", "size"), QLocale().formattedDataSize(fi.size())));
+    fileRows.append(row(QCoreApplication::translate("TagReader", "modified"),
                         QLocale().toString(fi.lastModified(), QLocale::ShortFormat)));
-    fileRows.append(row(QStringLiteral("cover art"), hasCover ? QStringLiteral("embedded")
-                                                              : QStringLiteral("none")));
+    fileRows.append(row(QCoreApplication::translate("TagReader", "cover art"), hasCover ? QCoreApplication::translate("TagReader", "embedded")
+                                                              : QCoreApplication::translate("TagReader", "none")));
 
     avformat_close_input(&fmt);
 
@@ -226,11 +227,11 @@ QVariantMap describe(const QString &path)
         return QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("rows"), rows}};
     };
     QVariantList sections;
-    sections.append(section(QStringLiteral("tags"),
-                            tags.isEmpty() ? QVariantList{row(QStringLiteral("—"), QStringLiteral("no tags"))}
+    sections.append(section(QCoreApplication::translate("TagReader", "tags"),
+                            tags.isEmpty() ? QVariantList{row(QStringLiteral("—"), QCoreApplication::translate("TagReader", "no tags"))}
                                            : tags));
-    sections.append(section(QStringLiteral("audio"), audioRows));
-    sections.append(section(QStringLiteral("file"), fileRows));
+    sections.append(section(QCoreApplication::translate("TagReader", "audio"), audioRows));
+    sections.append(section(QCoreApplication::translate("TagReader", "file"), fileRows));
     return {{QStringLiteral("sections"), sections}};
 }
 
