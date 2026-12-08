@@ -459,6 +459,7 @@ Window {
                 target: Plugins
                 function onInstalled(name) { toast.show(qsTr("installed “%1”: turn it on below").arg(name)) }
                 function onFailed(message) { toast.show(message) }
+                function onToast(message) { toast.show(message) }
             }
             Connections {
                 target: Player
