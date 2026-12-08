@@ -86,7 +86,7 @@
   - [x] 3. UI: widgets, plugin settings, panels
   - [x] 4. Library and tags: overrides (schema v6), covers, playlists
   - [x] 5. Audio effects on the decoder thread
-  - [ ] 6. Docs (`docs/plugins.md`) and the 0.3.0 dev build
+  - [x] 6. Docs (`docs/plugins.md`) and the 0.3.0 dev build
 
 ### Translations
 - [x] Translation engine: one Qt Linguist `.ts` file per language
