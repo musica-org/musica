@@ -22,7 +22,7 @@ Item {
     onAlbumKeyChanged: reload()
     Connections {
         target: Library
-        function onScanningChanged() { if (!Library.scanning) root.reload() }
+        function onContentsChanged() { root.reload() }
     }
 
     function formatTime(ms) {
