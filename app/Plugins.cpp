@@ -1,6 +1,8 @@
 #include "app/Plugins.h"
 
 #include "app/Paths.h"
+#include "audio/Player.h"
+#include "library/Library.h"
 
 #include <QCollator>
 #include <QDesktopServices>
@@ -11,6 +13,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -76,7 +79,8 @@ bool copyFolder(const QString &from, const QString &to)
 
 } // namespace
 
-Plugins::Plugins(QObject *parent) : QObject(parent)
+Plugins::Plugins(Player *player, Library *library, QObject *parent)
+    : QObject(parent), m_player(player), m_library(library)
 {
     QDir().mkpath(folder()); // so it can be watched
     m_enabled = Settings().value(kEnabledKey).toStringList();
@@ -85,7 +89,100 @@ Plugins::Plugins(QObject *parent) : QObject(parent)
     connect(&m_rescan, &QTimer::timeout, this, &Plugins::scan);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_rescan, qOverload<>(&QTimer::start));
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, &m_rescan, qOverload<>(&QTimer::start));
+
+    // Events for plugins (musica.on).
+    connect(m_player, &Player::currentChanged, this, &Plugins::onCurrentChanged);
+    connect(m_player, &Player::playingChanged, this, &Plugins::onPlayingChanged);
+    connect(m_player, &Player::queueChanged, this, [this] { emitAll("queue"); });
+    connect(m_player, &Player::volumeChanged, this, [this] { emitAll("volume", {m_player->volume()}); });
+    connect(m_library, &Library::scanningChanged, this, [this] {
+        if (!m_library->isScanning())
+            emitAll("library");
+    });
+    m_position.setInterval(1000);
+    connect(&m_position, &QTimer::timeout, this, [this] { emitAll("position", {m_player->position()}); });
     scan();
+}
+
+QNetworkAccessManager *Plugins::network()
+{
+    if (!m_network)
+        m_network = new QNetworkAccessManager(this);
+    return m_network;
+}
+
+QVariant Plugins::currentTrack() const
+{
+    const int index = m_player->currentIndex();
+    const QVariantList queue = m_player->queue();
+    if (index < 0 || index >= queue.size())
+        return {};
+    const QVariantMap entry = queue.at(index).toMap();
+    qint64 duration = m_player->duration();
+    if (duration <= 0)
+        duration = entry.value(QStringLiteral("durationMs")).toLongLong();
+    return QVariantMap{
+        {QStringLiteral("path"), entry.value(QStringLiteral("path")).toString()},
+        {QStringLiteral("title"), entry.value(QStringLiteral("title")).toString()},
+        {QStringLiteral("artist"), entry.value(QStringLiteral("artist")).toString()},
+        {QStringLiteral("album"), entry.value(QStringLiteral("album")).toString()},
+        {QStringLiteral("duration"), duration},
+        {QStringLiteral("cover"), entry.value(QStringLiteral("cover")).toString()},
+    };
+}
+
+QString Plugins::playbackState() const
+{
+    if (!m_player->hasTrack())
+        return QStringLiteral("stopped");
+    return m_player->isPlaying() ? QStringLiteral("playing") : QStringLiteral("paused");
+}
+
+void Plugins::showToast(const Plugin &plugin, const QString &message)
+{
+    // With the plugin's name, so a plugin can't pass itself off as Musica.
+    QString text = message.simplified();
+    if (text.size() > 120)
+        text = text.left(119) + QStringLiteral("…");
+    emit toast(tr("%1: %2").arg(plugin.name, text));
+}
+
+void Plugins::emitAll(const char *event, const QVariantList &args)
+{
+    // Queued: a plugin that changes playback from inside a call (pausing in
+    // a "state" handler, say) hears about it afterwards, not in the middle
+    // of its own call.
+    QMetaObject::invokeMethod(this, [this, event, args] {
+        for (const auto &p : m_plugins)
+            PluginsApi::emitEvent(*p, event, args);
+    }, Qt::QueuedConnection);
+}
+
+void Plugins::onCurrentChanged()
+{
+    // currentChanged also fires for details of the same song (its duration
+    // once known) and when shuffle moves it: only a different song, or none,
+    // is news.
+    const QVariant track = currentTrack();
+    const QString key = track.isValid() ? track.toMap().value(QStringLiteral("path")).toString() : QString();
+    if (key == m_lastTrack)
+        return;
+    m_lastTrack = key;
+    emitAll("track", {track});
+    onPlayingChanged(); // stopping clears the song without a playingChanged
+}
+
+void Plugins::onPlayingChanged()
+{
+    const QString state = playbackState();
+    if (state == QLatin1String("playing"))
+        m_position.start();
+    else
+        m_position.stop();
+    if (state == m_lastState)
+        return;
+    m_lastState = state;
+    emitAll("state", {state});
 }
 
 Plugins::~Plugins()

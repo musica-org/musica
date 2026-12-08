@@ -25,6 +25,8 @@
 #include <QWindow>
 #include <QQmlEngine>
 
+#include <clocale>
+
 extern "C" {
 #include <libavutil/log.h>
 }
@@ -34,6 +36,10 @@ int main(int argc, char *argv[])
     // QApplication, not QGuiApplication: the tray menu needs widgets where
     // there is no native one (see Main.qml).
     QApplication app(argc, argv);
+    // Qt sets the C locale from the system; keep numbers in the C format
+    // ("2.5", not "2,5"), which Lua plugins print, parse and send as JSON.
+    // The UI formats numbers through QLocale, so it is unaffected.
+    std::setlocale(LC_NUMERIC, "C");
     QGuiApplication::setApplicationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.2.0"));
     // Data, cache and settings locations; moves files from older versions.
@@ -91,7 +97,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
     // Lua plugins (docs/plugins.md); started once the UI is up.
-    Plugins plugins;
+    Plugins plugins(&player, &library);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
 
     QQmlApplicationEngine engine;

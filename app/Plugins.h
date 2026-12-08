@@ -14,6 +14,9 @@
 #include <vector>
 
 struct lua_State;
+class Library;
+class Player;
+class QNetworkAccessManager;
 
 /// Lua plugins (docs/steps/13-plugins.md, docs/plugins.md): each is a folder
 /// in `<data dir>/plugins/` with a `plugin.json` manifest and a `main.lua`.
@@ -25,6 +28,10 @@ struct lua_State;
 /// turned off, and `crashed()` tells the UI. The folder is watched: plugins
 /// added, changed or removed show up at once, and a changed plugin that is
 /// on is restarted.
+///
+/// Plugins see the Player (events, control) and the Library (rescans), may
+/// use the internet through one QNetworkAccessManager when they have the
+/// `network` permission, and can show toasts.
 class Plugins : public QObject
 {
     Q_OBJECT
@@ -40,7 +47,7 @@ public:
     /// The plugin API version this Musica offers (`api` in plugin.json).
     static constexpr int kApiVersion = 1;
 
-    explicit Plugins(QObject *parent = nullptr);
+    Plugins(Player *player, Library *library, QObject *parent = nullptr);
     ~Plugins() override;
 
     /// Starts the plugins that are on. Call once the UI is up, so a plugin
@@ -64,6 +71,14 @@ public:
     /// Opens the plugins folder in the file manager.
     Q_INVOKABLE void openFolder();
 
+    Player *player() const { return m_player; }
+    QNetworkAccessManager *network();
+    /// The current song as plugins see it: `{ path, title, artist, album,
+    /// duration, cover }` (duration in ms, 0 when unknown); invalid when
+    /// nothing is loaded.
+    QVariant currentTrack() const;
+    /// "playing", "paused" or "stopped" (nothing loaded).
+    QString playbackState() const;
     /// One plugin. Public for PluginsApi.cpp, which runs its Lua state.
     struct Plugin
     {
@@ -87,7 +102,11 @@ public:
         QHash<int, QTimer *> timers;   ///< by the id its Lua handles hold
         QHash<int, int> timerRefs;     ///< timer id → callback, in the registry
         int nextTimer = 1;
+        int requests = 0;              ///< HTTP requests in flight
     };
+
+    /// Shows `message` from `plugin` in the app's toast.
+    void showToast(const Plugin &plugin, const QString &message);
 
     /// Called by PluginsApi.cpp when `plugin` errors: it is stopped right
     /// after the current call returns, turned off, and crashed() is emitted.
@@ -99,6 +118,8 @@ signals:
     void crashed(const QString &name, const QString &message);
     void installed(const QString &name);
     void failed(const QString &message);
+    /// A plugin's message for the toast (musica.ui.toast), with its name.
+    void toast(const QString &message);
 
 private:
     void scan();
@@ -107,12 +128,23 @@ private:
     Plugin *find(const QString &id);
     void saveEnabled();
     void watch();
+    /// Sends `event` with `args` to every running plugin.
+    void emitAll(const char *event, const QVariantList &args = {});
+    void onCurrentChanged();
+    void onPlayingChanged();
 
     std::vector<std::unique_ptr<Plugin>> m_plugins;
     QStringList m_enabled;
     bool m_started = false;
     QFileSystemWatcher m_watcher;
     QTimer m_rescan; ///< waits for changes to settle
+
+    Player *m_player;
+    Library *m_library;
+    QNetworkAccessManager *m_network = nullptr; ///< made on first use
+    QTimer m_position;     ///< the "position" event, once a second while playing
+    QString m_lastTrack;   ///< what the last "track" event was about
+    QString m_lastState;   ///< the last "state" event
 };
 
 /// The Lua side of Plugins, in PluginsApi.cpp.
@@ -122,8 +154,10 @@ namespace PluginsApi {
 /// its main.lua. On an error, Plugins::fail() has been called and false is
 /// returned.
 bool start(Plugins::Plugin &p);
-/// Runs its `shutdown` handlers (when `graceful`), then closes its state and
-/// timers.
+/// Runs its `shutdown` handlers (when `graceful`), then closes its state,
+/// timers and HTTP requests.
 void stop(Plugins::Plugin &p, bool graceful);
+/// Calls the plugin's handlers for `event` (see musica.on) with `args`.
+void emitEvent(Plugins::Plugin &p, const char *event, const QVariantList &args);
 
 } // namespace PluginsApi

@@ -11,12 +11,16 @@
 
 #include "app/Paths.h"
 #include "app/Plugins.h"
+#include "audio/Player.h"
 
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QRegularExpression>
 
 // Lua is built as C++ (third_party/lua/CMakeLists.txt): no extern "C".
@@ -24,6 +28,7 @@
 #include <lua.h>
 #include <lualib.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -46,7 +51,11 @@ const char *const kLoadedKey = "musica.loaded"; // require()d modules
 const char *const kTimerType = "musica.timer";  // metatable of timer handles
 
 // The events plugins can listen to with musica.on().
-const char *const kEvents[] = {"shutdown"};
+const char *const kEvents[] = {"track", "state", "position", "queue", "volume", "library", "shutdown"};
+
+constexpr int kMaxRequests = 16;                    // in flight, per plugin
+constexpr qint64 kMaxResponse = 16 * 1024 * 1024;   // bytes
+constexpr int kDefaultTimeout = 30 * 1000;          // ms
 
 Plugin &pluginOf(lua_State *L)
 {
@@ -236,17 +245,26 @@ int on(lua_State *L)
     return 0;
 }
 
-// Runs the handlers of the event named at 1 (through call()).
+void pushVariant(lua_State *L, const QVariant &value);
+
+// Runs the handlers of an event (through call()): its name (a C string) and
+// its arguments (a QVariantList) come as light userdata, so nothing is
+// allocated in the plugin's state outside a protected call.
 int emitEvent(lua_State *L)
 {
-    const char *name = lua_tostring(L, 1);
+    const auto *name = static_cast<const char *>(lua_touserdata(L, 1));
+    const auto *args = static_cast<const QVariantList *>(lua_touserdata(L, 2));
     lua_getfield(L, LUA_REGISTRYINDEX, kEventsKey);
     if (lua_getfield(L, -1, name) != LUA_TTABLE)
         return 0;
-    const lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, -1));
+    const int handlers = lua_gettop(L);
+    const lua_Integer n = static_cast<lua_Integer>(lua_rawlen(L, handlers));
     for (lua_Integer i = 1; i <= n; ++i) {
-        lua_rawgeti(L, -1, i);
-        lua_call(L, 0, 0);
+        lua_rawgeti(L, handlers, i);
+        luaL_checkstack(L, static_cast<int>(args->size()), "too many event arguments");
+        for (const QVariant &arg : *args)
+            pushVariant(L, arg);
+        lua_call(L, static_cast<int>(args->size()), 0);
     }
     return 0;
 }
@@ -260,16 +278,20 @@ void dropTimer(Plugin &p, int id)
     p.timerRefs.remove(id);
 }
 
-// Calls a timer's callback (registry ref at 1); unrefs it first when it was
-// the last time (2 is true).
-int fireTimer(lua_State *L)
+// Calls a callback kept in the registry (ref at 1), with the QVariant at 3
+// (light userdata, optional) as its argument; unrefs it first when it won't
+// be called again (2 is true). Timers and HTTP replies use it.
+int callRef(lua_State *L)
 {
     const int ref = static_cast<int>(lua_tointeger(L, 1));
     const bool last = lua_toboolean(L, 2);
+    const auto *arg = static_cast<const QVariant *>(lua_touserdata(L, 3));
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     if (last)
         luaL_unref(L, LUA_REGISTRYINDEX, ref);
-    lua_call(L, 0, 0);
+    if (arg)
+        pushVariant(L, *arg);
+    lua_call(L, arg ? 1 : 0, 0);
     return 0;
 }
 
@@ -297,10 +319,11 @@ int startTimer(lua_State *L, bool repeat)
             return;
         if (!repeat)
             dropTimer(*plugin, id);
-        lua_pushcfunction(plugin->L, fireTimer);
+        lua_pushcfunction(plugin->L, callRef);
         lua_pushinteger(plugin->L, ref);
         lua_pushboolean(plugin->L, !repeat);
-        call(*plugin, 2);
+        lua_pushlightuserdata(plugin->L, nullptr);
+        call(*plugin, 3);
     });
     p.timers.insert(id, timer);
     p.timerRefs.insert(id, ref);
@@ -462,6 +485,285 @@ int settingsSet(lua_State *L)
     return 0;
 }
 
+// --- Qt values → Lua -------------------------------------------------------------
+
+void pushVariant(lua_State *L, const QVariant &value)
+{
+    luaL_checkstack(L, 3, "value nested too deeply");
+    switch (value.typeId()) {
+    case QMetaType::UnknownType:
+    case QMetaType::Nullptr:
+        lua_pushnil(L);
+        break;
+    case QMetaType::Bool:
+        lua_pushboolean(L, value.toBool());
+        break;
+    case QMetaType::Int:
+    case QMetaType::UInt:
+    case QMetaType::LongLong:
+    case QMetaType::ULongLong:
+        lua_pushinteger(L, value.toLongLong());
+        break;
+    case QMetaType::Float:
+    case QMetaType::Double:
+        lua_pushnumber(L, value.toDouble());
+        break;
+    case QMetaType::QVariantMap: {
+        const QVariantMap map = value.toMap();
+        lua_createtable(L, 0, static_cast<int>(map.size()));
+        for (auto it = map.begin(); it != map.end(); ++it) {
+            pushVariant(L, it.value());
+            lua_setfield(L, -2, it.key().toUtf8().constData());
+        }
+        break;
+    }
+    case QMetaType::QVariantList:
+    case QMetaType::QStringList: {
+        const QVariantList list = value.toList();
+        lua_createtable(L, static_cast<int>(list.size()), 0);
+        for (qsizetype i = 0; i < list.size(); ++i) {
+            pushVariant(L, list.at(i));
+            lua_rawseti(L, -2, i + 1);
+        }
+        break;
+    }
+    case QMetaType::QByteArray: {
+        const QByteArray bytes = value.toByteArray();
+        lua_pushlstring(L, bytes.constData(), static_cast<size_t>(bytes.size()));
+        break;
+    }
+    default:
+        lua_pushstring(L, value.toString().toUtf8().constData());
+    }
+}
+
+// --- musica.player ----------------------------------------------------------------
+
+Player &player(lua_State *L)
+{
+    return *pluginOf(L).host->player();
+}
+
+int playerCurrent(lua_State *L)
+{
+    pushVariant(L, pluginOf(L).host->currentTrack());
+    return 1;
+}
+
+int playerState(lua_State *L)
+{
+    lua_pushstring(L, pluginOf(L).host->playbackState().toUtf8().constData());
+    return 1;
+}
+
+int playerPosition(lua_State *L)
+{
+    lua_pushinteger(L, player(L).hasTrack() ? player(L).position() : 0);
+    return 1;
+}
+
+int playerPlay(lua_State *L)
+{
+    if (player(L).hasTrack() && !player(L).isPlaying())
+        player(L).toggle();
+    return 0;
+}
+
+int playerPause(lua_State *L)
+{
+    if (player(L).isPlaying())
+        player(L).toggle();
+    return 0;
+}
+
+int playerToggle(lua_State *L)
+{
+    player(L).toggle();
+    return 0;
+}
+
+int playerNext(lua_State *L)
+{
+    player(L).next();
+    return 0;
+}
+
+int playerPrevious(lua_State *L)
+{
+    player(L).previous();
+    return 0;
+}
+
+int playerSeek(lua_State *L)
+{
+    const lua_Integer ms = std::max<lua_Integer>(0, luaL_checkinteger(L, 1));
+    if (player(L).hasTrack())
+        player(L).seekBy(ms - player(L).position());
+    return 0;
+}
+
+int playerVolume(lua_State *L)
+{
+    lua_pushnumber(L, player(L).volume());
+    return 1;
+}
+
+int playerSetVolume(lua_State *L)
+{
+    player(L).setVolume(std::clamp(luaL_checknumber(L, 1), 0.0, 1.0));
+    return 0;
+}
+
+// --- musica.json --------------------------------------------------------------------
+
+int jsonEncode(lua_State *L)
+{
+    luaL_checkany(L, 1);
+    const QJsonValue value = toJson(L, 1, 0);
+    const QByteArray text = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
+    const QByteArray inner = text.mid(1, text.size() - 2); // without [ ]
+    lua_pushlstring(L, inner.constData(), static_cast<size_t>(inner.size()));
+    return 1;
+}
+
+// Returns the value, or nil and a message when the text isn't JSON.
+int jsonDecode(lua_State *L)
+{
+    size_t length = 0;
+    const char *text = luaL_checklstring(L, 1, &length);
+    QJsonParseError error;
+    const QJsonDocument doc = QJsonDocument::fromJson("[" + QByteArray(text, static_cast<qsizetype>(length)) + "]", &error);
+    if (error.error != QJsonParseError::NoError || doc.array().size() != 1) {
+        lua_pushnil(L);
+        lua_pushstring(L, error.error != QJsonParseError::NoError ? error.errorString().toUtf8().constData()
+                                                                  : "not a single JSON value");
+        return 2;
+    }
+    pushJson(L, doc.array().at(0));
+    return 1;
+}
+
+// --- musica.http (permission "network") ----------------------------------------------
+
+void requirePermission(lua_State *L, const char *permission)
+{
+    if (!pluginOf(L).permissions.contains(QLatin1String(permission)))
+        luaL_error(L, "this needs the \"%s\" permission in plugin.json", permission);
+}
+
+QString fieldString(lua_State *L, int table, const char *key, const QString &fallback = {})
+{
+    lua_getfield(L, table, key);
+    const QString value = lua_isnil(L, -1) ? fallback : QString::fromUtf8(luaL_checkstring(L, -1));
+    lua_pop(L, 1);
+    return value;
+}
+
+// Sends a request; `callback` gets { status, ok, headers, body, error }.
+// Arguments: a table { url, method, headers, body, timeout } at 1, the
+// callback at 2.
+int sendRequest(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "network");
+    luaL_checktype(L, 1, LUA_TTABLE);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    if (p.requests >= kMaxRequests)
+        return luaL_error(L, "too many requests at once (%d at most)", kMaxRequests);
+
+    const QUrl url(fieldString(L, 1, "url"));
+    if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))
+        return luaL_error(L, "url must be an http:// or https:// address");
+    const QByteArray method = fieldString(L, 1, "method", QStringLiteral("GET")).toUpper().toUtf8();
+    size_t bodyLength = 0;
+    lua_getfield(L, 1, "body");
+    const char *bodyText = lua_isnil(L, -1) ? "" : luaL_checklstring(L, -1, &bodyLength);
+    const QByteArray body(bodyText, static_cast<qsizetype>(bodyLength));
+    lua_pop(L, 1);
+    lua_getfield(L, 1, "timeout");
+    const lua_Integer timeout = lua_isnil(L, -1) ? kDefaultTimeout : luaL_checkinteger(L, -1);
+    lua_pop(L, 1);
+
+    QNetworkRequest request(url);
+    request.setTransferTimeout(static_cast<int>(std::clamp<lua_Integer>(timeout, 1000, 120 * 1000)));
+    request.setHeader(QNetworkRequest::UserAgentHeader,
+                      QStringLiteral("Musica/%1 (plugin %2)").arg(QCoreApplication::applicationVersion(), p.id));
+    if (lua_getfield(L, 1, "headers") == LUA_TTABLE) {
+        const int headers = lua_gettop(L);
+        lua_pushnil(L);
+        while (lua_next(L, headers)) {
+            request.setRawHeader(QByteArray(luaL_checkstring(L, -2)), QByteArray(luaL_tolstring(L, -1, nullptr)));
+            lua_pop(L, 2);
+        }
+    }
+    lua_pop(L, 1);
+
+    lua_pushvalue(L, 2);
+    const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+
+    QNetworkReply *reply = p.host->network()->sendCustomRequest(request, method, body);
+    reply->setParent(p.context.get()); // stopping the plugin cancels it
+    ++p.requests;
+    Plugin *plugin = &p;
+    QObject::connect(reply, &QNetworkReply::downloadProgress, reply, [reply](qint64 received, qint64) {
+        if (received > kMaxResponse) {
+            reply->setProperty("tooBig", true);
+            reply->abort();
+        }
+    });
+    QObject::connect(reply, &QNetworkReply::finished, reply, [plugin, reply, ref] {
+        reply->deleteLater();
+        --plugin->requests;
+        if (!usable(*plugin))
+            return;
+        QVariantMap headers;
+        for (const auto &[name, value] : reply->rawHeaderPairs())
+            headers.insert(QString::fromUtf8(name).toLower(), QString::fromUtf8(value));
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        QVariantMap response{{QStringLiteral("status"), status},
+                             {QStringLiteral("ok"), status >= 200 && status < 300},
+                             {QStringLiteral("headers"), headers},
+                             {QStringLiteral("body"), reply->readAll()}};
+        if (reply->property("tooBig").toBool())
+            response.insert(QStringLiteral("error"), QStringLiteral("response too big (16 MB at most)"));
+        else if (reply->error() != QNetworkReply::NoError && status == 0)
+            response.insert(QStringLiteral("error"), reply->errorString());
+        const QVariant arg(response);
+        lua_pushcfunction(plugin->L, callRef);
+        lua_pushinteger(plugin->L, ref);
+        lua_pushboolean(plugin->L, 1);
+        lua_pushlightuserdata(plugin->L, const_cast<QVariant *>(&arg));
+        call(*plugin, 3);
+    });
+    return 0;
+}
+
+int httpRequest(lua_State *L)
+{
+    return sendRequest(L);
+}
+
+// musica.http.get(url, callback)
+int httpGet(lua_State *L)
+{
+    const char *url = luaL_checkstring(L, 1);
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    lua_createtable(L, 0, 1);
+    lua_pushstring(L, url);
+    lua_setfield(L, -2, "url");
+    lua_replace(L, 1);
+    return sendRequest(L);
+}
+
+// --- musica.ui ------------------------------------------------------------------------
+
+int uiToast(lua_State *L)
+{
+    const Plugin &p = pluginOf(L);
+    p.host->showToast(p, QString::fromUtf8(luaL_checkstring(L, 1)));
+    return 0;
+}
+
 // --- The state ----------------------------------------------------------------
 
 // Opens the sandboxed libraries and the musica table (run through call()).
@@ -539,6 +841,30 @@ int openState(lua_State *L)
     luaL_setfuncs(L, settings, 0);
     lua_setfield(L, -2, "settings");
 
+    lua_newtable(L);
+    static const luaL_Reg playerFunctions[] = {
+        {"current", playerCurrent}, {"state", playerState}, {"position", playerPosition},
+        {"play", playerPlay}, {"pause", playerPause}, {"toggle", playerToggle},
+        {"next", playerNext}, {"previous", playerPrevious}, {"seek", playerSeek},
+        {"volume", playerVolume}, {"setVolume", playerSetVolume}, {nullptr, nullptr}};
+    luaL_setfuncs(L, playerFunctions, 0);
+    lua_setfield(L, -2, "player");
+
+    lua_newtable(L);
+    static const luaL_Reg json[] = {{"encode", jsonEncode}, {"decode", jsonDecode}, {nullptr, nullptr}};
+    luaL_setfuncs(L, json, 0);
+    lua_setfield(L, -2, "json");
+
+    lua_newtable(L);
+    static const luaL_Reg http[] = {{"request", httpRequest}, {"get", httpGet}, {nullptr, nullptr}};
+    luaL_setfuncs(L, http, 0);
+    lua_setfield(L, -2, "http");
+
+    lua_newtable(L);
+    static const luaL_Reg ui[] = {{"toast", uiToast}, {nullptr, nullptr}};
+    luaL_setfuncs(L, ui, 0);
+    lua_setfield(L, -2, "ui");
+
     lua_setfield(L, g, "musica");
     return 0;
 }
@@ -581,14 +907,18 @@ void stop(Plugins::Plugin &p, bool graceful)
 {
     if (!p.L)
         return;
-    if (graceful && usable(p)) {
-        lua_pushcfunction(p.L, emitEvent);
-        lua_pushliteral(p.L, "shutdown");
-        call(p, 1);
-    }
+    if (graceful && usable(p))
+        emitEvent(p, "shutdown", {});
     p.timers.clear();
     p.timerRefs.clear();
-    p.context.reset(); // deletes the timers
+    // Cancels its HTTP requests without calling back, then deletes them and
+    // the timers.
+    for (QNetworkReply *reply : p.context->findChildren<QNetworkReply *>()) {
+        QObject::disconnect(reply, nullptr, nullptr, nullptr);
+        reply->abort();
+    }
+    p.requests = 0;
+    p.context.reset();
     // Closing runs the plugin's __gc metamethods: they get the time limit too
     // (errors in them are dropped by Lua).
     p.deadline = Clock::now() + kTimeLimit;
@@ -596,6 +926,16 @@ void stop(Plugins::Plugin &p, bool graceful)
     lua_close(p.L);
     p.L = nullptr;
     p.memory = 0;
+}
+
+void emitEvent(Plugins::Plugin &p, const char *event, const QVariantList &args)
+{
+    if (!usable(p))
+        return;
+    lua_pushcfunction(p.L, ::emitEvent);
+    lua_pushlightuserdata(p.L, const_cast<char *>(event));
+    lua_pushlightuserdata(p.L, const_cast<QVariantList *>(&args));
+    call(p, 2);
 }
 
 } // namespace PluginsApi
