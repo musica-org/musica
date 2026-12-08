@@ -79,8 +79,14 @@
       background after a scan; stored in the library, files untouched)
 
 ### 0.3.0: plugin engine
-- [ ] Build the plugin engine, the main feature of the 0.3.0 dev build
-      (plan in `docs/steps/` first), and fill Options › plugins with it
+- [ ] Build the plugin engine, the main feature of the 0.3.0 dev build,
+      and fill Options › plugins with it (`docs/steps/13-plugins.md`):
+  - [ ] 1. Engine: Lua, sandbox, crashes, Options › plugins, drop in
+  - [ ] 2. Playback: events, player control, HTTP
+  - [ ] 3. UI: widgets, plugin settings, panels, toasts
+  - [ ] 4. Library and tags: overrides (schema v5), covers, playlists
+  - [ ] 5. Audio effects on the decoder thread
+  - [ ] 6. Docs (`docs/plugins.md`) and the 0.3.0 dev build
 
 ### Translations
 - [x] Translation engine: one Qt Linguist `.ts` file per language
