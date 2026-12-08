@@ -137,6 +137,14 @@ void Themes::showCurrent()
     apply();
 }
 
+QStringList Themes::iconDirsOf(const QString &id) const
+{
+    QVariantMap values;
+    QStringList iconDirs;
+    merge(id, values, iconDirs, 0);
+    return iconDirs;
+}
+
 QVariantMap Themes::valuesOf(const QString &id) const
 {
     QVariantMap values = m_defaults;

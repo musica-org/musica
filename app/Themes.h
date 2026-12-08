@@ -56,6 +56,9 @@ public:
     /// Theme `id`'s values with everything it extends and the defaults filled
     /// in, as `values` would be with it chosen. Empty if there's no such theme.
     Q_INVOKABLE QVariantMap valuesOf(const QString &id) const;
+    /// The folders `id`'s own icons come from (its own first, then those of
+    /// the themes it extends); empty for built-in themes.
+    QStringList iconDirsOf(const QString &id) const;
 
     /// Shows `values` (keys as in `values`; missing ones from the defaults)
     /// and icons from `iconDirs` instead of the chosen theme, without
