@@ -48,7 +48,7 @@ Item {
 
     // What a theme's main button says and does.
     function action(e) {
-        if (ThemeCatalog.installing.indexOf(e.id) >= 0) return qsTr("installing…")
+        if (ThemeCatalog.installing.indexOf(e.id) >= 0) return qsTr("installing...")
         if (!e.compatible) return qsTr("needs Musica %1").arg(e.musica)
         if (e.update) return qsTr("update to %1").arg(e.version)
         if (e.fromCatalog) return Themes.current === themeId(e) ? qsTr("in use") : qsTr("use")
@@ -118,7 +118,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: shot.status !== Image.Ready && picture.installedTheme === null
-            text: shot.status === Image.Loading ? qsTr("loading…") : qsTr("no picture")
+            text: shot.status === Image.Loading ? qsTr("loading...") : qsTr("no picture")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
@@ -215,7 +215,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             text: ThemeCatalog.status === "failed" ? qsTr("couldn't load the themes: %1").arg(ThemeCatalog.error)
-                : ThemeCatalog.status !== "ready" ? qsTr("loading the themes…")
+                : ThemeCatalog.status !== "ready" ? qsTr("loading the themes...")
                 : root.entries.length === 0 ? qsTr("nobody has shared a theme yet. yours could be the first!")
                 : root.filter === 1 && root.query.trim() === "" ? qsTr("you haven't installed any of these yet.")
                 : root.filter === 2 && root.query.trim() === "" ? qsTr("everything is up to date.")

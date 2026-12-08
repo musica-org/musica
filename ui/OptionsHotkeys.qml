@@ -83,7 +83,7 @@ Item {
                             leftPadding: Theme.get("OptionsHotkeys.pill.Text.leftPadding", 20)
                             rightPadding: Theme.get("OptionsHotkeys.pill.Text.rightPadding", 20)
                             verticalAlignment: Text.AlignVCenter
-                            text: row.recording ? qsTr("press keys…") : Hotkeys.display(row.sequence) || qsTr("none")
+                            text: row.recording ? qsTr("press keys...") : Hotkeys.display(row.sequence) || qsTr("none")
                             color: row.recording ? Theme.textOnAccent
                                    : row.sequence ? Theme.fieldText : Theme.fieldPlaceholder
                             font.family: Theme.fontFamily

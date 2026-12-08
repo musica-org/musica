@@ -235,7 +235,7 @@ Window {
                 anchors.rightMargin: Theme.get("Main.libraryPage.Text.rightMargin", 48)
                 y: Theme.get("Main.libraryPage.Text.y", 80)
                 visible: Library.scanning && libraryPage.hasAlbums
-                text: qsTr("scanning…")
+                text: qsTr("scanning...")
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.get("Main.libraryPage.Text.fontSize", 13)
@@ -297,7 +297,7 @@ Window {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: libraryPage.albumsTab && Library.scanning ? qsTr("scanning your music…")
+                    text: libraryPage.albumsTab && Library.scanning ? qsTr("scanning your music...")
                           : qsTr("you’re out of music!")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
