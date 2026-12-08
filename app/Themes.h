@@ -57,6 +57,13 @@ public:
     /// in, as `values` would be with it chosen. Empty if there's no such theme.
     Q_INVOKABLE QVariantMap valuesOf(const QString &id) const;
 
+    /// Shows `values` (keys as in `values`; missing ones from the defaults)
+    /// and icons from `iconDirs` instead of the chosen theme, without
+    /// changing or saving the choice; reloads keep showing them. For the
+    /// theme creator: its preview, and its own look. showCurrent() ends it.
+    void show(const QVariantMap &values, const QStringList &iconDirs = {});
+    void showCurrent();
+
     /// For the icon provider: the SVG for icon `name` in the current theme,
     /// recoloured; all in colour `colorKey` when that is given (e.g. "textOnAccent"
     /// for an icon on an accent button). Empty if there is no such icon.
@@ -90,6 +97,9 @@ private:
     QVariantMap m_defaults; ///< the dark theme: every key, with its type
     QVariantMap m_values;
     int m_revision = 0;
+    bool m_showing = false;       ///< show(): m_shown instead of m_current
+    QVariantMap m_shown;
+    QStringList m_shownIconDirs;
     QHash<QString, QString> m_fontFamilies; ///< font file → family, loaded once
 
     /// The user's themes: a change (a theme saved, added or removed, by hand

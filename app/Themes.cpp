@@ -119,6 +119,24 @@ void Themes::watch()
     m_watcher.addPaths(paths);
 }
 
+void Themes::show(const QVariantMap &values, const QStringList &iconDirs)
+{
+    m_showing = true;
+    m_shown = values;
+    m_shownIconDirs = iconDirs;
+    apply();
+}
+
+void Themes::showCurrent()
+{
+    if (!m_showing)
+        return;
+    m_showing = false;
+    m_shown.clear();
+    m_shownIconDirs.clear();
+    apply();
+}
+
 QVariantMap Themes::valuesOf(const QString &id) const
 {
     QVariantMap values = m_defaults;
@@ -298,7 +316,17 @@ void Themes::apply()
 {
     QVariantMap values = m_defaults;
     QStringList iconDirs;
-    merge(m_current, values, iconDirs, 0);
+    bool ownFamily = false; // the theme names a family itself, besides its font file
+    if (m_showing) {
+        for (auto it = m_shown.cbegin(); it != m_shown.cend(); ++it)
+            values.insert(it.key(), *it);
+        iconDirs = m_shownIconDirs;
+        ownFamily = m_shown.contains(QStringLiteral("fontFamily"));
+    } else {
+        merge(m_current, values, iconDirs, 0);
+        if (const Entry *e = find(m_current))
+            ownFamily = flatten(readJson(e->file)).contains(QStringLiteral("fontFamily"));
+    }
 
     // A theme's own font: load it once; its family is the default family.
     const QString fontFile = values.value(QStringLiteral("fontFile")).toString();
@@ -311,8 +339,7 @@ void Themes::apply()
                 qWarning().noquote() << "Theme" << m_current << "font couldn't be loaded:" << fontFile;
         }
         const QString family = m_fontFamilies.value(fontFile);
-        const QJsonObject json = readJson(find(m_current)->file);
-        if (!family.isEmpty() && !flatten(json).contains(QStringLiteral("fontFamily")))
+        if (!family.isEmpty() && !ownFamily)
             values.insert(QStringLiteral("fontFamily"), family);
     }
 
