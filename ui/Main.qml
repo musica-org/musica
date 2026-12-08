@@ -72,6 +72,14 @@ Window {
         }
     }
 
+    // New songs in the library's folders show up while the window is around
+    // (minimized too); hidden in the tray, they wait for it to come back.
+    Binding {
+        target: Library
+        property: "watching"
+        value: window.visible
+    }
+
     function toggleShown() {
         if (window.visible && window.visibility !== Window.Minimized) {
             window.hide()
