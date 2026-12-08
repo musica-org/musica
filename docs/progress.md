@@ -21,6 +21,7 @@ list is `TODO.md`.
 | System tray | Tray icon with the current song, previous / play / next, show or hide the window, quit; optional close to tray | `09-tray.md` |
 | Media keys | The keyboard's media keys and the desktop's now-playing controls, with the window in the background or hidden: MPRIS on Linux, System Media Transport Controls on Windows | `10-media-keys.md` |
 | Watching folders | The library's folders are watched; new, removed and renamed songs and folders show up a moment later; F5 rescans by hand | `11-watching-folders.md` |
+| First-run setup | Welcome screen and five steps on a new install: albums folder, playlists folder, close to tray, hotkeys; the playlists folder can now be chosen | `12-first-run.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |

@@ -60,8 +60,9 @@
 - [x] System tray: icon with the current song, previous / play / next,
       show or hide, quit; "close to tray" in Options › general, off by default
       (`docs/steps/09-tray.md`)
-- [ ] First boot: a first-run setup that asks the things worth asking up
-      front, starting with "close to tray" (off by default until then)
+- [x] First boot: a first-run setup that asks the things worth asking up
+      front: albums and playlists folders, close to tray, hotkeys
+      (`docs/steps/12-first-run.md`)
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
 - [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
 - [ ] Options › plugins

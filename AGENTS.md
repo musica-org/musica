@@ -22,6 +22,7 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - Library: indexed library (SQLite), rescanned at startup, when a watched
   folder changes, and on F5.
 - Playlists: `.m3u8` files in the playlists folder.
+- First run: a setup for new installs (folders, close to tray, hotkeys).
 - Integrations: in-app hotkeys, system tray (optional close to tray),
   system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
 - Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
@@ -76,6 +77,8 @@ note in `TODO.md`. Remove this section when told.
 
 ## Conventions
 - Follow the Figma design for all UI.
+- The app's name is written "Musica" (or "MUSICA" in the UI), never
+  "MÜSICA": the Figma spells it with a Ü in places; drop the umlaut.
 - No hard-coded colours or sizes in QML: colours and shared design values are
   `Theme.*` keys (add new ones to `ui/themes/dark.json` and `docs/themes.md`);
   any other number of the layout is `Theme.get("File.object.property", n)`
