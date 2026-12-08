@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic
 import Musica.Core
 
 // Bottom player bar (Figma: Rectangle 2 at y=909, 115px tall).
@@ -192,7 +193,8 @@ Rectangle {
 
         // Volume: speaker icon (click to mute) + slider. The slider is a share
         // of the "global app volume" option. On narrow windows only the icon
-        // shows; the mouse wheel over it changes the volume too.
+        // shows, and hovering it pops the slider up vertically above it (not
+        // in the Figma); the mouse wheel over it changes the volume too.
         Row {
             id: volume
             anchors.verticalCenter: parent.verticalCenter
@@ -209,14 +211,97 @@ Rectangle {
                         : Player.volume < 1 / 3 ? Theme.iconSource("volume_mute")
                         : Player.volume < 2 / 3 ? Theme.iconSource("volume_down")
                         : Theme.iconSource("volume_up")
-                toolTip: Player.volume <= 0 ? qsTr("unmute")
+                // The pop-up slider shows the level itself.
+                toolTip: !volumeTrack.visible ? ""
+                         : Player.volume <= 0 ? qsTr("unmute")
                          : qsTr("volume %1%").arg(Math.round(Player.volume * 100))
                 onClicked: Player.toggleMute()
+                onHoveredChanged: {
+                    if (hovered && !volumeTrack.visible)
+                        volumePopup.open()
+                    else
+                        volumeHide.restart()
+                }
+            }
+
+            // Vertical slider above the speaker when the bar has no room for
+            // the flat one. Stays open while the mouse is on the icon or on
+            // it (or dragging), and closes a moment after it leaves both.
+            Popup {
+                id: volumePopup
+                parent: speaker
+                x: (speaker.width - width) / 2
+                y: -height - Theme.get("PlayerBar.volumePopup.gap", 20)
+                width: Theme.get("PlayerBar.volumePopup.width", 44)
+                height: Theme.get("PlayerBar.volumePopup.height", 160)
+                padding: Theme.get("PlayerBar.volumePopup.padding", 16)
+                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                focus: false
+
+                background: Rectangle {
+                    radius: width / 2
+                    color: Theme.surface
+                    border.color: Theme.menuBorder
+                    border.width: Theme.get("PlayerBar.volumePopup.borderWidth", 1)
+                }
+
+                contentItem: Item {
+                    HoverHandler {
+                        id: popupHover
+                        onHoveredChanged: if (!hovered) volumeHide.restart()
+                    }
+
+                    Rectangle { // track
+                        id: verticalTrack
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Theme.get("PlayerBar.volumeTrack.height", 10)
+                        height: parent.height
+                        radius: Theme.trackRadius
+                        color: Theme.track
+
+                        Rectangle { // level, from the bottom
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            height: Math.max(width, parent.height * Player.volume)
+                            radius: Theme.trackRadius
+                            color: Theme.accent
+                            visible: Player.volume > 0
+                        }
+                    }
+                    MouseArea {
+                        id: verticalMouse
+                        anchors.fill: parent
+                        anchors.margins: Theme.get("PlayerBar.volumePopup.hitMargin", -8)
+                        cursorShape: Qt.PointingHandCursor
+                        function set(mouseY) {
+                            const f = 1 - (mouseY + anchors.margins) / verticalTrack.height
+                            Player.volume = Math.max(0, Math.min(1, f))
+                        }
+                        onPressed: (mouse) => set(mouse.y)
+                        onPositionChanged: (mouse) => { if (pressed) set(mouse.y) }
+                        onReleased: volumeHide.restart()
+                    }
+                    WheelHandler {
+                        target: null
+                        onWheel: (event) => {
+                            Player.volume += event.angleDelta.y > 0 ? 0.05 : -0.05
+                        }
+                    }
+                }
+            }
+            Timer {
+                id: volumeHide
+                interval: Theme.get("PlayerBar.volumePopup.hideDelay", 300) // not an animation: never 0
+                onTriggered: {
+                    if (volumeTrack.visible || (!speaker.hovered && !popupHover.hovered && !verticalMouse.pressed))
+                        volumePopup.close()
+                }
             }
 
             Item {
                 id: volumeTrack
                 visible: volume.sliderWidth >= 60
+                onVisibleChanged: if (visible) volumePopup.close()
                 width: visible ? volume.sliderWidth : 0
                 height: Theme.get("PlayerBar.volumeTrack.height", 10)
                 anchors.verticalCenter: parent.verticalCenter

@@ -9,7 +9,7 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-407 keys.
+414 keys.
 
 ## Field
 
@@ -212,7 +212,7 @@ an id; the "Where" column shows which.
 | `Main.viewToggle.rightMargin` | 48 | `Main.qml:201` `anchors.rightMargin: 48` |
 | `Main.viewToggle.size` | 39 | `Main.qml:198` `size: 39` |
 | `Main.viewToggle.y` | 30 | `Main.qml:199` `y: 30` |
-| `Main.window.grip` | 6 | `Main.qml:538` `readonly property int grip: 6` |
+| `Main.window.grip` | 6 | `Main.qml:539` `readonly property int grip: 6` |
 | `Main.window.height` | 1024 | `Main.qml:11` `height: Math.min(1024, Screen.desktopAvailableHeight * 0.9)` |
 | `Main.window.minimumHeight` | 600 | `Main.qml:13` `minimumHeight: 600` |
 | `Main.window.minimumWidth` | 900 | `Main.qml:12` `minimumWidth: 900` |
@@ -466,29 +466,36 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `PlayerBar.TimeLabel.fontSize` | 14 | `PlayerBar.qml:143` `font.pixelSize: 14` |
-| `PlayerBar.controlsGap` | 24 | `PlayerBar.qml:41` `readonly property real controlsGap: 24` |
-| `PlayerBar.modeGap` | 12 | `PlayerBar.qml:31` `readonly property real modeGap: 12` |
-| `PlayerBar.modeSize` | 24 | `PlayerBar.qml:30` `readonly property real modeSize: 24` |
-| `PlayerBar.nowPlaying.subtitleHeight` | 24 | `PlayerBar.qml:87` `height: 24` |
-| `PlayerBar.nowPlaying.titleHeight` | 32 | `PlayerBar.qml:76` `height: 32` |
-| `PlayerBar.nowPlaying.width` | 481 | `PlayerBar.qml:71` `width: 481` |
-| `PlayerBar.nowPlaying.y` | 12 | `PlayerBar.qml:70` `y: 12` |
-| `PlayerBar.progress.height` | 10 | `PlayerBar.qml:107` `height: 10` |
-| `PlayerBar.progress.hitMargin` | -8 | `PlayerBar.qml:128` `anchors.margins: -8` |
-| `PlayerBar.progress.minWidth` | 120 | `PlayerBar.qml:104` `width: Math.max(120,` |
-| `PlayerBar.progress.width` | 472 | `PlayerBar.qml:105` `Math.min(472,` |
-| `PlayerBar.progress.y` | 79 | `PlayerBar.qml:109` `y: 79` |
-| `PlayerBar.rightControls.rightMargin` | 64 | `PlayerBar.qml:189` `anchors.rightMargin: 64` |
-| `PlayerBar.rightControls.spacing` | 48 | `PlayerBar.qml:191` `spacing: 48` |
-| `PlayerBar.timeGap` | 12 | `PlayerBar.qml:27` `readonly property real timeGap: 12` |
-| `PlayerBar.timeWidth` | 56 | `PlayerBar.qml:26` `readonly property real timeWidth: 56` |
-| `PlayerBar.transport.spacing` | 34 | `PlayerBar.qml:47` `spacing: 34` |
-| `PlayerBar.transport.x` | 55 | `PlayerBar.qml:45` `x: 55` |
-| `PlayerBar.volume.sliderWidth` | 120 | `PlayerBar.qml:203` `readonly property real sliderWidth: Math.min(120, room)` |
-| `PlayerBar.volume.spacing` | 12 | `PlayerBar.qml:199` `spacing: 12` |
-| `PlayerBar.volumeTrack.height` | 10 | `PlayerBar.qml:221` `height: 10` |
-| `PlayerBar.volumeTrack.hitMargin` | -8 | `PlayerBar.qml:238` `anchors.margins: -8` |
+| `PlayerBar.TimeLabel.fontSize` | 14 | `PlayerBar.qml:144` `font.pixelSize: 14` |
+| `PlayerBar.controlsGap` | 24 | `PlayerBar.qml:42` `readonly property real controlsGap: 24` |
+| `PlayerBar.modeGap` | 12 | `PlayerBar.qml:32` `readonly property real modeGap: 12` |
+| `PlayerBar.modeSize` | 24 | `PlayerBar.qml:31` `readonly property real modeSize: 24` |
+| `PlayerBar.nowPlaying.subtitleHeight` | 24 | `PlayerBar.qml:88` `height: 24` |
+| `PlayerBar.nowPlaying.titleHeight` | 32 | `PlayerBar.qml:77` `height: 32` |
+| `PlayerBar.nowPlaying.width` | 481 | `PlayerBar.qml:72` `width: 481` |
+| `PlayerBar.nowPlaying.y` | 12 | `PlayerBar.qml:71` `y: 12` |
+| `PlayerBar.progress.height` | 10 | `PlayerBar.qml:108` `height: 10` |
+| `PlayerBar.progress.hitMargin` | -8 | `PlayerBar.qml:129` `anchors.margins: -8` |
+| `PlayerBar.progress.minWidth` | 120 | `PlayerBar.qml:105` `width: Math.max(120,` |
+| `PlayerBar.progress.width` | 472 | `PlayerBar.qml:106` `Math.min(472,` |
+| `PlayerBar.progress.y` | 79 | `PlayerBar.qml:110` `y: 79` |
+| `PlayerBar.rightControls.rightMargin` | 64 | `PlayerBar.qml:190` `anchors.rightMargin: 64` |
+| `PlayerBar.rightControls.spacing` | 48 | `PlayerBar.qml:192` `spacing: 48` |
+| `PlayerBar.timeGap` | 12 | `PlayerBar.qml:28` `readonly property real timeGap: 12` |
+| `PlayerBar.timeWidth` | 56 | `PlayerBar.qml:27` `readonly property real timeWidth: 56` |
+| `PlayerBar.transport.spacing` | 34 | `PlayerBar.qml:48` `spacing: 34` |
+| `PlayerBar.transport.x` | 55 | `PlayerBar.qml:46` `x: 55` |
+| `PlayerBar.volume.sliderWidth` | 120 | `PlayerBar.qml:205` `readonly property real sliderWidth: Math.min(120, room)` |
+| `PlayerBar.volume.spacing` | 12 | `PlayerBar.qml:201` `spacing: 12` |
+| `PlayerBar.volumePopup.borderWidth` | 1 | `PlayerBar.qml:245` `border.width: 1` |
+| `PlayerBar.volumePopup.gap` | 20 | `PlayerBar.qml:234` `y: -height - 20` |
+| `PlayerBar.volumePopup.height` | 160 | `PlayerBar.qml:236` `height: 160` |
+| `PlayerBar.volumePopup.hideDelay` | 300 | `PlayerBar.qml:294` `interval: 300` |
+| `PlayerBar.volumePopup.hitMargin` | -8 | `PlayerBar.qml:274` `anchors.margins: -8` |
+| `PlayerBar.volumePopup.padding` | 16 | `PlayerBar.qml:237` `padding: 16` |
+| `PlayerBar.volumePopup.width` | 44 | `PlayerBar.qml:235` `width: 44` |
+| `PlayerBar.volumeTrack.height` | 10 | `PlayerBar.qml:257` `width: 10`<br>`PlayerBar.qml:306` `height: 10` |
+| `PlayerBar.volumeTrack.hitMargin` | -8 | `PlayerBar.qml:323` `anchors.margins: -8` |
 
 ## PlaylistGrid
 
