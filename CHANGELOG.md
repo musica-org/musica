@@ -6,6 +6,86 @@ All notable changes to Musica. The format follows
 and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
 `-dev.N` pre-releases).
 
+## [0.2.0-dev.1] - 2026-12-08
+
+Second dev build: sound options, themes, the tray, media keys, a first-run
+setup and translation support. Expect rough edges.
+
+### Features
+
+**Playback**
+- ReplayGain from the songs' tags (ID3, Vorbis comments, MP4, Matroska, Opus
+  R128) and a 10-band equalizer with presets ([77a6d27]), in options › audio
+  ([73b091b])
+- Songs without ReplayGain tags are measured in the background (EBU R128),
+  and the result is stored in the library ([ebae844], [0a61f58], [d47768e])
+- "global" ReplayGain: album gain while an album plays in order, track gain
+  when the queue mixes songs ([378cdfe], [7b5cc1d])
+- ReplayGain is off by default; songs play at their own loudness until a mode
+  is picked ([47df555])
+
+**Themes**
+- Theme engine: themes are JSON files, four built in (dark, light, oled,
+  material expressive) plus your own, from a file or a folder with its own
+  icons and font ([f0d6df4])
+- Every colour and icon comes from the theme ([8c5dbf3])
+- Theme picker in options › themes, with a preview card per theme
+  ([2f9c1c2], [b14d373])
+- The whole layout can be themed: sizes, spacing, radii and animation
+  lengths ([973cac5], [78ef01a]); material expressive uses it for rounder
+  shapes ([fc4e5a9])
+
+**Library**
+- The library's folders are watched: added, removed and renamed songs show
+  up a moment later ([53e7394])
+- F5 refreshes the library by hand ([52c0ceb])
+- The playlists folder can be chosen, in options › files or in the setup
+  ([76a8bce])
+
+**Integrations**
+- System tray icon with the current song, previous / play / next, show or
+  hide, quit; optional "close to tray" ([92025dc])
+- System-wide media keys and the desktop's now-playing controls: MPRIS on
+  Linux, System Media Transport Controls on Windows ([cab5a88])
+
+**Interface**
+- First-run setup on a new install: albums and playlists folders, close to
+  tray, hotkeys ([1b11542]); existing installs skip it ([148c9b1])
+- Translation support: every UI string can be translated, one Qt Linguist
+  file per language, with a language choice in options › general and at the
+  start of the setup that switches at once ([a1852f0], [05e2f1f], [c2de97f],
+  [53d5dda])
+- Shorter texts in options › audio ([399c662])
+
+### Build and CI
+- Qt Widgets linked for the tray menu where the system has no native one
+  ([a39f861])
+- Translations are compiled into the app when `i18n/` has any; without them
+  the build doesn't need Qt Linguist ([a1852f0])
+
+### Refactoring
+- A file each for the themes, plugins and updates tabs ([83f8270])
+
+### Documentation
+- Plans for the equalizer and ReplayGain, the tray, media keys, watching
+  folders and the first-run setup ([74b9fa1], [d664fb7], [6c21604],
+  [eaecc88], [efdf640], [a51e630])
+- `docs/themes.md` and `docs/theme-details.md`: how themes work and every
+  layout key ([6f571ad], [d608aaf])
+- `docs/translations.md`: adding a language ([6f97377])
+- `AGENTS.md` and the progress page brought up to date ([a0c261b], [9dab885])
+
+### Known limitations
+- No translations yet: the app is English only until the first language is
+  added.
+- The tray and media keys are built for Windows but haven't been tried on a
+  real Windows machine yet.
+- Not there yet: options › plugins and updates, installers, a macOS build.
+- The Linux build links against the system Qt (6.5+) and FFmpeg; it is built
+  and tested on Arch only.
+- Windows: the build isn't code-signed (SmartScreen warns on first start), and
+  Win+Left/Right don't snap the window to half the screen.
+
 ## [0.1.0-dev.1] - 2026-12-06
 
 First dev build: a native Qt Quick music player for Windows and Linux.
@@ -98,6 +178,7 @@ Expect rough edges.
 - Windows: the build isn't code-signed (SmartScreen warns on first start), and
   Win+Left/Right don't snap the window to half the screen.
 
+[0.2.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.2.0-dev.1
 [0.1.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.1.0-dev.1
 
 [e535d28]: https://github.com/musica-org/musica/commit/e535d28
@@ -154,3 +235,43 @@ Expect rough edges.
 [6ac463d]: https://github.com/musica-org/musica/commit/6ac463d
 [b13c4ef]: https://github.com/musica-org/musica/commit/b13c4ef
 [d701040]: https://github.com/musica-org/musica/commit/d701040
+[77a6d27]: https://github.com/musica-org/musica/commit/77a6d27
+[73b091b]: https://github.com/musica-org/musica/commit/73b091b
+[ebae844]: https://github.com/musica-org/musica/commit/ebae844
+[0a61f58]: https://github.com/musica-org/musica/commit/0a61f58
+[d47768e]: https://github.com/musica-org/musica/commit/d47768e
+[378cdfe]: https://github.com/musica-org/musica/commit/378cdfe
+[7b5cc1d]: https://github.com/musica-org/musica/commit/7b5cc1d
+[47df555]: https://github.com/musica-org/musica/commit/47df555
+[f0d6df4]: https://github.com/musica-org/musica/commit/f0d6df4
+[8c5dbf3]: https://github.com/musica-org/musica/commit/8c5dbf3
+[2f9c1c2]: https://github.com/musica-org/musica/commit/2f9c1c2
+[b14d373]: https://github.com/musica-org/musica/commit/b14d373
+[973cac5]: https://github.com/musica-org/musica/commit/973cac5
+[78ef01a]: https://github.com/musica-org/musica/commit/78ef01a
+[fc4e5a9]: https://github.com/musica-org/musica/commit/fc4e5a9
+[53e7394]: https://github.com/musica-org/musica/commit/53e7394
+[52c0ceb]: https://github.com/musica-org/musica/commit/52c0ceb
+[76a8bce]: https://github.com/musica-org/musica/commit/76a8bce
+[92025dc]: https://github.com/musica-org/musica/commit/92025dc
+[cab5a88]: https://github.com/musica-org/musica/commit/cab5a88
+[1b11542]: https://github.com/musica-org/musica/commit/1b11542
+[148c9b1]: https://github.com/musica-org/musica/commit/148c9b1
+[a1852f0]: https://github.com/musica-org/musica/commit/a1852f0
+[05e2f1f]: https://github.com/musica-org/musica/commit/05e2f1f
+[c2de97f]: https://github.com/musica-org/musica/commit/c2de97f
+[53d5dda]: https://github.com/musica-org/musica/commit/53d5dda
+[399c662]: https://github.com/musica-org/musica/commit/399c662
+[a39f861]: https://github.com/musica-org/musica/commit/a39f861
+[83f8270]: https://github.com/musica-org/musica/commit/83f8270
+[74b9fa1]: https://github.com/musica-org/musica/commit/74b9fa1
+[d664fb7]: https://github.com/musica-org/musica/commit/d664fb7
+[6c21604]: https://github.com/musica-org/musica/commit/6c21604
+[eaecc88]: https://github.com/musica-org/musica/commit/eaecc88
+[efdf640]: https://github.com/musica-org/musica/commit/efdf640
+[a51e630]: https://github.com/musica-org/musica/commit/a51e630
+[6f571ad]: https://github.com/musica-org/musica/commit/6f571ad
+[d608aaf]: https://github.com/musica-org/musica/commit/d608aaf
+[6f97377]: https://github.com/musica-org/musica/commit/6f97377
+[a0c261b]: https://github.com/musica-org/musica/commit/a0c261b
+[9dab885]: https://github.com/musica-org/musica/commit/9dab885
