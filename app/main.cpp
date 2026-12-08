@@ -106,6 +106,11 @@ int main(int argc, char *argv[])
     // Lua plugins (docs/plugins.md); started once the UI is up.
     Plugins plugins(&player, &library, &playlists);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
+    // Plugins to download (musica-org/plugins), fetched when the page opens.
+    Catalog pluginCatalog(QStringLiteral("plugins"), plugins.folder());
+    QObject::connect(&plugins, &Plugins::pluginsChanged, &pluginCatalog, &Catalog::updateInstalled);
+    QObject::connect(&pluginCatalog, &Catalog::installed, &plugins, &Plugins::reload);
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "PluginCatalog", &pluginCatalog);
 
     QQmlApplicationEngine engine;
 
