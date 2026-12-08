@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QColor>
+#include <QFileSystemWatcher>
 #include <QHash>
 #include <QMutex>
 #include <QObject>
 #include <QQuickImageProvider>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -19,7 +21,8 @@
 class Themes : public QObject
 {
     Q_OBJECT
-    /// Every theme found: `{ id, name, author, description, builtIn, preview }`,
+    /// Every theme found: `{ id, name, author, description, builtIn, file,
+    /// folder, preview }` (`folder`: "" for a single-file theme),
     /// built-ins first; `preview` holds the theme's main colours (background,
     /// surface, surfaceHigh, accent, textPrimary, textSecondary, textOnAccent)
     /// and windowRadius, to draw a thumbnail.
@@ -50,6 +53,9 @@ public:
     Q_INVOKABLE void reload();
     /// Opens the user's themes folder in the file manager (creating it).
     Q_INVOKABLE void openFolder();
+    /// Theme `id`'s values with everything it extends and the defaults filled
+    /// in, as `values` would be with it chosen. Empty if there's no such theme.
+    Q_INVOKABLE QVariantMap valuesOf(const QString &id) const;
 
     /// For the icon provider: the SVG for icon `name` in the current theme,
     /// recoloured; all in colour `colorKey` when that is given (e.g. "textOnAccent"
@@ -72,6 +78,8 @@ private:
     };
     void scan();
     void apply();
+    /// Watches the user's themes folder and every theme file and folder in it.
+    void watch();
     /// Merges theme `id` and the themes it extends into `out` (base first).
     bool merge(const QString &id, QVariantMap &out, QStringList &iconDirs, int depth) const;
     const Entry *find(const QString &id) const;
@@ -83,6 +91,11 @@ private:
     QVariantMap m_values;
     int m_revision = 0;
     QHash<QString, QString> m_fontFamilies; ///< font file → family, loaded once
+
+    /// The user's themes: a change (a theme saved, added or removed, by hand
+    /// or by the theme creator) reloads them, after a short delay.
+    QFileSystemWatcher m_watcher;
+    QTimer m_reload;
 
     mutable QMutex m_iconMutex;
     QStringList m_iconDirs;           ///< theme icon folders, most specific first

@@ -85,6 +85,47 @@ Themes::Themes(QObject *parent) : QObject(parent)
     if (!find(m_current))
         m_current = kDefault;
     apply();
+
+    // Saving often comes as several writes (or a write to a new file and a
+    // rename): reload once they're done.
+    m_reload.setSingleShot(true);
+    m_reload.setInterval(250);
+    connect(&m_reload, &QTimer::timeout, this, &Themes::reload);
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, &m_reload, qOverload<>(&QTimer::start));
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_reload, qOverload<>(&QTimer::start));
+    watch();
+}
+
+void Themes::watch()
+{
+    QDir().mkpath(folder());
+    if (!m_watcher.files().isEmpty())
+        m_watcher.removePaths(m_watcher.files());
+    if (!m_watcher.directories().isEmpty())
+        m_watcher.removePaths(m_watcher.directories());
+    // A file replaced by a rename stops being watched: everything is added
+    // again after each reload.
+    QStringList paths{folder()};
+    for (const Entry &e : std::as_const(m_entries)) {
+        if (e.builtIn)
+            continue;
+        paths.append(e.file);
+        if (!e.dir.isEmpty()) {
+            paths.append(e.dir);
+            if (QFileInfo::exists(e.dir + QStringLiteral("/icons")))
+                paths.append(e.dir + QStringLiteral("/icons"));
+        }
+    }
+    m_watcher.addPaths(paths);
+}
+
+QVariantMap Themes::valuesOf(const QString &id) const
+{
+    QVariantMap values = m_defaults;
+    QStringList iconDirs;
+    if (!merge(id, values, iconDirs, 0))
+        return {};
+    return values;
 }
 
 QString Themes::folder() const
@@ -110,6 +151,7 @@ void Themes::reload()
         emit currentChanged();
     }
     apply();
+    watch();
 }
 
 void Themes::openFolder()
@@ -136,7 +178,9 @@ void Themes::scan()
                                     {QStringLiteral("name"), name},
                                     {QStringLiteral("author"), json.value(QStringLiteral("author")).toString()},
                                     {QStringLiteral("description"), json.value(QStringLiteral("description")).toString()},
-                                    {QStringLiteral("builtIn"), e.builtIn}});
+                                    {QStringLiteral("builtIn"), e.builtIn},
+                                    {QStringLiteral("file"), e.file},
+                                    {QStringLiteral("folder"), e.dir}});
         m_entries.append(std::move(e));
     };
 
