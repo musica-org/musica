@@ -245,7 +245,7 @@ Item {
     // ---- Search and filter ----
     Row {
         id: toolbar
-        x: Theme.pageMargin
+        x: Math.round((root.width - width) / 2)
         y: Theme.get("CatalogPage.toolbar.y", 101)
         spacing: Theme.get("CatalogPage.toolbar.spacing", 16)
         visible: root.openId === ""
@@ -284,8 +284,9 @@ Item {
 
     // ---- Loading, errors, nothing found ----
     Column {
-        anchors.centerIn: grid
-        width: grid.width
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: grid.verticalCenter
+        width: grid.room
         spacing: Theme.get("CatalogPage.message.spacing", 20)
         visible: root.openId === "" && (root.catalog.status !== "ready" || root.shown.length === 0)
 
@@ -316,18 +317,22 @@ Item {
     // ---- The grid ----
     GridView {
         id: grid
-        x: Theme.pageMargin
+        // As many tiles of one width as fit (and as there are), centred.
+        readonly property real room: root.width - 2 * Theme.pageMargin
+        readonly property real gap: Theme.get("CatalogPage.grid.gap", 28)
+        readonly property real tileWidth: Math.min(Theme.get("CatalogPage.tile.width", 300), room)
+        readonly property int columns: Math.max(1, Math.min(root.shown.length,
+                                                            Math.floor((room + gap) / (tileWidth + gap))))
+        x: Math.round((root.width - (columns * cellWidth - gap)) / 2)
         y: toolbar.y + toolbar.height + Theme.get("CatalogPage.grid.topMargin", 28)
-        width: root.width - 2 * Theme.pageMargin
+        width: columns * cellWidth
         height: root.height - y
         visible: root.openId === "" && root.catalog.status === "ready"
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         bottomMargin: Theme.get("CatalogPage.grid.bottomMargin", 36)
 
-        readonly property real gap: Theme.get("CatalogPage.grid.gap", 28)
-        readonly property int columns: Math.max(1, Math.floor((width + gap) / (Theme.get("CatalogPage.tile.minWidth", 260) + gap)))
-        cellWidth: Math.floor((width + gap) / columns)
+        cellWidth: tileWidth + gap
         cellHeight: Math.round((cellWidth - gap) * 10 / 16) + Theme.get("CatalogPage.tile.textRoom", 200)
 
         model: root.shown

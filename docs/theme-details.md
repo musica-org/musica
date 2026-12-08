@@ -128,36 +128,36 @@ an id; the "Where" column shows which.
 | Key | Default | Where |
 |---|---|---|
 | `CatalogPage.badge.height` | 26 | `CatalogPage.qml:213` `height: 26` |
-| `CatalogPage.badge.margin` | 10 | `CatalogPage.qml:363` `x: tilePicture.width - width - 10`<br>`CatalogPage.qml:364` `y: 10`<br>`CatalogPage.qml:435` `x: bigPicture.width - width - 10` … |
+| `CatalogPage.badge.margin` | 10 | `CatalogPage.qml:367` `x: tilePicture.width - width - 10`<br>`CatalogPage.qml:368` `y: 10`<br>`CatalogPage.qml:439` `x: bigPicture.width - width - 10` … |
 | `CatalogPage.badge.padding` | 20 | `CatalogPage.qml:212` `width: badgeText.implicitWidth + 20` |
 | `CatalogPage.button.height` | 40 | `CatalogPage.qml:143` `height: 40` |
 | `CatalogPage.button.padding` | 48 | `CatalogPage.qml:142` `width: label.implicitWidth + 48` |
-| `CatalogPage.details.bottomRoom` | 36 | `CatalogPage.qml:421` `contentHeight: Math.max(bigPicture.height, info.height) + 36` |
-| `CatalogPage.details.buttonGap` | 8 | `CatalogPage.qml:500` `Item { width: 1; height: 8 }` |
-| `CatalogPage.details.buttonSpacing` | 12 | `CatalogPage.qml:503` `spacing: 12` |
-| `CatalogPage.details.columnSpacing` | 16 | `CatalogPage.qml:476` `columnSpacing: 16` |
-| `CatalogPage.details.gap` | 36 | `CatalogPage.qml:424` `readonly property real gap: 36` |
-| `CatalogPage.details.labelWidth` | 80 | `CatalogPage.qml:474` `readonly property real labelWidth: 80` |
-| `CatalogPage.details.rowSpacing` | 6 | `CatalogPage.qml:477` `rowSpacing: 6` |
-| `CatalogPage.details.spacing` | 14 | `CatalogPage.qml:445` `spacing: 14` |
-| `CatalogPage.details.wideWidth` | 760 | `CatalogPage.qml:423` `readonly property bool wide: width >= 760` |
-| `CatalogPage.details.y` | 117 | `CatalogPage.qml:415` `y: 117` |
+| `CatalogPage.details.bottomRoom` | 36 | `CatalogPage.qml:425` `contentHeight: Math.max(bigPicture.height, info.height) + 36` |
+| `CatalogPage.details.buttonGap` | 8 | `CatalogPage.qml:504` `Item { width: 1; height: 8 }` |
+| `CatalogPage.details.buttonSpacing` | 12 | `CatalogPage.qml:507` `spacing: 12` |
+| `CatalogPage.details.columnSpacing` | 16 | `CatalogPage.qml:480` `columnSpacing: 16` |
+| `CatalogPage.details.gap` | 36 | `CatalogPage.qml:428` `readonly property real gap: 36` |
+| `CatalogPage.details.labelWidth` | 80 | `CatalogPage.qml:478` `readonly property real labelWidth: 80` |
+| `CatalogPage.details.rowSpacing` | 6 | `CatalogPage.qml:481` `rowSpacing: 6` |
+| `CatalogPage.details.spacing` | 14 | `CatalogPage.qml:449` `spacing: 14` |
+| `CatalogPage.details.wideWidth` | 760 | `CatalogPage.qml:427` `readonly property bool wide: width >= 760` |
+| `CatalogPage.details.y` | 117 | `CatalogPage.qml:419` `y: 117` |
 | `CatalogPage.filter.width` | 220 | `CatalogPage.qml:277` `width: 220` |
-| `CatalogPage.grid.bottomMargin` | 36 | `CatalogPage.qml:326` `bottomMargin: 36` |
-| `CatalogPage.grid.gap` | 28 | `CatalogPage.qml:328` `readonly property real gap: 28` |
-| `CatalogPage.grid.topMargin` | 28 | `CatalogPage.qml:320` `y: toolbar.y + toolbar.height + 28` |
+| `CatalogPage.grid.bottomMargin` | 36 | `CatalogPage.qml:332` `bottomMargin: 36` |
+| `CatalogPage.grid.gap` | 28 | `CatalogPage.qml:321` `readonly property real gap: 28` |
+| `CatalogPage.grid.topMargin` | 28 | `CatalogPage.qml:326` `y: toolbar.y + toolbar.height + 28` |
 | `CatalogPage.message.spacing` | 20 | `CatalogPage.qml:289` `spacing: 20` |
 | `CatalogPage.picture.iconOpacity` | 0.5 | `CatalogPage.qml:194` `opacity: picture.installedPlugin && picture.installedPlugin.icon ? 1 :` |
 | `CatalogPage.picture.radius` | 8 | `CatalogPage.qml:171` `radius: 8` |
 | `CatalogPage.search.leftPadding` | 20 | `CatalogPage.qml:258` `leftPadding: 20` |
 | `CatalogPage.search.rightPadding` | 20 | `CatalogPage.qml:259` `rightPadding: 20` |
 | `CatalogPage.search.width` | 400 | `CatalogPage.qml:255` `width: Math.min(400,` |
-| `CatalogPage.tile.buttonGap` | 14 | `CatalogPage.qml:402` `y: tileText.y + tileText.height + 14` |
-| `CatalogPage.tile.highlightMargin` | 8 | `CatalogPage.qml:342` `anchors.margins: -8` |
-| `CatalogPage.tile.hoverOpacity` | 0.06 | `CatalogPage.qml:345` `opacity: tileMouse.containsMouse ? 0.06 : 0` |
-| `CatalogPage.tile.minWidth` | 260 | `CatalogPage.qml:329` `readonly property int columns: Math.max(1, Math.floor((width + gap) / ` |
-| `CatalogPage.tile.nameGap` | 12 | `CatalogPage.qml:370` `y: tilePicture.height + 12` |
-| `CatalogPage.tile.textRoom` | 200 | `CatalogPage.qml:331` `cellHeight: Math.round((cellWidth - gap) * 10 / 16) + 200` |
+| `CatalogPage.tile.buttonGap` | 14 | `CatalogPage.qml:406` `y: tileText.y + tileText.height + 14` |
+| `CatalogPage.tile.highlightMargin` | 8 | `CatalogPage.qml:346` `anchors.margins: -8` |
+| `CatalogPage.tile.hoverOpacity` | 0.06 | `CatalogPage.qml:349` `opacity: tileMouse.containsMouse ? 0.06 : 0` |
+| `CatalogPage.tile.nameGap` | 12 | `CatalogPage.qml:374` `y: tilePicture.height + 12` |
+| `CatalogPage.tile.textRoom` | 200 | `CatalogPage.qml:335` `cellHeight: Math.round((cellWidth - gap) * 10 / 16) + 200` |
+| `CatalogPage.tile.width` | 300 | `CatalogPage.qml:322` `readonly property real tileWidth: Math.min(300, room)` |
 | `CatalogPage.toolbar.spacing` | 16 | `CatalogPage.qml:250` `spacing: 16` |
 | `CatalogPage.toolbar.y` | 101 | `CatalogPage.qml:249` `y: 101` |
 
