@@ -2,24 +2,30 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Musica.Core
 
-// "get new themes": the theme catalog (musica-org/themes, ThemeCatalog) as a
-// page of its own, opened from options › themes. No Figma design: the header
-// follows options (back chevron, 66px heading), the rest is a store in the
-// manner of KDE's "Get New Stuff": search and a filter, a grid of tiles, and
-// a details view for one theme with its picture and buttons. The list is
-// fetched when the page opens, never in the background.
+// "get new themes" and "get new plugins": a catalog (musica-org/themes or
+// musica-org/plugins, through ThemeCatalog or PluginCatalog) as a page of
+// its own, opened from options › themes or options › plugins. No Figma
+// design: the header follows options (back chevron, 66px heading), the rest
+// is a store in the manner of KDE's "Get New Stuff": search and a filter, a
+// grid of tiles, and a details view for one entry with its picture and
+// buttons. The list is fetched when the page opens, never in the background.
 Item {
     id: root
+
+    /// "themes" or "plugins".
+    property string kind: "themes"
+    readonly property bool plugins: kind === "plugins"
+    readonly property QtObject catalog: plugins ? PluginCatalog : ThemeCatalog
 
     signal back()
 
     property string query: ""
     property int filter: 0        // 0 all, 1 installed, 2 updates
-    property string openId: ""    // the theme whose details are shown; "" the grid
+    property string openId: ""    // the entry whose details are shown; "" the grid
 
-    readonly property var entries: ThemeCatalog.entries
+    readonly property var entries: catalog.entries
     readonly property var shown: entries.filter(e => {
-        if (root.filter === 1 && !e.installed) return false
+        if (root.filter === 1 && !isInstalled(e)) return false
         if (root.filter === 2 && !e.update) return false
         const q = root.query.trim().toLowerCase()
         return q === "" || [e.name, e.author, e.description].some(t => (t || "").toLowerCase().includes(q))
@@ -31,8 +37,8 @@ Item {
         if (!visible)
             return
         openId = ""
-        if (ThemeCatalog.status === "" || ThemeCatalog.status === "failed")
-            ThemeCatalog.refresh()
+        if (catalog.status === "" || catalog.status === "failed")
+            catalog.refresh()
     }
 
     // The back chevron leaves the details first, then the page.
@@ -43,30 +49,90 @@ Item {
             back()
     }
 
+    // The installed copy: a theme in Themes.themes, a plugin in Plugins.plugins.
     function themeId(e) { return "user/" + e.id }
-    function local(e) { return Themes.themes.find(t => t.id === themeId(e)) || null }
+    function local(e) {
+        return plugins ? Plugins.plugins.find(p => p.id === e.id) || null
+                       : Themes.themes.find(t => t.id === themeId(e)) || null
+    }
+    // Plugins built into Musica are listed too (to show what they are), but
+    // can't be installed over.
+    function builtIn(e) { const p = plugins ? local(e) : null; return p !== null && p.builtIn }
+    function isInstalled(e) { return e.installed || builtIn(e) }
+    function busy(e) { return catalog.installing.indexOf(e.id) >= 0 }
+    function inUse(e) {
+        if (!plugins) return Themes.current === themeId(e)
+        const p = local(e)
+        return p !== null && p.enabled
+    }
 
-    // What a theme's main button says and does.
+    // What the permissions let a plugin do, as options › plugins says it.
+    function permissionText(permission) {
+        switch (permission) {
+        case "network": return qsTr("use the internet")
+        case "library": return qsTr("change covers, tags and playlists in your library")
+        case "audio": return qsTr("change the sound")
+        }
+        return permission
+    }
+    function permissionsText(e) { return (e.permissions || []).map(permissionText).join(", ") }
+
+    // What an entry's main button says and does.
     function action(e) {
-        if (ThemeCatalog.installing.indexOf(e.id) >= 0) return qsTr("installing...")
+        if (busy(e)) return qsTr("installing...")
+        if (builtIn(e)) return qsTr("built into Musica")
         if (!e.compatible) return qsTr("needs Musica %1").arg(e.musica)
         if (e.update) return qsTr("update to %1").arg(e.version)
-        if (e.fromCatalog) return Themes.current === themeId(e) ? qsTr("in use") : qsTr("use")
+        if (e.fromCatalog) {
+            if (plugins) return inUse(e) ? qsTr("turn off") : qsTr("turn on")
+            return inUse(e) ? qsTr("in use") : qsTr("use")
+        }
         if (e.installed) return qsTr("replace")
         return qsTr("install")
     }
     function actionEnabled(e) {
-        return ThemeCatalog.installing.indexOf(e.id) < 0 && e.compatible
-               && !(e.fromCatalog && !e.update && Themes.current === themeId(e))
+        return !busy(e) && !builtIn(e) && e.compatible && !(!plugins && e.fromCatalog && !e.update && inUse(e))
+    }
+    // The main button stands out when it installs, updates or turns on.
+    function actionPrimary(e) {
+        return actionEnabled(e) && (e.update || !e.installed || (e.fromCatalog && !inUse(e)))
     }
     function act(e) {
-        if (e.update || !e.installed)
-            ThemeCatalog.install(e.id)
-        else if (e.fromCatalog)
-            Themes.current = themeId(e)
-        else
+        if (e.update)
+            catalog.install(e.id)
+        else if (e.installed && !e.fromCatalog)
             replacePopup.ask(e)
+        else if (!e.installed && plugins && (e.permissions || []).length > 0)
+            installPopup.ask(e)
+        else if (!e.installed)
+            install(e)
+        else if (!plugins)
+            Themes.current = themeId(e)
+        else if (inUse(e))
+            Plugins.setEnabled(e.id, false)
+        else if ((e.permissions || []).length > 0)
+            turnOnPopup.ask(e)
+        else
+            Plugins.setEnabled(e.id, true)
     }
+    // Plugins from the catalog are turned on once installed: installing one
+    // is asking for it (and its permissions were shown first).
+    function install(e) {
+        if (plugins)
+            turnOnAfter = turnOnAfter.concat([e.id])
+        catalog.install(e.id)
+    }
+    function remove(e) {
+        if (plugins)
+            Plugins.remove(e.id)
+        else if (!catalog.remove(e.id)) {
+            failedPopup.message = qsTr("“%1” couldn't be removed: is it open somewhere?").arg(e.name)
+            failedPopup.open()
+        }
+    }
+
+    // Plugins to turn on once they're installed.
+    property var turnOnAfter: []
 
     component PillButton: Rectangle {
         id: pill
@@ -94,12 +160,13 @@ Item {
         }
     }
 
-    // A theme's picture: its screenshot; without one, its thumbnail once
-    // installed; else a plain placeholder.
+    // An entry's picture: its screenshot; without one, a theme's thumbnail
+    // once installed, or a plugin's icon; else a plain placeholder.
     component Picture: Rectangle {
         id: picture
         required property var entry
-        readonly property var installedTheme: entry && entry.fromCatalog ? root.local(entry) : null
+        readonly property var installedTheme: !root.plugins && entry && entry.fromCatalog ? root.local(entry) : null
+        readonly property var installedPlugin: root.plugins && entry ? root.local(entry) : null
         color: Theme.surface
         radius: Theme.get("CatalogPage.picture.radius", 8)
         clip: true
@@ -115,9 +182,20 @@ Item {
             visible: shot.status !== Image.Ready && picture.installedTheme !== null
             p: picture.installedTheme ? picture.installedTheme.preview : ({})
         }
+        Image { // a plugin: its own icon, or the plugins icon
+            anchors.centerIn: parent
+            visible: root.plugins && shot.status !== Image.Ready
+            width: Math.min(parent.width, parent.height) * 0.4
+            height: width
+            sourceSize: Qt.size(width, height)
+            source: picture.installedPlugin && picture.installedPlugin.icon ? picture.installedPlugin.icon
+                                                                            : Theme.iconSource("extension")
+            fillMode: Image.PreserveAspectFit
+            opacity: picture.installedPlugin && picture.installedPlugin.icon ? 1 : Theme.get("CatalogPage.picture.iconOpacity", 0.5)
+        }
         Text {
             anchors.centerIn: parent
-            visible: shot.status !== Image.Ready && picture.installedTheme === null
+            visible: !root.plugins && shot.status !== Image.Ready && picture.installedTheme === null
             text: shot.status === Image.Loading ? qsTr("loading...") : qsTr("no picture")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
@@ -128,7 +206,8 @@ Item {
     // "installed" or "update" over a picture's corner.
     component Badge: Rectangle {
         required property var entry
-        readonly property string label: entry.update ? qsTr("update") : entry.installed ? qsTr("installed") : ""
+        readonly property string label: entry.update ? qsTr("update") : root.builtIn(entry) ? qsTr("built in")
+                                      : entry.installed ? qsTr("installed") : ""
         visible: label !== ""
         width: badgeText.implicitWidth + Theme.get("CatalogPage.badge.padding", 20)
         height: Theme.get("CatalogPage.badge.height", 26)
@@ -157,7 +236,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         height: Theme.get("Header.headingHeight", 102)
         verticalAlignment: Text.AlignVCenter
-        text: qsTr("get new themes")
+        text: root.plugins ? qsTr("get new plugins") : qsTr("get new themes")
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontHeading
@@ -178,7 +257,7 @@ Item {
             height: Theme.get("Field.height", 41)
             leftPadding: Theme.get("CatalogPage.search.leftPadding", 20)
             rightPadding: Theme.get("CatalogPage.search.rightPadding", 20)
-            placeholderText: qsTr("search themes")
+            placeholderText: root.plugins ? qsTr("search plugins") : qsTr("search themes")
             placeholderTextColor: Theme.fieldPlaceholder
             color: Theme.fieldText
             selectionColor: Theme.accent
@@ -208,27 +287,29 @@ Item {
         anchors.centerIn: grid
         width: grid.width
         spacing: Theme.get("CatalogPage.message.spacing", 20)
-        visible: root.openId === "" && (ThemeCatalog.status !== "ready" || root.shown.length === 0)
+        visible: root.openId === "" && (root.catalog.status !== "ready" || root.shown.length === 0)
 
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: ThemeCatalog.status === "failed" ? qsTr("couldn't load the themes: %1").arg(ThemeCatalog.error)
-                : ThemeCatalog.status !== "ready" ? qsTr("loading the themes...")
-                : root.entries.length === 0 ? qsTr("nobody has shared a theme yet. yours could be the first!")
+            text: root.catalog.status === "failed"
+                  ? (root.plugins ? qsTr("couldn't load the plugins: %1") : qsTr("couldn't load the themes: %1")).arg(root.catalog.error)
+                : root.catalog.status !== "ready" ? (root.plugins ? qsTr("loading the plugins...") : qsTr("loading the themes..."))
+                : root.entries.length === 0 ? (root.plugins ? qsTr("nobody has shared a plugin yet. yours could be the first!")
+                                                            : qsTr("nobody has shared a theme yet. yours could be the first!"))
                 : root.filter === 1 && root.query.trim() === "" ? qsTr("you haven't installed any of these yet.")
                 : root.filter === 2 && root.query.trim() === "" ? qsTr("everything is up to date.")
-                : qsTr("no themes match “%1”.").arg(root.query.trim())
+                : (root.plugins ? qsTr("no plugins match “%1”.") : qsTr("no themes match “%1”.")).arg(root.query.trim())
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
         }
         PillButton {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: ThemeCatalog.status === "failed"
+            visible: root.catalog.status === "failed"
             text: qsTr("try again")
-            onClicked: ThemeCatalog.refresh()
+            onClicked: root.catalog.refresh()
         }
     }
 
@@ -239,7 +320,7 @@ Item {
         y: toolbar.y + toolbar.height + Theme.get("CatalogPage.grid.topMargin", 28)
         width: root.width - 2 * Theme.pageMargin
         height: root.height - y
-        visible: root.openId === "" && ThemeCatalog.status === "ready"
+        visible: root.openId === "" && root.catalog.status === "ready"
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         bottomMargin: Theme.get("CatalogPage.grid.bottomMargin", 36)
@@ -319,7 +400,7 @@ Item {
 
             PillButton {
                 y: tileText.y + tileText.height + Theme.get("CatalogPage.tile.buttonGap", 14)
-                primary: root.actionEnabled(tile.modelData) && (tile.modelData.fromCatalog || !tile.modelData.installed)
+                primary: root.actionPrimary(tile.modelData)
                 enabled: root.actionEnabled(tile.modelData)
                 text: root.action(tile.modelData)
                 onClicked: root.act(tile.modelData)
@@ -389,6 +470,8 @@ Item {
                 lineHeight: 1.2
             }
             Grid { // version, license, …
+                id: facts
+                readonly property real labelWidth: Theme.get("CatalogPage.details.labelWidth", 80)
                 columns: 2
                 columnSpacing: Theme.get("CatalogPage.details.columnSpacing", 16)
                 rowSpacing: Theme.get("CatalogPage.details.rowSpacing", 6)
@@ -399,10 +482,14 @@ Item {
                             : root.opened.version,
                         qsTr("license"), root.opened.license,
                         qsTr("needs"), qsTr("Musica %1 or newer").arg(root.opened.musica)
-                    ]
+                    ].concat(!root.plugins ? [] : [
+                        qsTr("may"), root.permissionsText(root.opened) || qsTr("nothing more than show things in Musica")
+                    ])
                     delegate: Text {
                         required property string modelData
                         required property int index
+                        width: index % 2 === 0 ? facts.labelWidth : info.width - facts.labelWidth - facts.columnSpacing
+                        wrapMode: Text.Wrap
                         text: modelData
                         color: index % 2 === 0 ? Theme.textSecondary : Theme.textPrimary
                         font.family: Theme.fontFamily
@@ -416,15 +503,14 @@ Item {
                 spacing: Theme.get("CatalogPage.details.buttonSpacing", 12)
                 PillButton {
                     visible: root.opened !== null
-                    primary: root.opened !== null && root.actionEnabled(root.opened)
-                             && (root.opened.fromCatalog || !root.opened.installed)
+                    primary: root.opened !== null && root.actionPrimary(root.opened)
                     enabled: root.opened !== null && root.actionEnabled(root.opened)
                     text: root.opened ? root.action(root.opened) : ""
                     onClicked: root.act(root.opened)
                 }
                 PillButton {
-                    visible: root.opened !== null && root.opened.fromCatalog
-                    enabled: root.opened !== null && ThemeCatalog.installing.indexOf(root.opened.id) < 0
+                    visible: root.opened !== null && root.opened.fromCatalog && !root.builtIn(root.opened)
+                    enabled: root.opened !== null && !root.busy(root.opened)
                     text: qsTr("remove")
                     onClicked: removePopup.ask(root.opened)
                 }
@@ -444,12 +530,46 @@ Item {
             open()
         }
         title: qsTr("replace “%1”?").arg(entry.name || "")
-        message: qsTr("you already have a theme called “%1” in the themes folder. installing this one deletes it.")
+        message: (root.plugins ? qsTr("you already have a plugin called “%1” in the plugins folder. installing this one deletes it.")
+                               : qsTr("you already have a theme called “%1” in the themes folder. installing this one deletes it."))
                  .arg(entry.id || "")
         buttons: [qsTr("cancel"), qsTr("replace")]
         onChosen: (index) => {
             if (index === 1)
-                ThemeCatalog.install(entry.id)
+                root.catalog.install(entry.id)
+        }
+    }
+
+    // A plugin that asks for permissions: what it may do, before it's installed.
+    ConfirmPopup {
+        id: installPopup
+        property var entry: ({})
+        function ask(e) {
+            entry = e
+            open()
+        }
+        title: qsTr("install “%1”?").arg(entry.name || "")
+        message: qsTr("this plugin will be able to %1. it's turned on once it's installed.").arg(root.permissionsText(entry))
+        buttons: [qsTr("cancel"), qsTr("install")]
+        onChosen: (index) => {
+            if (index === 1)
+                root.install(entry)
+        }
+    }
+
+    ConfirmPopup {
+        id: turnOnPopup
+        property var entry: ({})
+        function ask(e) {
+            entry = e
+            open()
+        }
+        title: qsTr("turn on “%1”?").arg(entry.name || "")
+        message: qsTr("this plugin will be able to %1.").arg(root.permissionsText(entry))
+        buttons: [qsTr("cancel"), qsTr("turn on")]
+        onChosen: (index) => {
+            if (index === 1)
+                Plugins.setEnabled(entry.id, true)
         }
     }
 
@@ -461,15 +581,14 @@ Item {
             open()
         }
         title: qsTr("remove “%1”?").arg(entry.name || "")
-        message: Themes.current === "user/" + entry.id
+        message: root.plugins ? qsTr("it's moved to the trash. you can install it again from here.")
+               : Themes.current === "user/" + entry.id
                  ? qsTr("it's the theme you're using: Musica goes back to the dark theme.")
                  : qsTr("it's deleted from the themes folder. you can install it again from here.")
         buttons: [qsTr("cancel"), qsTr("remove")]
         onChosen: (index) => {
-            if (index === 1 && !ThemeCatalog.remove(entry.id)) {
-                failedPopup.message = qsTr("“%1” couldn't be removed: is it open somewhere?").arg(entry.name)
-                failedPopup.open()
-            }
+            if (index === 1)
+                root.remove(entry)
         }
     }
 
@@ -481,12 +600,22 @@ Item {
     }
 
     Connections {
-        target: ThemeCatalog
+        target: root.catalog
         function onInstallFailed(id, error) {
+            root.turnOnAfter = root.turnOnAfter.filter(t => t !== id)
             // Several can fail at once: list them all.
             const line = qsTr("“%1” couldn't be installed. %2").arg(id).arg(error)
             failedPopup.message = failedPopup.opened ? failedPopup.message + "\n\n" + line : line
             failedPopup.open()
+        }
+        function onInstalled(id) {
+            if (root.turnOnAfter.indexOf(id) >= 0) {
+                root.turnOnAfter = root.turnOnAfter.filter(t => t !== id)
+                // main.cpp also reloads on installed(), but QML hears the
+                // signal first: look at the folder now, to find the plugin.
+                Plugins.reload()
+                Plugins.setEnabled(id, true)
+            }
         }
     }
 }

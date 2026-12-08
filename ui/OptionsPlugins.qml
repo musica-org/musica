@@ -10,6 +10,8 @@ Item {
 
     readonly property var plugins: Plugins.plugins
 
+    signal browse()   // "get new plugins": the plugin catalog's page (CatalogPage)
+
     component SectionHeading: Text {
         x: Theme.pageMargin
         color: Theme.textPrimary
@@ -54,6 +56,7 @@ Item {
         spacing: Theme.get("OptionsPlugins.buttonSpacing", 16)
         PillButton { text: qsTr("open plugins folder"); onClicked: Plugins.openFolder() }
         PillButton { text: qsTr("reload"); onClicked: Plugins.reload() }
+        PillButton { text: qsTr("get new plugins"); onClicked: root.browse() }
     }
 
     // What each permission lets a plugin do, as shown before turning it on.
@@ -248,8 +251,7 @@ Item {
             }
 
             Note {
-                text: qsTr("drop a plugin's folder here to install it, or put it in the plugins folder.") + " "
-                      + qsTr("tip: download plugins from github!")
+                text: qsTr("drop a plugin's folder here to install it, or put it in the plugins folder.")
             }
 
             Buttons { x: Theme.pageMargin }

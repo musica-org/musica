@@ -10,6 +10,7 @@ Item {
     property int currentTab: 0
     signal back()
     signal browseThemes()   // options › themes › "get new themes"
+    signal browsePlugins()  // options › plugins › "get new plugins"
 
     readonly property var tabs: [qsTr("general"), qsTr("files"), qsTr("audio"), qsTr("hotkeys"),
                                  qsTr("themes"), qsTr("plugins"), qsTr("updates"), qsTr("credits")]
@@ -146,6 +147,7 @@ Item {
         OptionsPlugins {
             anchors.fill: parent
             visible: root.currentTab === 5
+            onBrowse: root.browsePlugins()
         }
 
         OptionsUpdates {

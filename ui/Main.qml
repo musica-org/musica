@@ -155,7 +155,7 @@ Window {
         TitleBar {
             id: titleBar
             window: window
-            showTabs: window.page !== "options" && window.page !== "catalog" && window.page !== "setup"
+            showTabs: window.page !== "options" && !window.page.startsWith("catalog") && window.page !== "setup"
             showLogo: window.page !== "setup"
             stepLabel: window.page === "setup" ? setupPage.stepLabel : ""
             anchors.top: parent.top
@@ -366,17 +366,28 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             onBack: window.page = "library"
-            onBrowseThemes: window.page = "catalog"
+            onBrowseThemes: window.page = "catalog/themes"
+            onBrowsePlugins: window.page = "catalog/plugins"
         }
 
-        // ---- Get new themes (the theme catalog) ----
+        // ---- Get new themes and plugins (the catalogs) ----
         CatalogPage {
-            visible: window.page === "catalog"
+            kind: "themes"
+            visible: window.page === "catalog/themes"
             anchors.top: divider.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             onBack: window.openOptions(4)
+        }
+        CatalogPage {
+            kind: "plugins"
+            visible: window.page === "catalog/plugins"
+            anchors.top: divider.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            onBack: window.openOptions(5)
         }
 
         // ---- First-run setup (Figma: First boot) ----
@@ -406,7 +417,7 @@ Window {
         // runs down behind the player bar, which is declared after it.
         QueuePanel {
             id: queuePanel
-            open: window.queueOpen && window.page !== "options" && window.page !== "catalog" && window.page !== "setup"
+            open: window.queueOpen && window.page !== "options" && !window.page.startsWith("catalog") && window.page !== "setup"
             y: divider.y + divider.height + Theme.get("Main.queuePanel.y", 101)
             height: parent.height - y
             onSaveRequested: saveQueuePopup.ask("")
@@ -416,7 +427,7 @@ Window {
         PluginPanel {
             id: pluginPanelView
             panel: window.currentPluginPanel
-            open: panel !== null && window.page !== "options" && window.page !== "catalog" && window.page !== "setup"
+            open: panel !== null && window.page !== "options" && !window.page.startsWith("catalog") && window.page !== "setup"
             y: queuePanel.y
             height: parent.height - y
         }
@@ -507,7 +518,7 @@ Window {
             onMenuClicked: window.queueOpen = !window.queueOpen
             openPanel: pluginPanelView.open ? window.pluginPanel : ""
             onPanelClicked: (key) => window.pluginPanel = window.pluginPanel === key ? "" : key
-            visible: window.page !== "options" && window.page !== "catalog" && window.page !== "setup"
+            visible: window.page !== "options" && !window.page.startsWith("catalog") && window.page !== "setup"
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -537,7 +548,7 @@ Window {
     Hotkey {
         action: "queue"
         enabled: !Hotkeys.recording && sequence !== "" && window.page !== "options"
-                 && window.page !== "catalog" && window.page !== "setup"
+                 && !window.page.startsWith("catalog") && window.page !== "setup"
         onActivated: window.queueOpen = !window.queueOpen
     }
     Hotkey {
