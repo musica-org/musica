@@ -23,6 +23,9 @@ Third-party assets bundled with Musica.
 ## Libraries
 - **Qt 6** (LGPL v3), **FFmpeg** (LGPL v2.1+, or GPL depending on the build),
   **SQLite** (public domain).
+- **Lua 5.4.9** by Lua.org, PUC-Rio (MIT), the language of plugins. Its
+  library sources are bundled unchanged in `third_party/lua/` and built into
+  the app; license in `third_party/lua/LICENSE`. https://www.lua.org
 - On Windows the app folder ships **FFmpeg** as DLLs built by vcpkg
   (`vcpkg.json`): LGPL v2.1+, no GPL parts, dynamically linked so it can be
   swapped. Its license is installed as `licenses/ffmpeg.txt`, and the source is

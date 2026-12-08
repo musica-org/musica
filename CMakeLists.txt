@@ -38,6 +38,9 @@ else()
     target_link_libraries(musica_ffmpeg INTERFACE PkgConfig::FFMPEG)
 endif()
 
+# Plugins are written in Lua, bundled in third_party/lua.
+add_subdirectory(third_party/lua)
+
 qt_add_executable(musica
     app/main.cpp
     app/Hotkeys.h          app/Hotkeys.cpp
