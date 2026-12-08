@@ -56,6 +56,8 @@ Window {
         property int playlistView: 0   // 0 = grid, 1 = list
         property bool closeToTray: false // the close button hides the window instead of quitting
         property bool setupDone: false   // first-run setup finished or declined (main.cpp sets it for older installs)
+        property string language: ""     // UI language code (musica_<code>.ts); empty follows the system (main.cpp reads it at startup)
+        onLanguageChanged: Qt.uiLanguage = language
     }
 
     Component.onCompleted: titleBar.currentTab = appSettings.startupTab
@@ -102,27 +104,27 @@ Window {
             }
             Platform.MenuSeparator { visible: Player.hasTrack }
             Platform.MenuItem {
-                text: "previous"
+                text: qsTr("previous")
                 enabled: Player.hasTrack
                 onTriggered: Player.previous()
             }
             Platform.MenuItem {
-                text: Player.playing ? "pause" : "play"
+                text: Player.playing ? qsTr("pause") : qsTr("play")
                 enabled: Player.hasTrack
                 onTriggered: Player.toggle()
             }
             Platform.MenuItem {
-                text: "next"
+                text: qsTr("next")
                 enabled: Player.hasTrack
                 onTriggered: Player.next()
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: window.visible ? "hide musica" : "show musica"
+                text: window.visible ? qsTr("hide musica") : qsTr("show musica")
                 onTriggered: window.toggleShown()
             }
             Platform.MenuItem {
-                text: "quit"
+                text: qsTr("quit")
                 onTriggered: Qt.quit()
             }
         }
@@ -176,7 +178,7 @@ Window {
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: Theme.get("Header.headingHeight", 102)
                 verticalAlignment: Text.AlignVCenter
-                text: libraryPage.albumsTab ? "your library" : "your playlists"
+                text: libraryPage.albumsTab ? qsTr("your library") : qsTr("your playlists")
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontHeading
@@ -191,7 +193,7 @@ Window {
                 anchors.rightMargin: Theme.get("Main.viewToggle.rightMargin", 48)
                 source: libraryPage.listView ? Theme.iconSource("list") : Theme.iconSource("view_grid")
                 mirror: libraryPage.listView // Figma flips the list icon horizontally
-                toolTip: libraryPage.listView ? "show as grid" : "show as list"
+                toolTip: libraryPage.listView ? qsTr("show as grid") : qsTr("show as list")
                 onClicked: {
                     if (libraryPage.albumsTab)
                         appSettings.libraryView = libraryPage.listView ? 0 : 1
@@ -208,7 +210,7 @@ Window {
                 anchors.rightMargin: Theme.get("Main.newPlaylist.rightMargin", 24)
                 visible: !libraryPage.albumsTab
                 source: Theme.iconSource("add")
-                toolTip: "new playlist"
+                toolTip: qsTr("new playlist")
                 onClicked: window.newPlaylist()
             }
 
@@ -217,7 +219,7 @@ Window {
                 anchors.rightMargin: Theme.get("Main.libraryPage.Text.rightMargin", 48)
                 y: Theme.get("Main.libraryPage.Text.y", 80)
                 visible: Library.scanning && libraryPage.hasAlbums
-                text: "scanning…"
+                text: qsTr("scanning…")
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.get("Main.libraryPage.Text.fontSize", 13)
@@ -279,8 +281,8 @@ Window {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: libraryPage.albumsTab && Library.scanning ? "scanning your music…"
-                          : "you’re out of music!"
+                    text: libraryPage.albumsTab && Library.scanning ? qsTr("scanning your music…")
+                          : qsTr("you’re out of music!")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontEmptyTitle
@@ -288,7 +290,7 @@ Window {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !Library.scanning || !libraryPage.albumsTab
-                    text: "add albums or playlists in the <u>settings</u>."
+                    text: qsTr("add albums or playlists in the <u>settings</u>.")
                     textFormat: Text.StyledText
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
@@ -329,8 +331,8 @@ Window {
 
         NamePopup {
             id: newPlaylistPopup
-            title: "new playlist"
-            confirmLabel: "create"
+            title: qsTr("new playlist")
+            confirmLabel: qsTr("create")
             validate: (name) => name.trim() ? Playlists.checkName(name) : ""
             onAccepted: (name) => {
                 if (!Playlists.create(name)) // errors show in the pill (Playlists.failed)
@@ -386,14 +388,14 @@ Window {
         // Saves the whole queue (played songs too) as a new playlist.
         NamePopup {
             id: saveQueuePopup
-            title: "save queue as playlist"
-            confirmLabel: "save"
+            title: qsTr("save queue as playlist")
+            confirmLabel: qsTr("save")
             validate: (name) => name.trim() ? Playlists.checkName(name) : ""
             onAccepted: (name) => {
                 // create() has already shown "added N songs to …" or the error;
                 // replace the former with wording that fits a save.
                 if (!Playlists.create(name, Player.queue))
-                    toast.show("saved queue as “" + name + "”")
+                    toast.show(qsTr("saved queue as “%1”").arg(name))
             }
         }
 
@@ -424,15 +426,19 @@ Window {
             Connections {
                 target: Playlists
                 function onAdded(name, count) {
-                    toast.show("added " + (count === 1 ? "1 song" : count + " songs") + " to “" + name + "”")
+                    toast.show(count === 1 ? qsTr("added 1 song to “%1”").arg(name)
+                                          : qsTr("added %1 songs to “%2”").arg(count).arg(name))
                 }
                 function onFailed(message) { toast.show(message) }
             }
             Connections {
                 target: Player
                 function onQueued(count, next) {
-                    const what = count === 1 ? "1 song" : count + " songs"
-                    toast.show(next ? "playing " + what + " next" : "added " + what + " to queue")
+                    if (count === 1)
+                        toast.show(next ? qsTr("playing 1 song next") : qsTr("added 1 song to queue"))
+                    else
+                        toast.show(next ? qsTr("playing %1 songs next").arg(count)
+                                        : qsTr("added %1 songs to queue").arg(count))
                 }
             }
         }
@@ -483,7 +489,7 @@ Window {
         action: "refresh"
         onActivated: {
             Library.rescan()
-            toast.show("refreshing the library")
+            toast.show(qsTr("refreshing the library"))
         }
     }
     Hotkey {

@@ -18,7 +18,7 @@ ListView {
     TrackMenu {
         id: menu
         property string path
-        deleteLabel: "delete playlist"
+        deleteLabel: qsTr("delete playlist")
         metadataEntry: false
         onDeleteRequested: deletePopup.ask(path)
     }
@@ -26,9 +26,10 @@ ListView {
 
     function formatTotal(ms) {
         if (ms < 60000)
-            return Math.round(ms / 1000) + " sec"
+            return qsTr("%1 sec").arg(Math.round(ms / 1000))
         const min = Math.round(ms / 60000)
-        return min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min"
+        return min >= 60 ? qsTr("%1 h %2 min").arg(Math.floor(min / 60)).arg(min % 60)
+                         : qsTr("%1 min").arg(min)
     }
 
     delegate: Item {
@@ -81,7 +82,7 @@ ListView {
             x: Theme.get("List.coverX", 42) + Theme.listCoverSize + Theme.get("List.textGap", 22)
             width: parent.width - x - Theme.get("List.coverX", 42)
             y: (row.isNew ? Theme.get("PlaylistList.nameText.y", 71) : Theme.get("List.titleY", 50.5)) - height / 2
-            text: row.isNew ? "new playlist" : row.modelData.name
+            text: row.isNew ? qsTr("new playlist") : row.modelData.name
             color: row.isNew ? Theme.textSecondary : Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontListTitle
@@ -96,7 +97,7 @@ ListView {
                 if (row.isNew)
                     return ""
                 const n = row.modelData.count
-                return (n === 1 ? "1 song" : n + " songs")
+                return (n === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(n))
                        + (row.modelData.totalMs > 0 ? " · " + root.formatTotal(row.modelData.totalMs) : "")
             }
             color: Theme.textSecondary
@@ -119,7 +120,7 @@ ListView {
                 } else if (mouse.button === Qt.RightButton) {
                     const tracks = (Playlists.details(row.modelData.path).tracks || []).filter(t => !t.missing)
                     menu.path = row.modelData.path
-                    menu.openFor(tracks, 0, tracks, "play")
+                    menu.openFor(tracks, 0, tracks, qsTr("play"))
                 } else {
                     root.playlistActivated(row.modelData.path)
                 }

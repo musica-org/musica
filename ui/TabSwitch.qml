@@ -4,7 +4,7 @@ import QtQuick
 Item {
     id: root
 
-    property var labels: ["albums", "playlists"]
+    property var labels: [qsTr("albums"), qsTr("playlists")]
     property int currentIndex: 0
 
     implicitWidth: Theme.get("TabSwitch.implicitWidth", 512)

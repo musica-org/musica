@@ -80,9 +80,10 @@ Item {
     }
     function formatTotal(ms) {
         if (ms < 60000)
-            return Math.round(ms / 1000) + " sec"
+            return qsTr("%1 sec").arg(Math.round(ms / 1000))
         const min = Math.round(ms / 60000)
-        return min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min"
+        return min >= 60 ? qsTr("%1 h %2 min").arg(Math.floor(min / 60)).arg(min % 60)
+                         : qsTr("%1 min").arg(min)
     }
 
     IconButton {
@@ -134,7 +135,7 @@ Item {
         spacing: Theme.get("TrackPage.info.spacing", 6)
 
         Text {
-            text: "playlist"
+            text: qsTr("playlist")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
@@ -154,11 +155,11 @@ Item {
         Text {
             text: {
                 const n = root.tracks.length
-                let s = n + (n === 1 ? " song" : " songs")
+                let s = n === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(n)
                 if (root.playable.length > 0)
                     s += " · " + root.formatTotal(root.playlist.totalMs || 0)
                 if (root.playlist.missing > 0)
-                    s += " · " + root.playlist.missing + " missing"
+                    s += " · " + qsTr("%1 missing").arg(root.playlist.missing)
                 return s
             }
             color: Theme.textSecondary
@@ -190,7 +191,7 @@ Item {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "play"
+                            text: qsTr("play")
                             color: Theme.textOnAccent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontField
@@ -207,19 +208,19 @@ Item {
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
                     source: Theme.iconSource("playlist_play")
-                    toolTip: "play playlist next"
+                    toolTip: qsTr("play playlist next")
                     onClicked: Player.playNext(root.playable)
                 }
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
                     source: Theme.iconSource("playlist_add")
-                    toolTip: "add playlist to queue"
+                    toolTip: qsTr("add playlist to queue")
                     onClicked: Player.addToQueue(root.playable)
                 }
                 IconButton {
                     anchors.verticalCenter: parent.verticalCenter
                     source: Theme.iconSource("library_add")
-                    toolTip: "add to another playlist"
+                    toolTip: qsTr("add to another playlist")
                     onClicked: playlistMenu.openFor(root.playable)
                 }
             }
@@ -236,17 +237,17 @@ Item {
                 spacing: Theme.get("TrackPage.buttons.spacing", 20)
                 IconButton {
                     source: Theme.iconSource("edit")
-                    toolTip: "rename"
+                    toolTip: qsTr("rename")
                     onClicked: renamePopup.ask(root.playlist.name || "")
                 }
                 IconButton {
                     source: Theme.iconSource("add_photo_alternate")
-                    toolTip: "change picture"
+                    toolTip: qsTr("change picture")
                     onClicked: pictureMenu.popup()
                 }
                 IconButton {
                     source: Theme.iconSource("delete")
-                    toolTip: "delete playlist"
+                    toolTip: qsTr("delete playlist")
                     onClicked: deletePopup.ask(root.playlistPath)
                 }
             }
@@ -256,8 +257,8 @@ Item {
     // ---- Editing ----
     NamePopup {
         id: renamePopup
-        title: "rename playlist"
-        confirmLabel: "rename"
+        title: qsTr("rename playlist")
+        confirmLabel: qsTr("rename")
         validate: (name) => name.trim() ? Playlists.checkName(name, root.playlistPath) : ""
         onAccepted: (name) => Playlists.rename(root.playlistPath, name) // the page follows (onRenamed)
     }
@@ -276,13 +277,13 @@ Item {
             border.color: Theme.menuBorder
         }
         MenuEntry {
-            text: root.hasPicture ? "change picture" : "choose picture"
+            text: root.hasPicture ? qsTr("change picture") : qsTr("choose picture")
             iconSource: Theme.iconSource("add_photo_alternate")
             onTriggered: pictureDialog.open()
         }
         MenuEntry {
             visible: root.hasPicture
-            text: "remove picture"
+            text: qsTr("remove picture")
             iconSource: Theme.iconSource("delete")
             onTriggered: Playlists.clearPicture(root.playlistPath)
         }
@@ -290,15 +291,15 @@ Item {
 
     FileDialog {
         id: pictureDialog
-        title: "choose a picture for “" + (root.playlist.name || "") + "”"
-        nameFilters: ["images (*.jpg *.jpeg *.png *.webp)"]
+        title: qsTr("choose a picture for “%1”").arg(root.playlist.name || "")
+        nameFilters: [qsTr("images (%1)").arg("*.jpg *.jpeg *.png *.webp")]
         onAccepted: Playlists.setPicture(root.playlistPath, selectedFile)
     }
 
     TrackMenu {
         id: menu
         property int row: -1
-        removeLabel: "remove from playlist"
+        removeLabel: qsTr("remove from playlist")
         onRemoveRequested: root.removeRow(row)
     }
     // Missing songs can't play: their right-click menu only removes them.
@@ -314,7 +315,7 @@ Item {
             border.color: Theme.menuBorder
         }
         MenuEntry {
-            text: "remove from playlist"
+            text: qsTr("remove from playlist")
             iconSource: Theme.iconSource("playlist_remove")
             onTriggered: root.removeRow(missingMenu.row)
         }
@@ -338,7 +339,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: root.tracks.length === 0
-            text: "this playlist is empty."
+            text: qsTr("this playlist is empty.")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontNowPlaying
@@ -434,7 +435,7 @@ Item {
                         } else {
                             menu.row = row.index
                             menu.openFor(root.playable, root.playableIndex(row.index),
-                                         [row.modelData], "play from here")
+                                         [row.modelData], qsTr("play from here"))
                         }
                     }
                     onDoubleClicked: (mouse) => {
@@ -514,7 +515,7 @@ Item {
                     }
                     Text {
                         width: parent.width
-                        text: row.missing ? "missing: " + (row.modelData.path || "not a local file")
+                        text: row.missing ? qsTr("missing: %1").arg(row.modelData.path || qsTr("not a local file"))
                               : [row.modelData.artist, row.modelData.album].filter(s => s).join(" · ")
                         visible: text.length > 0
                         color: Theme.textSecondary
@@ -530,7 +531,7 @@ Item {
                     anchors.right: removeButton.left
                     anchors.rightMargin: Theme.get("PlaylistPage.buttons.rightMargin", 14)
                     anchors.verticalCenter: parent.verticalCenter
-                    playLabel: "play from here"
+                    playLabel: qsTr("play from here")
                     opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onPlay: Player.playTracks(root.playable, root.playableIndex(row.index))
                     onPlayNext: Player.playNext([row.modelData])
@@ -545,7 +546,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     size: Theme.get("PlaylistPage.removeButton.size", 28)
                     source: Theme.iconSource("playlist_remove")
-                    toolTip: "remove from playlist"
+                    toolTip: qsTr("remove from playlist")
                     opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onClicked: root.removeRow(row.index)
                 }

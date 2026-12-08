@@ -10,7 +10,7 @@ Item {
 
     property string recordingId: ""
     property string message: ""
-    readonly property string hint: "click a shortcut, then press the new keys. esc cancels."
+    readonly property string hint: qsTr("click a shortcut, then press the new keys. esc cancels.")
 
     onRecordingIdChanged: Hotkeys.recording = recordingId !== ""
     onVisibleChanged: if (!visible) recordingId = ""
@@ -67,7 +67,7 @@ Item {
                     readonly property string actionId: modelData.id
                     readonly property string sequence: Hotkeys.bindings[actionId] || ""
                     readonly property bool recording: root.recordingId === actionId
-                    label: modelData.label
+                    label: qsTranslate("Hotkeys", modelData.label)
 
                     Rectangle { // the shortcut pill
                         id: pill
@@ -83,7 +83,7 @@ Item {
                             leftPadding: Theme.get("OptionsHotkeys.pill.Text.leftPadding", 20)
                             rightPadding: Theme.get("OptionsHotkeys.pill.Text.rightPadding", 20)
                             verticalAlignment: Text.AlignVCenter
-                            text: row.recording ? "press keys…" : Hotkeys.display(row.sequence)
+                            text: row.recording ? qsTr("press keys…") : Hotkeys.display(row.sequence) || qsTr("none")
                             color: row.recording ? Theme.textOnAccent
                                    : row.sequence ? Theme.fieldText : Theme.fieldPlaceholder
                             font.family: Theme.fontFamily
@@ -119,7 +119,7 @@ Item {
                             const from = Hotkeys.assign(row.actionId, seq)
                             root.recordingId = ""
                             if (from)
-                                root.say(Hotkeys.display(seq) + " was removed from “" + from + "”.")
+                                root.say(qsTr("%1 was removed from “%2”.").arg(Hotkeys.display(seq)).arg(qsTranslate("Hotkeys", from)))
                         }
                         onActiveFocusChanged: if (!activeFocus && row.recording) root.recordingId = ""
                     }
@@ -130,12 +130,12 @@ Item {
                         spacing: Theme.get("OptionsHotkeys.row.Row.spacing", 20)
                         Link {
                             visible: row.sequence !== Hotkeys.defaults[row.actionId] && !row.recording
-                            text: "reset"
+                            text: qsTr("reset")
                             onClicked: Hotkeys.reset(row.actionId)
                         }
                         Link {
                             visible: row.sequence !== "" && !row.recording
-                            text: "remove"
+                            text: qsTr("remove")
                             onClicked: Hotkeys.clear(row.actionId)
                         }
                     }
@@ -152,7 +152,7 @@ Item {
                 color: resetMouse.containsMouse ? Theme.buttonHover : Theme.button
                 Text {
                     anchors.centerIn: parent
-                    text: "reset all"
+                    text: qsTr("reset all")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontField
@@ -164,7 +164,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         Hotkeys.resetAll()
-                        root.say("all shortcuts are back to their defaults.")
+                        root.say(qsTr("all shortcuts are back to their defaults."))
                     }
                 }
             }

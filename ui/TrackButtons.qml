@@ -6,7 +6,7 @@ import QtQuick
 Row {
     id: root
 
-    property string playLabel: "play"
+    property string playLabel: qsTr("play")
     property int size: Theme.get("TrackButtons.size", 28)
     readonly property bool anyHovered: playButton.hovered || nextButton.hovered
                                        || queueButton.hovered || playlistButton.hovered
@@ -28,21 +28,21 @@ Row {
         id: nextButton
         size: root.size
         source: Theme.iconSource("playlist_play")
-        toolTip: "play next"
+        toolTip: qsTr("play next")
         onClicked: root.playNext()
     }
     IconButton {
         id: queueButton
         size: root.size
         source: Theme.iconSource("playlist_add")
-        toolTip: "add to queue"
+        toolTip: qsTr("add to queue")
         onClicked: root.addToQueue()
     }
     IconButton {
         id: playlistButton
         size: root.size
         source: Theme.iconSource("library_add")
-        toolTip: "add to playlist"
+        toolTip: qsTr("add to playlist")
         onClicked: root.addToPlaylist()
     }
 }

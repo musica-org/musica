@@ -77,7 +77,7 @@ ListView {
             onClicked: (mouse) => {
                 if (mouse.button === Qt.RightButton) {
                     const tracks = Library.albumDetails(row.albumKey).tracks || []
-                    menu.openFor(tracks, 0, tracks, "play")
+                    menu.openFor(tracks, 0, tracks, qsTr("play"))
                 } else {
                     root.albumActivated(row.albumKey)
                 }

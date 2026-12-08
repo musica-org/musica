@@ -50,7 +50,7 @@ Popup {
                 anchors.centerIn: parent
                 width: parent.width - Theme.get("MetadataPopup.titleBar.Text.width", 32)
                 horizontalAlignment: Text.AlignHCenter
-                text: "metadata"
+                text: qsTr("metadata")
                 color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
@@ -147,7 +147,7 @@ Popup {
             color: closeMouse.containsMouse ? Theme.buttonHover : Theme.button
             Text {
                 anchors.centerIn: parent
-                text: "close"
+                text: qsTr("close")
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField

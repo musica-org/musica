@@ -16,7 +16,7 @@ Menu {
         root.popup()
     }
 
-    function songs(n) { return n === 1 ? "1 song" : n + " songs" }
+    function songs(n) { return n === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(n) }
 
     function addTo(path, name) {
         const list = root.tracks
@@ -28,16 +28,17 @@ Menu {
         confirm.path = path
         confirm.list = list
         confirm.all = dups === list.length
-        confirm.title = "already in “" + name + "”"
+        confirm.title = qsTr("already in “%1”").arg(name)
         confirm.message = confirm.all
-            ? (list.length === 1 ? "this song is" : "these songs are") + " already in the playlist. add "
-              + (list.length === 1 ? "it" : "them") + " again?"
-            : songs(dups) + " of " + songs(list.length) + " are already in the playlist."
-        confirm.buttons = confirm.all ? ["cancel", "add anyway"] : ["cancel", "add all", "skip duplicates"]
+            ? (list.length === 1 ? qsTr("this song is already in the playlist. add it again?")
+                                 : qsTr("these songs are already in the playlist. add them again?"))
+            : qsTr("%1 of %2 are already in the playlist.").arg(songs(dups)).arg(songs(list.length))
+        confirm.buttons = confirm.all ? [qsTr("cancel"), qsTr("add anyway")]
+                                      : [qsTr("cancel"), qsTr("add all"), qsTr("skip duplicates")]
         confirm.open()
     }
 
-    title: "add to playlist"
+    title: qsTr("add to playlist")
     topPadding: Theme.get("Menu.padding", 8)
     bottomPadding: Theme.get("Menu.padding", 8)
     delegate: MenuEntry { iconSource: subMenu ? Theme.iconSource("library_add") : "" }
@@ -67,15 +68,15 @@ Menu {
         contentItem: Rectangle { implicitHeight: Theme.get("Menu.dividerHeight", 1); color: Theme.menuDivider }
     }
     MenuEntry {
-        text: "new playlist"
+        text: qsTr("new playlist")
         iconSource: Theme.iconSource("add")
         onTriggered: namePopup.ask("")
     }
 
     NamePopup {
         id: namePopup
-        title: "new playlist"
-        confirmLabel: "create"
+        title: qsTr("new playlist")
+        confirmLabel: qsTr("create")
         validate: (name) => name.trim() ? Playlists.checkName(name) : ""
         onAccepted: (name) => Playlists.create(name, root.tracks)
     }

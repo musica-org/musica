@@ -9,7 +9,7 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-388 keys.
+389 keys.
 
 ## Field
 
@@ -30,38 +30,38 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `Header.backButtonSize` | 75 | `AlbumPage.qml:46` `size: 75`<br>`OptionsPage.qml:19` `size: 75`<br>`PlaylistPage.qml:91` `size: 75` |
-| `Header.backButtonY` | 14 | `AlbumPage.qml:45` `y: 14`<br>`OptionsPage.qml:18` `y: 14`<br>`PlaylistPage.qml:90` `y: 14` |
-| `Header.headingHeight` | 102 | `Main.qml:174` `height: 102`<br>`OptionsPage.qml:26` `height: 102` |
+| `Header.backButtonSize` | 75 | `AlbumPage.qml:47` `size: 75`<br>`OptionsPage.qml:19` `size: 75`<br>`PlaylistPage.qml:92` `size: 75` |
+| `Header.backButtonY` | 14 | `AlbumPage.qml:46` `y: 14`<br>`OptionsPage.qml:18` `y: 14`<br>`PlaylistPage.qml:91` `y: 14` |
+| `Header.headingHeight` | 102 | `Main.qml:179` `height: 102`<br>`OptionsPage.qml:26` `height: 102` |
 
 ## Library
 
 | Key | Default | Where |
 |---|---|---|
-| `Library.gridSideMargin` | 120 | `Main.qml:230` `anchors.leftMargin: 120`<br>`Main.qml:231` `anchors.rightMargin: 120`<br>`Main.qml:242` `anchors.leftMargin: 120` … |
-| `Library.gridTopMargin` | 41 | `Main.qml:226` `anchors.topMargin: 41`<br>`Main.qml:238` `anchors.topMargin: 41` |
-| `Library.listTopMargin` | 62 | `Main.qml:251` `anchors.topMargin: 62`<br>`Main.qml:262` `anchors.topMargin: 62` |
+| `Library.gridSideMargin` | 120 | `Main.qml:235` `anchors.leftMargin: 120`<br>`Main.qml:236` `anchors.rightMargin: 120`<br>`Main.qml:247` `anchors.leftMargin: 120` … |
+| `Library.gridTopMargin` | 41 | `Main.qml:231` `anchors.topMargin: 41`<br>`Main.qml:243` `anchors.topMargin: 41` |
+| `Library.listTopMargin` | 62 | `Main.qml:256` `anchors.topMargin: 62`<br>`Main.qml:267` `anchors.topMargin: 62` |
 
 ## List
 
 | Key | Default | Where |
 |---|---|---|
-| `List.coverX` | 42 | `AlbumList.qml:40` `x: 42`<br>`AlbumList.qml:51` `anchors.rightMargin: 42`<br>`PlaylistList.qml:55` `x: 42` … |
-| `List.highlight.bottomMargin` | 12 | `AlbumList.qml:31` `anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12`<br>`PlaylistList.qml:46` `anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12` |
-| `List.highlight.leftMargin` | 30 | `AlbumList.qml:29` `anchors.leftMargin: 30`<br>`PlaylistList.qml:44` `anchors.leftMargin: 30` |
-| `List.highlight.rightMargin` | 30 | `AlbumList.qml:30` `anchors.rightMargin: 30`<br>`PlaylistList.qml:45` `anchors.rightMargin: 30` |
-| `List.highlight.topMargin` | -6 | `AlbumList.qml:32` `anchors.topMargin: -6`<br>`PlaylistList.qml:47` `anchors.topMargin: -6` |
-| `List.subtitleY` | 95.5 | `AlbumList.qml:62` `y: 95.5 - height / 2`<br>`PlaylistList.qml:94` `y: 95.5 - height / 2` |
-| `List.textGap` | 22 | `AlbumList.qml:49` `anchors.leftMargin: 22`<br>`PlaylistList.qml:81` `x: 42 + Theme.listCoverSize + 22` |
-| `List.titleY` | 50.5 | `AlbumList.qml:52` `y: 50.5 - height / 2`<br>`PlaylistList.qml:83` `y: (row.isNew ? 71 : 50.5) - height / 2` |
+| `List.coverX` | 42 | `AlbumList.qml:40` `x: 42`<br>`AlbumList.qml:51` `anchors.rightMargin: 42`<br>`PlaylistList.qml:56` `x: 42` … |
+| `List.highlight.bottomMargin` | 12 | `AlbumList.qml:31` `anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12`<br>`PlaylistList.qml:47` `anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize - 12` |
+| `List.highlight.leftMargin` | 30 | `AlbumList.qml:29` `anchors.leftMargin: 30`<br>`PlaylistList.qml:45` `anchors.leftMargin: 30` |
+| `List.highlight.rightMargin` | 30 | `AlbumList.qml:30` `anchors.rightMargin: 30`<br>`PlaylistList.qml:46` `anchors.rightMargin: 30` |
+| `List.highlight.topMargin` | -6 | `AlbumList.qml:32` `anchors.topMargin: -6`<br>`PlaylistList.qml:48` `anchors.topMargin: -6` |
+| `List.subtitleY` | 95.5 | `AlbumList.qml:62` `y: 95.5 - height / 2`<br>`PlaylistList.qml:95` `y: 95.5 - height / 2` |
+| `List.textGap` | 22 | `AlbumList.qml:49` `anchors.leftMargin: 22`<br>`PlaylistList.qml:82` `x: 42 + Theme.listCoverSize + 22` |
+| `List.titleY` | 50.5 | `AlbumList.qml:52` `y: 50.5 - height / 2`<br>`PlaylistList.qml:84` `y: (row.isNew ? 71 : 50.5) - height / 2` |
 
 ## Menu
 
 | Key | Default | Where |
 |---|---|---|
-| `Menu.dividerHeight` | 1 | `PlaylistMenu.qml:67` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:89` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:101` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }` |
-| `Menu.padding` | 8 | `PlaylistMenu.qml:41` `topPadding: 8`<br>`PlaylistMenu.qml:42` `bottomPadding: 8`<br>`PlaylistPage.qml:270` `topPadding: 8` … |
-| `Menu.width` | 220 | `PlaylistPage.qml:273` `implicitWidth: 220`<br>`PlaylistPage.qml:311` `implicitWidth: 220`<br>`TrackMenu.qml:47` `implicitWidth: 220` |
+| `Menu.dividerHeight` | 1 | `PlaylistMenu.qml:68` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:89` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }`<br>`TrackMenu.qml:101` `contentItem: Rectangle { implicitHeight: 1; color: Theme.menuDivider }` |
+| `Menu.padding` | 8 | `PlaylistMenu.qml:42` `topPadding: 8`<br>`PlaylistMenu.qml:43` `bottomPadding: 8`<br>`PlaylistPage.qml:271` `topPadding: 8` … |
+| `Menu.width` | 220 | `PlaylistPage.qml:274` `implicitWidth: 220`<br>`PlaylistPage.qml:312` `implicitWidth: 220`<br>`TrackMenu.qml:47` `implicitWidth: 220` |
 
 ## OptionRow
 
@@ -69,8 +69,8 @@ an id; the "Where" column shows which.
 |---|---|---|
 | `OptionRow.firstY` | 125 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:93` `y: 125 - height / 2`<br>`OptionsPage.qml:98` `y: (125 + 1 * 87) - height / 2` … |
 | `OptionRow.pitch` | 87 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:98` `y: (125 + 1 * 87) - height / 2`<br>`OptionsPage.qml:107` `y: (125 + 2 * 87) - height / 2` |
-| `OptionRow.slot.width` | 337 | `Dropdown.qml:8` `implicitWidth: 337`<br>`OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:195` `width: 551 + 337 - x` … |
-| `OptionRow.slot.x` | 551 | `OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:68` `x: 238 - 551`<br>`OptionsAudio.qml:173` `x: 238 - 551` … |
+| `OptionRow.slot.width` | 337 | `Dropdown.qml:8` `implicitWidth: 337`<br>`OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:198` `width: 551 + 337 - x` … |
+| `OptionRow.slot.x` | 551 | `OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:69` `x: 238 - 551`<br>`OptionsAudio.qml:175` `x: 238 - 551` … |
 
 ## Popup
 
@@ -83,31 +83,31 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `TrackPage.buttons.spacing` | 20 | `AlbumPage.qml:104` `spacing: 20`<br>`PlaylistPage.qml:170` `spacing: 20`<br>`PlaylistPage.qml:173` `spacing: 20` … |
-| `TrackPage.cover.height` | 220 | `AlbumPage.qml:57` `height: 220`<br>`PlaylistPage.qml:102` `height: 220` |
-| `TrackPage.cover.width` | 220 | `AlbumPage.qml:56` `width: 220`<br>`PlaylistPage.qml:101` `width: 220` |
-| `TrackPage.cover.x` | 135 | `AlbumPage.qml:54` `x: 135`<br>`PlaylistPage.qml:99` `x: 135` |
-| `TrackPage.cover.y` | 30 | `AlbumPage.qml:55` `y: 30`<br>`PlaylistPage.qml:100` `y: 30` |
-| `TrackPage.duration.rightMargin` | 24 | `AlbumPage.qml:276` `anchors.rightMargin: 24`<br>`PlaylistPage.qml:556` `anchors.rightMargin: 24` |
-| `TrackPage.duration.width` | 56 | `AlbumPage.qml:278` `width: 56`<br>`PlaylistPage.qml:558` `width: 56` |
-| `TrackPage.info.buttonsGap` | 8 | `AlbumPage.qml:102` `Item { width: 1; height: 8 }`<br>`PlaylistPage.qml:168` `Item { width: 1; height: 8 }` |
-| `TrackPage.info.leftMargin` | 40 | `AlbumPage.qml:63` `anchors.leftMargin: 40`<br>`PlaylistPage.qml:130` `anchors.leftMargin: 40` |
-| `TrackPage.info.rightMargin` | 48 | `AlbumPage.qml:65` `anchors.rightMargin: 48`<br>`PlaylistPage.qml:132` `anchors.rightMargin: 48` |
-| `TrackPage.info.spacing` | 6 | `AlbumPage.qml:67` `spacing: 6`<br>`PlaylistPage.qml:134` `spacing: 6` |
-| `TrackPage.list.bottomMargin` | 24 | `AlbumPage.qml:172` `anchors.bottomMargin: 24`<br>`PlaylistPage.qml:333` `anchors.bottomMargin: 24` |
-| `TrackPage.list.duration` | 200 ms | `AlbumPage.qml:174` `Behavior on anchors.rightMargin { NumberAnimation { duration: 200; eas`<br>`PlaylistPage.qml:335` `Behavior on anchors.rightMargin { NumberAnimation { duration: 200; eas` |
-| `TrackPage.list.margins` | 16 | `AlbumPage.qml:180` `anchors.margins: 16`<br>`PlaylistPage.qml:350` `anchors.margins: 16` |
-| `TrackPage.list.topMargin` | 30 | `AlbumPage.qml:166` `anchors.topMargin: 30`<br>`PlaylistPage.qml:327` `anchors.topMargin: 30` |
-| `TrackPage.numberColumn.width` | 48 | `AlbumPage.qml:225` `width: 48`<br>`PlaylistPage.qml:448` `width: 48`<br>`PlaylistPage.qml:461` `x: 16 + (48 - width) / 2` … |
-| `TrackPage.numberColumn.x` | 16 | `AlbumPage.qml:224` `x: 16`<br>`PlaylistPage.qml:447` `x: 16`<br>`PlaylistPage.qml:461` `x: 16 + (48 - width) / 2` … |
-| `TrackPage.playPill.height` | 52 | `AlbumPage.qml:108` `height: 52`<br>`PlaylistPage.qml:179` `height: 52` |
-| `TrackPage.playPill.iconSize` | 28 | `AlbumPage.qml:116` `width: 28; height: width`<br>`PlaylistPage.qml:187` `width: 28; height: width` |
-| `TrackPage.playPill.spacing` | 8 | `AlbumPage.qml:113` `spacing: 8`<br>`PlaylistPage.qml:184` `spacing: 8` |
-| `TrackPage.playPill.width` | 160 | `AlbumPage.qml:107` `width: 160`<br>`PlaylistPage.qml:178` `width: 160` |
-| `TrackPage.row.textRightMargin` | 24 | `AlbumPage.qml:238` `anchors.rightMargin: 24`<br>`PlaylistPage.qml:504` `anchors.rightMargin: 24` |
-| `TrackPage.rowHeight` | 64 | `AlbumPage.qml:198` `height: 64`<br>`PlaylistPage.qml:34` `readonly property int rowHeight: 64` |
-| `TrackPage.title.height` | 72 | `AlbumPage.qml:77` `height: 72`<br>`PlaylistPage.qml:144` `height: 72` |
-| `TrackPage.title.minimumPixelSize` | 36 | `AlbumPage.qml:84` `minimumPixelSize: 36`<br>`PlaylistPage.qml:151` `minimumPixelSize: 36` |
+| `TrackPage.buttons.spacing` | 20 | `AlbumPage.qml:105` `spacing: 20`<br>`PlaylistPage.qml:171` `spacing: 20`<br>`PlaylistPage.qml:174` `spacing: 20` … |
+| `TrackPage.cover.height` | 220 | `AlbumPage.qml:58` `height: 220`<br>`PlaylistPage.qml:103` `height: 220` |
+| `TrackPage.cover.width` | 220 | `AlbumPage.qml:57` `width: 220`<br>`PlaylistPage.qml:102` `width: 220` |
+| `TrackPage.cover.x` | 135 | `AlbumPage.qml:55` `x: 135`<br>`PlaylistPage.qml:100` `x: 135` |
+| `TrackPage.cover.y` | 30 | `AlbumPage.qml:56` `y: 30`<br>`PlaylistPage.qml:101` `y: 30` |
+| `TrackPage.duration.rightMargin` | 24 | `AlbumPage.qml:277` `anchors.rightMargin: 24`<br>`PlaylistPage.qml:557` `anchors.rightMargin: 24` |
+| `TrackPage.duration.width` | 56 | `AlbumPage.qml:279` `width: 56`<br>`PlaylistPage.qml:559` `width: 56` |
+| `TrackPage.info.buttonsGap` | 8 | `AlbumPage.qml:103` `Item { width: 1; height: 8 }`<br>`PlaylistPage.qml:169` `Item { width: 1; height: 8 }` |
+| `TrackPage.info.leftMargin` | 40 | `AlbumPage.qml:64` `anchors.leftMargin: 40`<br>`PlaylistPage.qml:131` `anchors.leftMargin: 40` |
+| `TrackPage.info.rightMargin` | 48 | `AlbumPage.qml:66` `anchors.rightMargin: 48`<br>`PlaylistPage.qml:133` `anchors.rightMargin: 48` |
+| `TrackPage.info.spacing` | 6 | `AlbumPage.qml:68` `spacing: 6`<br>`PlaylistPage.qml:135` `spacing: 6` |
+| `TrackPage.list.bottomMargin` | 24 | `AlbumPage.qml:173` `anchors.bottomMargin: 24`<br>`PlaylistPage.qml:334` `anchors.bottomMargin: 24` |
+| `TrackPage.list.duration` | 200 ms | `AlbumPage.qml:175` `Behavior on anchors.rightMargin { NumberAnimation { duration: 200; eas`<br>`PlaylistPage.qml:336` `Behavior on anchors.rightMargin { NumberAnimation { duration: 200; eas` |
+| `TrackPage.list.margins` | 16 | `AlbumPage.qml:181` `anchors.margins: 16`<br>`PlaylistPage.qml:351` `anchors.margins: 16` |
+| `TrackPage.list.topMargin` | 30 | `AlbumPage.qml:167` `anchors.topMargin: 30`<br>`PlaylistPage.qml:328` `anchors.topMargin: 30` |
+| `TrackPage.numberColumn.width` | 48 | `AlbumPage.qml:226` `width: 48`<br>`PlaylistPage.qml:449` `width: 48`<br>`PlaylistPage.qml:462` `x: 16 + (48 - width) / 2` … |
+| `TrackPage.numberColumn.x` | 16 | `AlbumPage.qml:225` `x: 16`<br>`PlaylistPage.qml:448` `x: 16`<br>`PlaylistPage.qml:462` `x: 16 + (48 - width) / 2` … |
+| `TrackPage.playPill.height` | 52 | `AlbumPage.qml:109` `height: 52`<br>`PlaylistPage.qml:180` `height: 52` |
+| `TrackPage.playPill.iconSize` | 28 | `AlbumPage.qml:117` `width: 28; height: width`<br>`PlaylistPage.qml:188` `width: 28; height: width` |
+| `TrackPage.playPill.spacing` | 8 | `AlbumPage.qml:114` `spacing: 8`<br>`PlaylistPage.qml:185` `spacing: 8` |
+| `TrackPage.playPill.width` | 160 | `AlbumPage.qml:108` `width: 160`<br>`PlaylistPage.qml:179` `width: 160` |
+| `TrackPage.row.textRightMargin` | 24 | `AlbumPage.qml:239` `anchors.rightMargin: 24`<br>`PlaylistPage.qml:505` `anchors.rightMargin: 24` |
+| `TrackPage.rowHeight` | 64 | `AlbumPage.qml:199` `height: 64`<br>`PlaylistPage.qml:34` `readonly property int rowHeight: 64` |
+| `TrackPage.title.height` | 72 | `AlbumPage.qml:78` `height: 72`<br>`PlaylistPage.qml:145` `height: 72` |
+| `TrackPage.title.minimumPixelSize` | 36 | `AlbumPage.qml:85` `minimumPixelSize: 36`<br>`PlaylistPage.qml:152` `minimumPixelSize: 36` |
 
 ## AlbumGrid
 
@@ -120,8 +120,8 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `AlbumPage.buttons.rightMargin` | 32 | `AlbumPage.qml:262` `anchors.rightMargin: 32` |
-| `AlbumPage.row.textLeftMargin` | 80 | `AlbumPage.qml:236` `anchors.leftMargin: 80` |
+| `AlbumPage.buttons.rightMargin` | 32 | `AlbumPage.qml:263` `anchors.rightMargin: 32` |
+| `AlbumPage.row.textLeftMargin` | 80 | `AlbumPage.qml:237` `anchors.leftMargin: 80` |
 
 ## ConfirmPopup
 
@@ -193,26 +193,26 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `Main.albumPage.rightInset` | 12 | `Main.qml:306` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
-| `Main.divider.height` | 1 | `Main.qml:151` `height: 1` |
-| `Main.emptyState.spacing` | 6 | `Main.qml:275` `spacing: 6` |
-| `Main.emptyState.verticalCenterOffset` | 30 | `Main.qml:273` `anchors.verticalCenterOffset: 30` |
-| `Main.libraryPage.Text.fontSize` | 13 | `Main.qml:220` `font.pixelSize: 13` |
-| `Main.libraryPage.Text.rightMargin` | 48 | `Main.qml:214` `anchors.rightMargin: 48` |
-| `Main.libraryPage.Text.y` | 80 | `Main.qml:215` `y: 80` |
-| `Main.newPlaylist.rightMargin` | 24 | `Main.qml:205` `anchors.rightMargin: 24` |
-| `Main.newPlaylist.size` | 39 | `Main.qml:202` `size: 39` |
-| `Main.newPlaylist.y` | 30 | `Main.qml:203` `y: 30` |
-| `Main.playlistPage.rightInset` | 12 | `Main.qml:318` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
-| `Main.queuePanel.y` | 101 | `Main.qml:378` `y: divider.y + divider.height + 101` |
-| `Main.toast.bottomMargin` | 16 | `Main.qml:403` `anchors.bottomMargin: 16` |
-| `Main.toast.duration` | 180 ms | `Main.qml:418` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
-| `Main.toast.height` | 40 | `Main.qml:405` `height: 40` |
-| `Main.toast.width` | 48 | `Main.qml:404` `width: toastText.implicitWidth + 48` |
-| `Main.viewToggle.rightMargin` | 48 | `Main.qml:188` `anchors.rightMargin: 48` |
-| `Main.viewToggle.size` | 39 | `Main.qml:185` `size: 39` |
-| `Main.viewToggle.y` | 30 | `Main.qml:186` `y: 30` |
-| `Main.window.grip` | 6 | `Main.qml:500` `readonly property int grip: 6` |
+| `Main.albumPage.rightInset` | 12 | `Main.qml:311` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
+| `Main.divider.height` | 1 | `Main.qml:156` `height: 1` |
+| `Main.emptyState.spacing` | 6 | `Main.qml:280` `spacing: 6` |
+| `Main.emptyState.verticalCenterOffset` | 30 | `Main.qml:278` `anchors.verticalCenterOffset: 30` |
+| `Main.libraryPage.Text.fontSize` | 13 | `Main.qml:225` `font.pixelSize: 13` |
+| `Main.libraryPage.Text.rightMargin` | 48 | `Main.qml:219` `anchors.rightMargin: 48` |
+| `Main.libraryPage.Text.y` | 80 | `Main.qml:220` `y: 80` |
+| `Main.newPlaylist.rightMargin` | 24 | `Main.qml:210` `anchors.rightMargin: 24` |
+| `Main.newPlaylist.size` | 39 | `Main.qml:207` `size: 39` |
+| `Main.newPlaylist.y` | 30 | `Main.qml:208` `y: 30` |
+| `Main.playlistPage.rightInset` | 12 | `Main.qml:323` `rightInset: queuePanel.open ? queuePanel.width - 12 : 0` |
+| `Main.queuePanel.y` | 101 | `Main.qml:383` `y: divider.y + divider.height + 101` |
+| `Main.toast.bottomMargin` | 16 | `Main.qml:408` `anchors.bottomMargin: 16` |
+| `Main.toast.duration` | 180 ms | `Main.qml:423` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
+| `Main.toast.height` | 40 | `Main.qml:410` `height: 40` |
+| `Main.toast.width` | 48 | `Main.qml:409` `width: toastText.implicitWidth + 48` |
+| `Main.viewToggle.rightMargin` | 48 | `Main.qml:193` `anchors.rightMargin: 48` |
+| `Main.viewToggle.size` | 39 | `Main.qml:190` `size: 39` |
+| `Main.viewToggle.y` | 30 | `Main.qml:191` `y: 30` |
+| `Main.window.grip` | 6 | `Main.qml:509` `readonly property int grip: 6` |
 | `Main.window.height` | 1024 | `Main.qml:11` `height: Math.min(1024, Screen.desktopAvailableHeight * 0.9)` |
 | `Main.window.minimumHeight` | 600 | `Main.qml:13` `minimumHeight: 600` |
 | `Main.window.minimumWidth` | 900 | `Main.qml:12` `minimumWidth: 900` |
@@ -330,25 +330,25 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionsAudio.Item.height` | 28 | `OptionsAudio.qml:86` `height: 28` |
-| `OptionsAudio.Item.x` | -8 | `OptionsAudio.qml:83` `x: -8` |
-| `OptionsAudio.Item.y` | -22 | `OptionsAudio.qml:84` `y: -22` |
-| `OptionsAudio.Rectangle.height` | 1 | `OptionsAudio.qml:101` `height: 1` |
-| `OptionsAudio.Rectangle.leftMargin` | 6 | `OptionsAudio.qml:97` `anchors.leftMargin: 6` |
-| `OptionsAudio.Rectangle.rightMargin` | 6 | `OptionsAudio.qml:99` `anchors.rightMargin: 6` |
-| `OptionsAudio.Value.x` | 20 | `OptionsAudio.qml:58` `x: maxSlider.width + 20`<br>`OptionsAudio.qml:128` `x: fadeSlider.x + fadeSlider.width + 20` |
-| `OptionsAudio.Value.y` | 6 | `OptionsAudio.qml:147` `y: rgBox.height + 6` |
-| `OptionsAudio.band.Item.height` | 64 | `OptionsAudio.qml:221` `height: parent.height - 64` |
-| `OptionsAudio.band.Item.width` | 44 | `OptionsAudio.qml:220` `width: 44` |
-| `OptionsAudio.band.Item.y` | 32 | `OptionsAudio.qml:218` `y: 32` |
-| `OptionsAudio.checkboxX` | 238 | `OptionsAudio.qml:68` `x: 238 - 551`<br>`OptionsAudio.qml:173` `x: 238 - 551` |
+| `OptionsAudio.Item.height` | 28 | `OptionsAudio.qml:87` `height: 28` |
+| `OptionsAudio.Item.x` | -8 | `OptionsAudio.qml:84` `x: -8` |
+| `OptionsAudio.Item.y` | -22 | `OptionsAudio.qml:85` `y: -22` |
+| `OptionsAudio.Rectangle.height` | 1 | `OptionsAudio.qml:102` `height: 1` |
+| `OptionsAudio.Rectangle.leftMargin` | 6 | `OptionsAudio.qml:98` `anchors.leftMargin: 6` |
+| `OptionsAudio.Rectangle.rightMargin` | 6 | `OptionsAudio.qml:100` `anchors.rightMargin: 6` |
+| `OptionsAudio.Value.x` | 20 | `OptionsAudio.qml:59` `x: maxSlider.width + 20`<br>`OptionsAudio.qml:129` `x: fadeSlider.x + fadeSlider.width + 20` |
+| `OptionsAudio.Value.y` | 6 | `OptionsAudio.qml:148` `y: rgBox.height + 6` |
+| `OptionsAudio.band.Item.height` | 64 | `OptionsAudio.qml:224` `height: parent.height - 64` |
+| `OptionsAudio.band.Item.width` | 44 | `OptionsAudio.qml:223` `width: 44` |
+| `OptionsAudio.band.Item.y` | 32 | `OptionsAudio.qml:221` `y: 32` |
+| `OptionsAudio.checkboxX` | 238 | `OptionsAudio.qml:69` `x: 238 - 551`<br>`OptionsAudio.qml:175` `x: 238 - 551` |
 | `OptionsAudio.contentHeight` | 48 | `OptionsAudio.qml:14` `contentHeight: eqBands.y + eqBands.height + 48` |
-| `OptionsAudio.crossfadeLengthLabelX` | 128 | `OptionsAudio.qml:77` `labelX: 128` |
-| `OptionsAudio.eqBands.gap` | 41 | `OptionsAudio.qml:194` `y: root.rowY(5) + 41` |
-| `OptionsAudio.eqBands.height` | 240 | `OptionsAudio.qml:196` `height: 240` |
-| `OptionsAudio.fadeSlider.width` | 354 | `OptionsAudio.qml:118` `width: 354` |
-| `OptionsAudio.fadeSlider.x` | -8 | `OptionsAudio.qml:116` `x: -8` |
-| `OptionsAudio.fadeSlider.y` | 14 | `OptionsAudio.qml:117` `y: 14` |
+| `OptionsAudio.crossfadeLengthLabelX` | 128 | `OptionsAudio.qml:78` `labelX: 128` |
+| `OptionsAudio.eqBands.gap` | 41 | `OptionsAudio.qml:197` `y: root.rowY(5) + 41` |
+| `OptionsAudio.eqBands.height` | 240 | `OptionsAudio.qml:199` `height: 240` |
+| `OptionsAudio.fadeSlider.width` | 354 | `OptionsAudio.qml:119` `width: 354` |
+| `OptionsAudio.fadeSlider.x` | -8 | `OptionsAudio.qml:117` `x: -8` |
+| `OptionsAudio.fadeSlider.y` | 14 | `OptionsAudio.qml:118` `y: 14` |
 
 ## OptionsCredits
 
@@ -380,8 +380,8 @@ an id; the "Where" column shows which.
 |---|---|---|
 | `OptionsFiles.SectionHeading.centerY` | 32 | `OptionsFiles.qml:16` `property real centerY: 32` |
 | `OptionsFiles.SectionHeading.height` | 64 | `OptionsFiles.qml:18` `height: 64` |
-| `OptionsFiles.column.SectionHeading.centerY` | 22 | `OptionsFiles.qml:95` `SectionHeading { text: "Default folders"; height: 69; centerY: 22 }` |
-| `OptionsFiles.column.SectionHeading.height` | 69 | `OptionsFiles.qml:95` `SectionHeading { text: "Default folders"; height: 69; centerY: 22 }` |
+| `OptionsFiles.column.SectionHeading.centerY` | 22 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("Default folders"); height: 69; centerY: 2` |
+| `OptionsFiles.column.SectionHeading.height` | 69 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("Default folders"); height: 69; centerY: 2` |
 | `OptionsFiles.column.spacing` | 12 | `OptionsFiles.qml:93` `spacing: 12` |
 | `OptionsFiles.column.topPadding` | 20 | `OptionsFiles.qml:92` `topPadding: 20` |
 | `OptionsFiles.contentHeight` | 40 | `OptionsFiles.qml:11` `contentHeight: column.height + 40` |
@@ -479,39 +479,39 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `PlaylistList.nameText.y` | 71 | `PlaylistList.qml:83` `y: (row.isNew ? 71 : 50.5) - height / 2` |
-| `PlaylistList.newPlaylist.Image.width` | 56 | `PlaylistList.qml:73` `width: 56; height: width` |
-| `PlaylistList.newPlaylist.borderWidth` | 2 | `PlaylistList.qml:69` `border.width: 2` |
+| `PlaylistList.nameText.y` | 71 | `PlaylistList.qml:84` `y: (row.isNew ? 71 : 50.5) - height / 2` |
+| `PlaylistList.newPlaylist.Image.width` | 56 | `PlaylistList.qml:74` `width: 56; height: width` |
+| `PlaylistList.newPlaylist.borderWidth` | 2 | `PlaylistList.qml:70` `border.width: 2` |
 
 ## PlaylistMenu
 
 | Key | Default | Where |
 |---|---|---|
-| `PlaylistMenu.width` | 300 | `PlaylistMenu.qml:46` `implicitWidth: 300` |
+| `PlaylistMenu.width` | 300 | `PlaylistMenu.qml:47` `implicitWidth: 300` |
 
 ## PlaylistPage
 
 | Key | Default | Where |
 |---|---|---|
-| `PlaylistPage.buttons.rightMargin` | 14 | `PlaylistPage.qml:531` `anchors.rightMargin: 14` |
-| `PlaylistPage.buttonsDivider.height` | 32 | `PlaylistPage.qml:230` `height: 32` |
-| `PlaylistPage.buttonsDivider.width` | 1 | `PlaylistPage.qml:229` `width: 1` |
-| `PlaylistPage.clickToChange.Image.width` | 48 | `PlaylistPage.qml:114` `width: 48; height: width` |
-| `PlaylistPage.clickToChange.duration` | 120 ms | `PlaylistPage.qml:111` `Behavior on opacity { NumberAnimation { duration: 120 } }` |
-| `PlaylistPage.clickToChange.opacity` | 0.45 | `PlaylistPage.qml:110` `opacity: coverMouse.containsMouse ? 0.45 : 0` |
-| `PlaylistPage.draggedRowOpacity` | 0.4 | `PlaylistPage.qml:413` `opacity: dragging ? 0.4 : 1.0` |
-| `PlaylistPage.dropMarker.height` | 3 | `PlaylistPage.qml:368` `height: 3` |
-| `PlaylistPage.dropMarker.inset` | 16 | `PlaylistPage.qml:367` `width: list.width - 16` |
-| `PlaylistPage.dropMarker.radius` | 1.5 | `PlaylistPage.qml:369` `radius: 1.5` |
-| `PlaylistPage.dropMarker.x` | 8 | `PlaylistPage.qml:366` `x: 8` |
-| `PlaylistPage.dropMarker.yOffset` | 1.5 | `PlaylistPage.qml:370` `y: root.dropIndex * root.rowHeight - 1.5` |
-| `PlaylistPage.handle.width` | 28 | `PlaylistPage.qml:463` `width: 28; height: width` |
-| `PlaylistPage.removeButton.rightMargin` | 32 | `PlaylistPage.qml:544` `anchors.rightMargin: 32` |
-| `PlaylistPage.removeButton.size` | 28 | `PlaylistPage.qml:546` `size: 28` |
-| `PlaylistPage.row.textLeftMargin` | 16 | `PlaylistPage.qml:502` `anchors.leftMargin: 16` |
-| `PlaylistPage.thumb.height` | 44 | `PlaylistPage.qml:494` `height: 44` |
-| `PlaylistPage.thumb.width` | 44 | `PlaylistPage.qml:493` `width: 44` |
-| `PlaylistPage.thumb.x` | 76 | `PlaylistPage.qml:492` `x: 76` |
+| `PlaylistPage.buttons.rightMargin` | 14 | `PlaylistPage.qml:532` `anchors.rightMargin: 14` |
+| `PlaylistPage.buttonsDivider.height` | 32 | `PlaylistPage.qml:231` `height: 32` |
+| `PlaylistPage.buttonsDivider.width` | 1 | `PlaylistPage.qml:230` `width: 1` |
+| `PlaylistPage.clickToChange.Image.width` | 48 | `PlaylistPage.qml:115` `width: 48; height: width` |
+| `PlaylistPage.clickToChange.duration` | 120 ms | `PlaylistPage.qml:112` `Behavior on opacity { NumberAnimation { duration: 120 } }` |
+| `PlaylistPage.clickToChange.opacity` | 0.45 | `PlaylistPage.qml:111` `opacity: coverMouse.containsMouse ? 0.45 : 0` |
+| `PlaylistPage.draggedRowOpacity` | 0.4 | `PlaylistPage.qml:414` `opacity: dragging ? 0.4 : 1.0` |
+| `PlaylistPage.dropMarker.height` | 3 | `PlaylistPage.qml:369` `height: 3` |
+| `PlaylistPage.dropMarker.inset` | 16 | `PlaylistPage.qml:368` `width: list.width - 16` |
+| `PlaylistPage.dropMarker.radius` | 1.5 | `PlaylistPage.qml:370` `radius: 1.5` |
+| `PlaylistPage.dropMarker.x` | 8 | `PlaylistPage.qml:367` `x: 8` |
+| `PlaylistPage.dropMarker.yOffset` | 1.5 | `PlaylistPage.qml:371` `y: root.dropIndex * root.rowHeight - 1.5` |
+| `PlaylistPage.handle.width` | 28 | `PlaylistPage.qml:464` `width: 28; height: width` |
+| `PlaylistPage.removeButton.rightMargin` | 32 | `PlaylistPage.qml:545` `anchors.rightMargin: 32` |
+| `PlaylistPage.removeButton.size` | 28 | `PlaylistPage.qml:547` `size: 28` |
+| `PlaylistPage.row.textLeftMargin` | 16 | `PlaylistPage.qml:503` `anchors.leftMargin: 16` |
+| `PlaylistPage.thumb.height` | 44 | `PlaylistPage.qml:495` `height: 44` |
+| `PlaylistPage.thumb.width` | 44 | `PlaylistPage.qml:494` `width: 44` |
+| `PlaylistPage.thumb.x` | 76 | `PlaylistPage.qml:493` `x: 76` |
 
 ## QueuePanel
 
@@ -545,24 +545,25 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `SetupPage.Message.lineHeight` | 40 | `SetupPage.qml:76` `lineHeight: 40` |
-| `SetupPage.Message.width` | 800 | `SetupPage.qml:73` `800)` |
-| `SetupPage.button.height` | 62 | `SetupPage.qml:42` `height: 62` |
-| `SetupPage.done.Message.width` | 560 | `SetupPage.qml:185` `Message { text: "you’re ready to start listening to your music. enjoy ` |
-| `SetupPage.done.buttonGap` | 33 | `SetupPage.qml:186` `Item { width: 1; height: 33 }` |
-| `SetupPage.done.title.fontSize` | 96 | `SetupPage.qml:182` `font.pixelSize: 96` |
-| `SetupPage.done.title.height` | 40 | `SetupPage.qml:177` `height: 40` |
-| `SetupPage.done.titleGap` | 51 | `SetupPage.qml:184` `Item { width: 1; height: 51 }` |
-| `SetupPage.question.button.width` | 370 | `SetupPage.qml:138` `readonly property real buttonWidth: Math.min(370,`<br>`SetupPage.qml:189` `width: 370` |
-| `SetupPage.question.spacing` | 57 | `SetupPage.qml:125` `spacing: 57` |
-| `SetupPage.welcome.button.spacing` | 18 | `SetupPage.qml:112` `Item { width: 1; height: 18 }` |
-| `SetupPage.welcome.button.width` | 210 | `SetupPage.qml:107` `width: 210`<br>`SetupPage.qml:115` `width: 210` |
-| `SetupPage.welcome.buttonsGap` | 80 | `SetupPage.qml:104` `Item { width: 1; height: 80 }` |
-| `SetupPage.welcome.subtitle.lineHeight` | 28 | `SetupPage.qml:103` `Message { text: "let’s get you started."; lineHeight: 28 }` |
-| `SetupPage.welcome.title.fontSize` | 128 | `SetupPage.qml:100` `font.pixelSize: 128` |
-| `SetupPage.welcome.title.height` | 70 | `SetupPage.qml:92` `height: 70` |
-| `SetupPage.welcome.titleGap` | 71 | `SetupPage.qml:102` `Item { width: 1; height: 71 }` |
-| `SetupPage.welcome.verticalCenterOffset` | 54 | `SetupPage.qml:86` `anchors.verticalCenterOffset: 54` |
+| `SetupPage.Message.lineHeight` | 40 | `SetupPage.qml:78` `lineHeight: 40` |
+| `SetupPage.Message.width` | 800 | `SetupPage.qml:75` `800)` |
+| `SetupPage.button.height` | 62 | `SetupPage.qml:44` `height: 62`<br>`SetupPage.qml:95` `height: 62` |
+| `SetupPage.done.Message.width` | 560 | `SetupPage.qml:209` `Message { text: qsTr("you’re ready to start listening to your music. e` |
+| `SetupPage.done.buttonGap` | 33 | `SetupPage.qml:210` `Item { width: 1; height: 33 }` |
+| `SetupPage.done.title.fontSize` | 96 | `SetupPage.qml:206` `font.pixelSize: 96` |
+| `SetupPage.done.title.height` | 40 | `SetupPage.qml:201` `height: 40` |
+| `SetupPage.done.titleGap` | 51 | `SetupPage.qml:208` `Item { width: 1; height: 51 }` |
+| `SetupPage.language.spacing` | 18 | `SetupPage.qml:90` `spacing: 18` |
+| `SetupPage.question.button.width` | 370 | `SetupPage.qml:94` `width: 370`<br>`SetupPage.qml:162` `readonly property real buttonWidth: Math.min(370,`<br>`SetupPage.qml:213` `width: 370` |
+| `SetupPage.question.spacing` | 57 | `SetupPage.qml:149` `spacing: 57` |
+| `SetupPage.welcome.button.spacing` | 18 | `SetupPage.qml:136` `Item { width: 1; height: 18 }` |
+| `SetupPage.welcome.button.width` | 210 | `SetupPage.qml:100` `width: 210`<br>`SetupPage.qml:131` `width: 210`<br>`SetupPage.qml:139` `width: 210` |
+| `SetupPage.welcome.buttonsGap` | 80 | `SetupPage.qml:128` `Item { width: 1; height: 80 }` |
+| `SetupPage.welcome.subtitle.lineHeight` | 28 | `SetupPage.qml:127` `Message { text: qsTr("let’s get you started."); lineHeight: 28 }` |
+| `SetupPage.welcome.title.fontSize` | 128 | `SetupPage.qml:124` `font.pixelSize: 128` |
+| `SetupPage.welcome.title.height` | 70 | `SetupPage.qml:116` `height: 70` |
+| `SetupPage.welcome.titleGap` | 71 | `SetupPage.qml:126` `Item { width: 1; height: 71 }` |
+| `SetupPage.welcome.verticalCenterOffset` | 54 | `SetupPage.qml:110` `anchors.verticalCenterOffset: 54` |
 
 ## TabSwitch
 

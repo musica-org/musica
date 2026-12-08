@@ -14,14 +14,12 @@ ConfirmPopup {
         if (!p.path)
             return
         root.path = p.path
-        root.message = "move “" + p.name + "” to the trash?"
-                + (String(p.cover || "") !== "" ? " its picture goes too." : "")
-                + "\nthe songs themselves stay in your library."
+        root.message = qsTr("move “%1” to the trash?").arg(p.name)
         root.open()
     }
 
-    title: "delete playlist"
-    buttons: ["cancel", "move to trash"]
+    title: qsTr("delete playlist")
+    buttons: [qsTr("cancel"), qsTr("move to trash")]
     onChosen: (index) => {
         if (index === 1)
             Playlists.remove(root.path)

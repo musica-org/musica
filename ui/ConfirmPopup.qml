@@ -9,7 +9,7 @@ Popup {
 
     property string title
     property string message
-    property var buttons: ["cancel", "ok"]
+    property var buttons: [qsTr("cancel"), qsTr("ok")]
     signal chosen(int index)
 
     parent: Overlay.overlay

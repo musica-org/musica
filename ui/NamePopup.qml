@@ -9,8 +9,8 @@ import Musica.Core
 Popup {
     id: root
 
-    property string title: "new playlist"
-    property string confirmLabel: "create"
+    property string title: qsTr("new playlist")
+    property string confirmLabel: qsTr("create")
     property var validate: (name) => ""
     signal accepted(string name)
 
@@ -75,7 +75,7 @@ Popup {
             height: Theme.get("Field.height", 41)
             leftPadding: Theme.get("NamePopup.field.leftPadding", 20)
             rightPadding: Theme.get("NamePopup.field.rightPadding", 20)
-            placeholderText: "name"
+            placeholderText: qsTr("name")
             placeholderTextColor: Theme.fieldPlaceholder
             color: Theme.fieldText
             selectionColor: Theme.accent
@@ -137,7 +137,7 @@ Popup {
             }
 
             PillButton {
-                label: "cancel"
+                label: qsTr("cancel")
                 onClicked: root.close()
             }
             PillButton {

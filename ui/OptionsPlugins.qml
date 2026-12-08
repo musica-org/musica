@@ -7,7 +7,7 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: "plugins are coming later in development"
+        text: qsTr("plugins are coming later in development")
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontEmptyTitle

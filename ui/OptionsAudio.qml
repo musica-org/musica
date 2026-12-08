@@ -28,22 +28,23 @@ Flickable {
 
     OptionRow {
         y: root.rowY(0) - height / 2
-        label: "output device"
+        label: qsTr("output device")
         Dropdown {
             id: deviceBox
             readonly property var devices: Player.outputDevices
             readonly property int savedIndex: devices.findIndex(d => d.id === Player.outputDevice)
-            model: devices.map(d => d.name)
+            // "system default" is Musica's own name (Player.cpp); the others are the OS's.
+            model: devices.map(d => qsTranslate("Player", d.name))
             currentIndex: Math.max(0, savedIndex)
             // The chosen device is unplugged: playback uses the default meanwhile.
-            displayText: savedIndex < 0 ? "not connected, using default" : currentText
+            displayText: savedIndex < 0 ? qsTr("not connected, using default") : currentText
             onActivated: (index) => Player.outputDevice = devices[index].id
         }
     }
 
     OptionRow {
         y: root.rowY(1) - height / 2
-        label: "global app volume"
+        label: qsTr("global app volume")
         OptionSlider {
             id: maxSlider
             anchors.verticalCenter: parent.verticalCenter
@@ -62,7 +63,7 @@ Flickable {
 
     OptionRow {
         y: root.rowY(2) - height / 2
-        label: "crossfade?"
+        label: qsTr("crossfade?")
         OptionCheckBox {
             // Figma: right after the label (x=238 on the canvas).
             x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551)
@@ -75,7 +76,7 @@ Flickable {
     OptionRow {
         y: root.rowY(3) - height / 2
         labelX: Theme.get("OptionsAudio.crossfadeLengthLabelX", 128)
-        label: "how much?"
+        label: qsTr("how much?")
         enabled: Player.crossfade
 
         // "0s ——— 5s" scale above the slider (Figma).
@@ -87,7 +88,7 @@ Flickable {
             Text {
                 id: zero
                 anchors.verticalCenter: parent.verticalCenter
-                text: "0s"
+                text: qsTr("%1s").arg(0)
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
@@ -105,7 +106,7 @@ Flickable {
                 id: five
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: "5s"
+                text: qsTr("%1s").arg(5)
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontField
@@ -128,16 +129,16 @@ Flickable {
             x: fadeSlider.x + fadeSlider.width + Theme.get("OptionsAudio.Value.x", 20)
             y: fadeSlider.y + fadeSlider.height / 2 - height / 2
             anchors.verticalCenter: undefined
-            text: Player.crossfadeSeconds.toFixed(1) + "s"
+            text: qsTr("%1s").arg(Player.crossfadeSeconds.toFixed(1))
         }
     }
 
     OptionRow {
         y: root.rowY(4) - height / 2
-        label: "replaygain"
+        label: qsTr("replaygain")
         Dropdown {
             id: rgBox
-            model: ["off", "track", "album", "global"]
+            model: [qsTr("off"), qsTr("track"), qsTr("album"), qsTr("global")]
             currentIndex: Player.replayGain
             onActivated: (index) => Player.replayGain = index
         }
@@ -148,27 +149,28 @@ Flickable {
             font.pixelSize: Theme.fontBody
             // Songs without tags are measured in the background after a scan.
             readonly property int songsLeft: Library.loudnessLeft
-            readonly property string progress: songsLeft > 0 ? " · measuring loudness, " + songsLeft
-                                                               + (songsLeft === 1 ? " song" : " songs") + " to go" : ""
+            readonly property string progress: songsLeft === 1 ? " · " + qsTr("measuring loudness, 1 song to go")
+                                             : songsLeft > 1 ? " · " + qsTr("measuring loudness, %1 songs to go").arg(songsLeft)
+                                             : ""
             text: {
                 if (Player.replayGain === 0)
-                    return "every song plays at its own loudness"
+                    return qsTr("every song plays at its own loudness")
                 if (!Player.hasTrack)
-                    return ["", "every song at about the same loudness",
-                            "albums keep their quiet and loud songs",
-                            "album gain for albums played in order, track gain for the rest"][Player.replayGain]
+                    return ["", qsTr("every song at about the same loudness"),
+                            qsTr("albums keep their quiet and loud songs"),
+                            qsTr("album gain for albums played in order, track gain for the rest")][Player.replayGain]
                            + progress
                 const g = Player.currentReplayGain
                 if (isNaN(g))
-                    return (songsLeft > 0 ? "this song isn't measured yet" : "this song couldn't be measured") + progress
-                return "this song: " + (g > 0 ? "+" : "") + g.toFixed(1) + " dB" + progress
+                    return (songsLeft > 0 ? qsTr("this song isn't measured yet") : qsTr("this song couldn't be measured")) + progress
+                return qsTr("this song: %1 dB").arg((g > 0 ? "+" : "") + g.toFixed(1)) + progress
             }
         }
     }
 
     OptionRow {
         y: root.rowY(5) - height / 2
-        label: "equalizer?"
+        label: qsTr("equalizer?")
         OptionCheckBox {
             x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551) // like crossfade?: right after the label
             anchors.verticalCenter: parent.verticalCenter
@@ -179,9 +181,10 @@ Flickable {
             enabled: Player.equalizer
             opacity: enabled ? 1.0 : Theme.disabledOpacity
             readonly property var presets: Player.equalizerPresets
-            model: presets
+            // Preset names are also the saved setting: shown translated, kept in English.
+            model: presets.map(p => qsTranslate("Player", p))
             currentIndex: presets.indexOf(Player.equalizerPreset)
-            displayText: currentIndex < 0 ? Player.equalizerPreset : currentText // "custom"
+            displayText: currentIndex < 0 ? qsTranslate("Player", Player.equalizerPreset) : currentText // "custom"
             onActivated: (index) => Player.equalizerPreset = presets[index]
         }
     }

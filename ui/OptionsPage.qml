@@ -6,12 +6,12 @@ import QtQuick
 Item {
     id: root
 
-    required property QtObject settings   // app Settings (startupTab, libraryView, closeToTray)
+    required property QtObject settings   // app Settings (language, startupTab, libraryView, closeToTray)
     property int currentTab: 0
     signal back()
 
-    readonly property var tabs: ["general", "files", "audio", "hotkeys",
-                                 "themes", "plugins", "updates", "credits"]
+    readonly property var tabs: [qsTr("general"), qsTr("files"), qsTr("audio"), qsTr("hotkeys"),
+                                 qsTr("themes"), qsTr("plugins"), qsTr("updates"), qsTr("credits")]
 
     IconButton {
         x: Theme.pageMargin
@@ -25,7 +25,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         height: Theme.get("Header.headingHeight", 102)
         verticalAlignment: Text.AlignVCenter
-        text: "options"
+        text: qsTr("options")
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontHeading
@@ -91,21 +91,21 @@ Item {
 
             OptionRow {
                 y: Theme.get("OptionRow.firstY", 125) - height / 2
-                label: "language"
-                Dropdown { model: ["english"] }
+                label: qsTr("language")
+                LanguageDropdown { settings: root.settings }
             }
             OptionRow {
                 y: (Theme.get("OptionRow.firstY", 125) + 1 * Theme.get("OptionRow.pitch", 87)) - height / 2
-                label: "startup window"
+                label: qsTr("startup window")
                 Dropdown {
-                    model: ["albums", "playlists"]
+                    model: [qsTr("albums"), qsTr("playlists")]
                     currentIndex: root.settings.startupTab
                     onActivated: (index) => root.settings.startupTab = index
                 }
             }
             OptionRow {
                 y: (Theme.get("OptionRow.firstY", 125) + 2 * Theme.get("OptionRow.pitch", 87)) - height / 2
-                label: "close to tray"
+                label: qsTr("close to tray")
                 OptionCheckBox {
                     // The box (not its hit area) lines up with the dropdowns above.
                     x: Theme.get("OptionsPage.closeToTray.x", -15)

@@ -160,7 +160,7 @@ Flickable {
         topPadding: Theme.get("OptionsThemes.topPadding", 20)
         spacing: Theme.get("OptionsThemes.spacing", 24)
 
-        SectionHeading { text: "built-in themes" }
+        SectionHeading { text: qsTr("built-in themes") }
 
         Flow {
             x: Theme.pageMargin
@@ -172,7 +172,7 @@ Flickable {
             }
         }
 
-        SectionHeading { text: "custom themes" }
+        SectionHeading { text: qsTr("custom themes") }
 
         Flow {
             x: Theme.pageMargin
@@ -186,16 +186,16 @@ Flickable {
         }
 
         Note {
-            text: (root.own.length === 0 ? "you don't have any themes yet! " : "")
-                  + "put a theme's folder or .json file in the themes folder, then reload. "
-                  + "tip: download themes from GitHub!"
+            text: (root.own.length === 0 ? qsTr("you don't have any themes yet!") + " " : "")
+                  + qsTr("put a theme's folder or .json file in the themes folder, then reload.") + " "
+                  + qsTr("tip: download themes from GitHub!")
         }
 
         Row {
             x: Theme.pageMargin
             spacing: Theme.get("OptionsThemes.buttonSpacing", 16)
-            PillButton { text: "open themes folder"; onClicked: Themes.openFolder() }
-            PillButton { text: "reload"; onClicked: Themes.reload() }
+            PillButton { text: qsTr("open themes folder"); onClicked: Themes.openFolder() }
+            PillButton { text: qsTr("reload"); onClicked: Themes.reload() }
         }
     }
 }

@@ -32,9 +32,10 @@ Item {
     }
     function formatTotal(ms) {
         if (ms < 60000)
-            return Math.round(ms / 1000) + " sec"
+            return qsTr("%1 sec").arg(Math.round(ms / 1000))
         const min = Math.round(ms / 60000)
-        return min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min"
+        return min >= 60 ? qsTr("%1 h %2 min").arg(Math.floor(min / 60)).arg(min % 60)
+                         : qsTr("%1 min").arg(min)
     }
 
     readonly property var tracks: album.tracks || []
@@ -67,7 +68,7 @@ Item {
         spacing: Theme.get("TrackPage.info.spacing", 6)
 
         Text {
-            text: root.album.isSingle ? "single" : "album"
+            text: root.album.isSingle ? qsTr("single") : qsTr("album")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
@@ -93,7 +94,7 @@ Item {
             elide: Text.ElideRight
         }
         Text {
-            text: root.tracks.length + (root.tracks.length === 1 ? " song" : " songs")
+            text: root.tracks.length === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(root.tracks.length)
                   + " · " + root.formatTotal(root.album.totalMs || 0)
             color: Theme.textSecondary
             font.family: Theme.fontFamily
@@ -119,7 +120,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "play"
+                        text: qsTr("play")
                         color: Theme.textOnAccent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontField
@@ -136,19 +137,19 @@ Item {
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 source: Theme.iconSource("playlist_play")
-                toolTip: root.album.isSingle ? "play next" : "play album next"
+                toolTip: root.album.isSingle ? qsTr("play next") : qsTr("play album next")
                 onClicked: Player.playNext(root.tracks)
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 source: Theme.iconSource("playlist_add")
-                toolTip: root.album.isSingle ? "add to queue" : "add album to queue"
+                toolTip: root.album.isSingle ? qsTr("add to queue") : qsTr("add album to queue")
                 onClicked: Player.addToQueue(root.tracks)
             }
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 source: Theme.iconSource("library_add")
-                toolTip: root.album.isSingle ? "add to playlist" : "add album to playlist"
+                toolTip: root.album.isSingle ? qsTr("add to playlist") : qsTr("add album to playlist")
                 onClicked: playlistMenu.openFor(root.tracks)
             }
         }
@@ -212,7 +213,7 @@ Item {
                     onClicked: (mouse) => {
                         list.currentIndex = row.index
                         if (mouse.button === Qt.RightButton)
-                            menu.openFor(root.tracks, row.index, [row.modelData], "play from here")
+                            menu.openFor(root.tracks, row.index, [row.modelData], qsTr("play from here"))
                     }
                     onDoubleClicked: (mouse) => {
                         if (mouse.button === Qt.LeftButton)
@@ -261,7 +262,7 @@ Item {
                     anchors.right: duration.left
                     anchors.rightMargin: Theme.get("AlbumPage.buttons.rightMargin", 32)
                     anchors.verticalCenter: parent.verticalCenter
-                    playLabel: "play from here"
+                    playLabel: qsTr("play from here")
                     // Always visible (dimmed) so they're discoverable without hovering.
                     opacity: row.hovered || row.selected ? 1.0 : Theme.dimOpacity
                     onPlay: Player.playTracks(root.tracks, row.index)

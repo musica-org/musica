@@ -8,7 +8,7 @@ Item {
 
     readonly property url repositoryUrl: "https://github.com/musica-org/musica"
     readonly property string signature:
-        "made with <font color=\"#c93b3b\">&lt;3</font>"
+        qsTr("made with %1").arg("<font color=\"#c93b3b\">&lt;3</font>")
     // At small window sizes the signature moves from the bottom-right corner to
     // the end of the scrolling column, so it never overlaps the GitHub panel.
     readonly property bool signatureInCorner:
@@ -49,13 +49,13 @@ Item {
             width: flick.width
             topPadding: Theme.get("OptionsCredits.column.topPadding", 80)
 
-            Heading { text: "credits" }
-            Line { text: "Fonts: Neutral Sans by Barry Shawn" }
-            Line { text: "Icons: Material Symbols by Google" }
-            Line { text: "Built with: Qt 6, FFmpeg, SQLite" }
-            Line { text: "License: MIT" }
-            Line { text: "Hosting and repository: GitHub" }
-            Line { text: "Version: " + Qt.application.version; color: Theme.textSecondary }
+            Heading { text: qsTr("credits") }
+            Line { text: qsTr("Fonts: %1").arg(qsTr("Neutral Sans by Barry Shawn")) }
+            Line { text: qsTr("Icons: %1").arg(qsTr("Material Symbols by Google")) }
+            Line { text: qsTr("Built with: %1").arg("Qt 6, FFmpeg, SQLite") }
+            Line { text: qsTr("License: %1").arg("MIT") }
+            Line { text: qsTr("Hosting and repository: %1").arg("GitHub") }
+            Line { text: qsTr("Version: %1").arg(Qt.application.version); color: Theme.textSecondary }
 
             // Push "special thanks" towards the bottom when there's room.
             Item {
@@ -65,9 +65,9 @@ Item {
                                   - 4 * Theme.get("OptionsCredits.thanksLineHeight", 28) - Theme.get("OptionsCredits.push.bottomRoom", 40))
             }
 
-            Heading { text: "special thanks" }
+            Heading { text: qsTr("special thanks") }
             Repeater {
-                model: ["Barry Shawn, for Neutral Sans", "the contributors", "github", "and you, of course"]
+                model: [qsTr("Barry Shawn, for Neutral Sans"), qsTr("the contributors"), qsTr("github"), qsTr("and you, of course")]
                 delegate: Line {
                     required property string modelData
                     text: modelData
@@ -111,7 +111,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: "check out the github repository to report bugs, contribute or fork the project!"
+            text: qsTr("check out the github repository to report bugs, contribute or fork the project!")
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
@@ -125,7 +125,7 @@ Item {
             color: repoMouse.containsMouse ? Theme.accentHover : Theme.accent
             Text {
                 anchors.centerIn: parent
-                text: "open repository"
+                text: qsTr("open repository")
                 color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.get("OptionsCredits.openRepository.Text.fontSize", 32)

@@ -14,7 +14,7 @@ Menu {
     property int playIndex: 0
     // What "play next" / "add to queue" add.
     property var queueTracks: []
-    property string playLabel: "play"
+    property string playLabel: qsTr("play")
     /// When set (the playlist page), an entry with this label emits removeRequested().
     property string removeLabel: ""
     signal removeRequested()
@@ -64,13 +64,13 @@ Menu {
     }
     MenuEntry {
         visible: root.hasTracks
-        text: "play next"
+        text: qsTr("play next")
         iconSource: Theme.iconSource("playlist_play")
         onTriggered: Player.playNext(root.queueTracks)
     }
     MenuEntry {
         visible: root.hasTracks
-        text: "add to queue"
+        text: qsTr("add to queue")
         iconSource: Theme.iconSource("playlist_add")
         onTriggered: Player.addToQueue(root.queueTracks)
     }
@@ -90,7 +90,7 @@ Menu {
     }
     MenuEntry {
         visible: root.singleSong
-        text: "show metadata"
+        text: qsTr("show metadata")
         iconSource: Theme.iconSource("info")
         onTriggered: metadata.show(root.queueTracks[0])
     }

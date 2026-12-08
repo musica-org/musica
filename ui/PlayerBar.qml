@@ -165,7 +165,7 @@ Rectangle {
         anchors.verticalCenter: progress.verticalCenter
         size: root.modeSize
         source: Player.shuffle ? Theme.iconSource("shuffle_on") : Theme.iconSource("shuffle")
-        toolTip: Player.shuffle ? "shuffle: on" : "shuffle: off"
+        toolTip: Player.shuffle ? qsTr("shuffle: on") : qsTr("shuffle: off")
         onClicked: Player.shuffle = !Player.shuffle
     }
     IconButton {
@@ -176,9 +176,9 @@ Rectangle {
         source: Player.repeat === Player.RepeatOne ? Theme.iconSource("repeat_one_on")
                 : Player.repeat === Player.RepeatAll ? Theme.iconSource("repeat_on")
                 : Theme.iconSource("repeat")
-        toolTip: Player.repeat === Player.RepeatOne ? "repeat: this song"
-                 : Player.repeat === Player.RepeatAll ? "repeat: the queue"
-                 : "repeat: off"
+        toolTip: Player.repeat === Player.RepeatOne ? qsTr("repeat: this song")
+                 : Player.repeat === Player.RepeatAll ? qsTr("repeat: the queue")
+                 : qsTr("repeat: off")
         onClicked: Player.cycleRepeat()
     }
 
@@ -209,8 +209,8 @@ Rectangle {
                         : Player.volume < 1 / 3 ? Theme.iconSource("volume_mute")
                         : Player.volume < 2 / 3 ? Theme.iconSource("volume_down")
                         : Theme.iconSource("volume_up")
-                toolTip: Player.volume <= 0 ? "unmute"
-                         : "volume " + Math.round(Player.volume * 100) + "%"
+                toolTip: Player.volume <= 0 ? qsTr("unmute")
+                         : qsTr("volume %1%").arg(Math.round(Player.volume * 100))
                 onClicked: Player.toggleMute()
             }
 
@@ -257,7 +257,7 @@ Rectangle {
         IconButton {
             id: queueButton
             source: root.queueOpen ? Theme.iconSource("menu_open") : Theme.iconSource("menu")
-            toolTip: root.queueOpen ? "hide queue" : "show queue"
+            toolTip: root.queueOpen ? qsTr("hide queue") : qsTr("show queue")
             onClicked: root.menuClicked()
         }
         IconButton {

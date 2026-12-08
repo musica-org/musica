@@ -30,7 +30,7 @@ Rectangle {
         id: heading
         x: Theme.get("QueuePanel.heading.x", 24)
         y: Theme.get("QueuePanel.heading.y", 20)
-        text: "queue"
+        text: qsTr("queue")
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontNowPlaying
@@ -62,12 +62,12 @@ Rectangle {
 
         HeadingLink {
             visible: Player.queue.length > 0
-            text: "save"
+            text: qsTr("save")
             onClicked: root.saveRequested()
         }
         HeadingLink {
             visible: Player.currentIndex >= 0 && Player.currentIndex + 1 < Player.queue.length
-            text: "clear"
+            text: qsTr("clear")
             onClicked: Player.clearUpcoming()
         }
     }
@@ -79,7 +79,7 @@ Rectangle {
         visible: Player.queue.length === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: "nothing queued.\nright-click a song, or use its buttons, to add it here."
+        text: qsTr("nothing queued.\nright-click a song, or use its buttons, to add it here.")
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontBody
@@ -179,7 +179,7 @@ Rectangle {
                 anchors.rightMargin: Theme.get("QueuePanel.remove.rightMargin", 8)
                 anchors.verticalCenter: parent.verticalCenter
                 size: Theme.get("QueuePanel.remove.size", 20)
-                toolTip: "remove from queue"
+                toolTip: qsTr("remove from queue")
                 source: Theme.iconSource("close")
                 opacity: rowMouse.containsMouse || hovered ? 1 : 0
                 onClicked: Player.removeAt(row.index)

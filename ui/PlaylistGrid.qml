@@ -18,7 +18,7 @@ Item {
     TrackMenu {
         id: menu
         property string path
-        deleteLabel: "delete playlist"
+        deleteLabel: qsTr("delete playlist")
         metadataEntry: false
         onDeleteRequested: deletePopup.ask(path)
     }
@@ -79,7 +79,7 @@ Item {
                 anchors.topMargin: Theme.get("Grid.captionGap", 8)
                 width: Theme.coverSize
                 horizontalAlignment: Text.AlignHCenter
-                text: cell.isNew ? "new playlist" : cell.modelData.name
+                text: cell.isNew ? qsTr("new playlist") : cell.modelData.name
                 color: cell.isNew ? Theme.textSecondary : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
@@ -102,7 +102,7 @@ Item {
                     } else if (mouse.button === Qt.RightButton) {
                         const tracks = (Playlists.details(cell.modelData.path).tracks || []).filter(t => !t.missing)
                         menu.path = cell.modelData.path
-                        menu.openFor(tracks, 0, tracks, "play")
+                        menu.openFor(tracks, 0, tracks, qsTr("play"))
                     } else {
                         root.playlistActivated(cell.modelData.path)
                     }
