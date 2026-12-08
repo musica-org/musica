@@ -4,6 +4,11 @@ A new install opens on a short setup instead of the library (Figma: "First
 boot", Desktop - 22/23/26/27/28). It asks the things worth asking up front.
 
 ## The screens
+0. **Language** (not in the Figma): the language dropdown from
+   Options › general, centred, and *ok*. The system's language is
+   preselected when there is a translation for it; picking another switches
+   the screen at once. Left out while the app has no translations
+   (`docs/translations.md`).
 1. **Welcome**: "welcome to MUSICA." with *ok* (start the setup) and
    *no thanks* (straight to the library, with the defaults).
 2. **step 1/5, albums**: *add albums* picks the albums folder (the same as
@@ -42,6 +47,7 @@ Without a choice it still follows the albums folder.
 
 ## Code
 - `ui/SetupPage.qml`: the screens; reports `finished(openHotkeys)`.
+- `ui/LanguageDropdown.qml`: the language choice, shared with Options.
 - `ui/Main.qml`: the `setup` page, the `setupDone` setting.
 - `ui/TitleBar.qml`: `stepLabel` and `showLogo`.
 - `library/Library.*`: `setPlaylistsFolder`.

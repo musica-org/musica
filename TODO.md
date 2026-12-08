@@ -75,9 +75,13 @@
       background after a scan; stored in the library, files untouched)
 
 ### Translations
-- [ ] Add a language without touching the code: every UI string through
-      `qsTr()` (none are today), one Qt Linguist `.ts` file per language,
-      compiled into the app, and a language choice in Options › general
+- [x] Translation engine: one Qt Linguist `.ts` file per language
+      (`i18n/musica_<code>.ts`), compiled into the app, and a language choice
+      in Options › general that switches at once (`docs/translations.md`)
+- [x] Every UI string through `qsTr()` / `tr()`
+- [x] Language choice as the first screen of the setup (when there are
+      translations)
+- [ ] A first language
 
 ### Packaging (later)
 - [ ] Linux: AppImage

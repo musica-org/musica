@@ -1,0 +1,59 @@
+# Translations
+
+Musica's UI is written in English (lowercase, as in the Figma). Every other
+language is a Qt Linguist file, `i18n/musica_<code>.ts`, built into the app.
+Adding a language needs no change to the code.
+
+## How it works
+- UI strings go through `qsTr("…")` in QML (`tr("…")` in C++).
+- At build time each `i18n/musica_<code>.ts` is compiled to a `.qm` and
+  bundled under `:/i18n` (`CMakeLists.txt`). With no `.ts` files the app is
+  English only, and Qt Linguist isn't needed to build it.
+- At startup `main.cpp` loads the translation for `ui/language` in
+  `settings.ini`, or, when that's empty, for the system's language.
+- Options › general › language lists English and every bundled language, by
+  its own name (`ui/LanguageDropdown.qml`). Choosing one saves it and switches
+  the whole UI at once, no restart.
+- The first-run setup starts with the same choice, a dropdown and "ok",
+  when the app has at least one translation (`docs/steps/12-first-run.md`).
+- Names that C++ hands to QML and also keeps as keys (hotkey actions,
+  equalizer presets, "system default") are marked with `QT_TRANSLATE_NOOP`
+  and shown through `qsTranslate("Hotkeys" or "Player", …)`, so the saved
+  value stays English.
+- Not translated: the app's name, and what comes from the user's files and
+  the system (tags, playlist and theme names, folder paths, the output
+  devices' names, "Unknown artist" on albums without one, which is stored in
+  the library).
+
+`<code>` is a language code as Qt names locales: `it`, `de`, `pt_BR`. A
+regional file is picked before the plain language (`pt_BR` before `pt`).
+
+## Adding a language
+1. Create the file with every string in it (`lupdate` comes with Qt's tools,
+   `qt6-tools` on Arch):
+   ```sh
+   lupdate ui app audio library platform -ts i18n/musica_it.ts
+   ```
+2. Translate it in Qt Linguist (`linguist i18n/musica_it.ts`) or any editor
+   that reads `.ts` files.
+3. Reconfigure and build: `cmake -B build && cmake --build build`. The new
+   language shows in Options › general.
+
+## Updating after string changes
+Once there is at least one `.ts` file, the build has a target that refreshes
+all of them from the sources (new strings are added unfinished, removed ones
+dropped):
+```sh
+cmake --build build --target update_translations
+```
+
+## Writing translatable strings
+- Keep the whole sentence in one string, with `%1` for values:
+  `qsTr("added %1 to “%2”").arg(what).arg(name)`, not pieces joined with `+`.
+- Counts: one string for one and one for more,
+  `n === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(n)`. Qt's `%n` plurals
+  would need an English `.ts` file for the English forms, so the app keeps
+  to two forms; languages with more (Polish, Russian) use the one that fits
+  best.
+- Names of things the user made (playlists, albums, tags) are never
+  translated.

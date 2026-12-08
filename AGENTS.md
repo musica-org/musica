@@ -84,6 +84,8 @@ note in `TODO.md`. Remove this section when told.
   any other number of the layout is `Theme.get("File.object.property", n)`
   (`Theme.duration(...)` for animation lengths). Afterwards run
   `python3 docs/gen-theme-details.py` to update `docs/theme-details.md`.
+- New UI text goes through `qsTr()` in QML (`tr()` in C++), as whole
+  sentences with `%1` for values; see `docs/translations.md`.
 - UI font: Neutral Sans, bundled in `ui/assets/fonts/` (SIL OFL 1.1) and loaded at startup.
 - Record every bundled third-party asset (fonts, icons) in `CREDITS.md`.
 - App icon: `ui/assets/images/musica.svg` is the source; `platform/windows/musica.ico` and
