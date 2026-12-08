@@ -12,6 +12,8 @@
 #include "app/Paths.h"
 #include "app/Plugins.h"
 #include "audio/Player.h"
+#include "library/Library.h"
+#include "library/Playlists.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -605,6 +607,211 @@ int playerSetVolume(lua_State *L)
     return 0;
 }
 
+constexpr lua_Integer kMaxPaths = 10000; // songs in one call
+
+// Library songs at `index` (an array of paths), as queue entries for Player.
+QVariantList queueEntries(lua_State *L, int index)
+{
+    luaL_checktype(L, index, LUA_TTABLE);
+    const lua_Integer count = luaL_len(L, index);
+    if (count > kMaxPaths)
+        luaL_error(L, "at most %d songs at once", int(kMaxPaths));
+    QVariantList entries;
+    const Library &library = *pluginOf(L).host->library();
+    for (lua_Integer i = 1; i <= count; ++i) {
+        lua_geti(L, index, i);
+        if (lua_type(L, -1) != LUA_TSTRING)
+            luaL_error(L, "song %d: expected a path (a string)", int(i));
+        const QVariantMap t = library.track(QString::fromUtf8(lua_tostring(L, -1)));
+        lua_pop(L, 1);
+        if (t.isEmpty())
+            continue; // not in the library
+        const QString cover = t.value(QStringLiteral("cover")).toString();
+        entries.append(QVariantMap{{QStringLiteral("path"), t.value(QStringLiteral("path"))},
+                                   {QStringLiteral("title"), t.value(QStringLiteral("title"))},
+                                   {QStringLiteral("artist"), t.value(QStringLiteral("artist"))},
+                                   {QStringLiteral("album"), t.value(QStringLiteral("album"))},
+                                   {QStringLiteral("durationMs"), t.value(QStringLiteral("duration"))},
+                                   {QStringLiteral("trackNo"), t.value(QStringLiteral("trackNo"))},
+                                   {QStringLiteral("cover"), cover.isEmpty() ? QUrl() : QUrl(cover)}});
+    }
+    return entries;
+}
+
+// enqueue(paths [, { next = true }]): adds library songs to the queue, at the
+// end or after the current song. Returns how many were added.
+int playerEnqueue(lua_State *L)
+{
+    bool next = false;
+    if (!lua_isnoneornil(L, 2)) {
+        luaL_checktype(L, 2, LUA_TTABLE);
+        lua_getfield(L, 2, "next");
+        next = lua_toboolean(L, -1);
+        lua_pop(L, 1);
+    }
+    const QVariantList entries = queueEntries(L, 1);
+    if (next)
+        player(L).playNext(entries);
+    else
+        player(L).addToQueue(entries);
+    lua_pushinteger(L, entries.size());
+    return 1;
+}
+
+// --- musica.library ---------------------------------------------------------------
+
+void requirePermission(lua_State *L, const char *permission);
+
+int libraryAlbums(lua_State *L)
+{
+    pushVariant(L, pluginOf(L).host->library()->albumList());
+    return 1;
+}
+
+// album(key): the album and its songs, or nil.
+int libraryAlbum(lua_State *L)
+{
+    const QVariantMap a = pluginOf(L).host->library()->albumDetails(QString::fromUtf8(luaL_checkstring(L, 1)));
+    if (a.isEmpty()) {
+        lua_pushnil(L);
+        return 1;
+    }
+    QVariantList tracks;
+    for (const QVariant &v : a.value(QStringLiteral("tracks")).toList()) {
+        const QVariantMap t = v.toMap();
+        tracks.append(QVariantMap{{QStringLiteral("path"), t.value(QStringLiteral("path"))},
+                                  {QStringLiteral("title"), t.value(QStringLiteral("title"))},
+                                  {QStringLiteral("artist"), t.value(QStringLiteral("artist"))},
+                                  {QStringLiteral("album"), t.value(QStringLiteral("album"))},
+                                  {QStringLiteral("duration"), t.value(QStringLiteral("durationMs"))},
+                                  {QStringLiteral("trackNo"), t.value(QStringLiteral("trackNo")).toInt()}});
+    }
+    pushVariant(L, QVariantMap{{QStringLiteral("key"), a.value(QStringLiteral("key"))},
+                               {QStringLiteral("title"), a.value(QStringLiteral("title"))},
+                               {QStringLiteral("artist"), a.value(QStringLiteral("artist"))},
+                               {QStringLiteral("cover"), a.value(QStringLiteral("cover")).toUrl().toString()},
+                               {QStringLiteral("single"), a.value(QStringLiteral("isSingle"))},
+                               {QStringLiteral("duration"), a.value(QStringLiteral("totalMs"))},
+                               {QStringLiteral("tracks"), tracks}});
+    return 1;
+}
+
+int libraryTrack(lua_State *L)
+{
+    const QVariantMap t = pluginOf(L).host->library()->track(QString::fromUtf8(luaL_checkstring(L, 1)));
+    if (t.isEmpty())
+        lua_pushnil(L);
+    else
+        pushVariant(L, t);
+    return 1;
+}
+
+// Expected failures (no such song or album) return nil and a message.
+int changeResult(lua_State *L, const QString &error)
+{
+    if (error.isEmpty()) {
+        lua_pushboolean(L, 1);
+        return 1;
+    }
+    lua_pushnil(L);
+    lua_pushstring(L, error.toUtf8().constData());
+    return 2;
+}
+
+// setTags(path, { title, artist, album, albumArtist }); nil = the file's tags.
+int librarySetTags(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "library");
+    const QString path = QString::fromUtf8(luaL_checkstring(L, 1));
+    QVariantMap tags;
+    if (!lua_isnoneornil(L, 2)) {
+        luaL_checktype(L, 2, LUA_TTABLE);
+        static const char *const kTags[] = {"title", "artist", "album", "albumArtist"};
+        lua_pushnil(L);
+        while (lua_next(L, 2)) {
+            if (lua_type(L, -2) != LUA_TSTRING
+                || std::none_of(std::begin(kTags), std::end(kTags),
+                                [L](const char *t) { return std::strcmp(t, lua_tostring(L, -2)) == 0; }))
+                luaL_error(L, "setTags: unknown tag (use title, artist, album, albumArtist)");
+            if (lua_type(L, -1) != LUA_TSTRING)
+                luaL_error(L, "setTags: \"%s\" must be a string", lua_tostring(L, -2));
+            const QString value = QString::fromUtf8(lua_tostring(L, -1)).trimmed();
+            const QString key = QString::fromUtf8(lua_tostring(L, -2));
+            if (value.size() > 1000)
+                luaL_error(L, "setTags: \"%s\" is too long", lua_tostring(L, -2));
+            if (value.isEmpty() && key != QLatin1String("album"))
+                luaL_error(L, "setTags: \"%s\" can't be empty", lua_tostring(L, -2));
+            tags.insert(key, value);
+            lua_pop(L, 1);
+        }
+        if (tags.isEmpty())
+            luaL_error(L, "setTags: no tags given (nil goes back to the file's tags)");
+    }
+    return changeResult(L, p.host->library()->setTags(p.id, path, tags));
+}
+
+constexpr size_t kMaxCover = 16 * 1024 * 1024;
+
+// setCover(albumKey, imageBytes); nil = the album's own cover.
+int librarySetCover(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "library");
+    const QString key = QString::fromUtf8(luaL_checkstring(L, 1));
+    QByteArray image;
+    if (!lua_isnoneornil(L, 2)) {
+        size_t size = 0;
+        const char *bytes = luaL_checklstring(L, 2, &size);
+        if (size == 0)
+            luaL_error(L, "setCover: the image is empty (nil goes back to the album's own cover)");
+        if (size > kMaxCover)
+            luaL_error(L, "setCover: images can be 16 MB at most");
+        image = QByteArray(bytes, qsizetype(size));
+    }
+    return changeResult(L, p.host->library()->setCover(p.id, key, image));
+}
+
+// playlist(name, paths): creates the plugin's playlist, or replaces its songs.
+int libraryPlaylist(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "library");
+    const QString name = QString::fromUtf8(luaL_checkstring(L, 1));
+    luaL_checktype(L, 2, LUA_TTABLE);
+    const lua_Integer count = luaL_len(L, 2);
+    if (count > kMaxPaths)
+        luaL_error(L, "at most %d songs in a playlist", int(kMaxPaths));
+    QStringList paths;
+    const Library &library = *p.host->library();
+    for (lua_Integer i = 1; i <= count; ++i) {
+        lua_geti(L, 2, i);
+        if (lua_type(L, -1) != LUA_TSTRING)
+            luaL_error(L, "song %d: expected a path (a string)", int(i));
+        const QString path = QString::fromUtf8(lua_tostring(L, -1));
+        lua_pop(L, 1);
+        if (!library.track(path).isEmpty()) // library songs only
+            paths.append(path);
+    }
+    return changeResult(L, p.host->playlists()->writeForPlugin(p.id, name, paths));
+}
+
+int libraryRemovePlaylist(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "library");
+    return changeResult(L, p.host->playlists()->removeForPlugin(p.id, QString::fromUtf8(luaL_checkstring(L, 1))));
+}
+
+// reset(): drops every tag and cover change the plugin made.
+int libraryReset(lua_State *L)
+{
+    Plugin &p = pluginOf(L);
+    requirePermission(L, "library");
+    p.host->library()->dropChanges(p.id);
+    return 0;
+}
+
 // --- musica.json --------------------------------------------------------------------
 
 int jsonEncode(lua_State *L)
@@ -1121,9 +1328,19 @@ int openState(lua_State *L)
         {"current", playerCurrent}, {"state", playerState}, {"position", playerPosition},
         {"play", playerPlay}, {"pause", playerPause}, {"toggle", playerToggle},
         {"next", playerNext}, {"previous", playerPrevious}, {"seek", playerSeek},
-        {"volume", playerVolume}, {"setVolume", playerSetVolume}, {nullptr, nullptr}};
+        {"volume", playerVolume}, {"setVolume", playerSetVolume}, {"enqueue", playerEnqueue},
+        {nullptr, nullptr}};
     luaL_setfuncs(L, playerFunctions, 0);
     lua_setfield(L, -2, "player");
+
+    lua_newtable(L);
+    static const luaL_Reg library[] = {
+        {"albums", libraryAlbums}, {"album", libraryAlbum}, {"track", libraryTrack},
+        {"setTags", librarySetTags}, {"setCover", librarySetCover}, {"reset", libraryReset},
+        {"playlist", libraryPlaylist}, {"removePlaylist", libraryRemovePlaylist},
+        {nullptr, nullptr}};
+    luaL_setfuncs(L, library, 0);
+    lua_setfield(L, -2, "library");
 
     lua_newtable(L);
     static const luaL_Reg json[] = {{"encode", jsonEncode}, {"decode", jsonDecode}, {nullptr, nullptr}};

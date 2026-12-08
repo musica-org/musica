@@ -81,8 +81,8 @@ bool copyFolder(const QString &from, const QString &to)
 
 } // namespace
 
-Plugins::Plugins(Player *player, Library *library, QObject *parent)
-    : QObject(parent), m_player(player), m_library(library)
+Plugins::Plugins(Player *player, Library *library, Playlists *playlists, QObject *parent)
+    : QObject(parent), m_player(player), m_library(library), m_playlists(playlists)
 {
     QDir().mkpath(folder()); // so it can be watched
     m_enabled = Settings().value(kEnabledKey).toStringList();
@@ -503,6 +503,8 @@ void Plugins::remove(const QString &id)
     saveEnabled();
     if (!QFile::moveToTrash(p->dir))
         emit failed(tr("couldn't move “%1” to the trash").arg(name));
+    else
+        m_library->dropChanges(id); // its tags and covers go with it
     scan();
 }
 

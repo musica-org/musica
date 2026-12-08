@@ -16,6 +16,7 @@
 
 struct lua_State;
 class Library;
+class Playlists;
 class Player;
 class QNetworkAccessManager;
 
@@ -61,7 +62,7 @@ public:
     /// The plugin API version this Musica offers (`api` in plugin.json).
     static constexpr int kApiVersion = 1;
 
-    Plugins(Player *player, Library *library, QObject *parent = nullptr);
+    Plugins(Player *player, Library *library, Playlists *playlists, QObject *parent = nullptr);
     ~Plugins() override;
 
     /// Starts the plugins that are on. Call once the UI is up, so a plugin
@@ -94,6 +95,8 @@ public:
     Q_INVOKABLE void openFolder();
 
     Player *player() const { return m_player; }
+    Library *library() const { return m_library; }
+    Playlists *playlists() const { return m_playlists; }
     QNetworkAccessManager *network();
     /// The current song as plugins see it: `{ path, title, artist, album,
     /// duration, cover }` (duration in ms, 0 when unknown); invalid when
@@ -185,6 +188,7 @@ private:
 
     Player *m_player;
     Library *m_library;
+    Playlists *m_playlists;
     QNetworkAccessManager *m_network = nullptr; ///< made on first use
     QTimer m_position;     ///< the "position" event, once a second while playing
     QString m_lastTrack;   ///< what the last "track" event was about

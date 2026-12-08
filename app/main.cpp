@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
     // Lua plugins (docs/plugins.md); started once the UI is up.
-    Plugins plugins(&player, &library);
+    Plugins plugins(&player, &library, &playlists);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
 
     QQmlApplicationEngine engine;
