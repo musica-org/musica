@@ -4,7 +4,7 @@ import Musica.Core
 // Options > themes. No Figma design: it follows options > files (36px section
 // headings at x=36). One card per theme with a thumbnail drawn in its colours;
 // click to switch. The user's themes live in Themes.folder (docs/themes.md).
-// "get new themes…" opens the catalog's page (CatalogPage).
+// "get new themes" opens the catalog's page (CatalogPage).
 Flickable {
     id: root
 
@@ -154,7 +154,7 @@ Flickable {
             spacing: Theme.get("OptionsThemes.buttonSpacing", 16)
             PillButton { text: qsTr("open themes folder"); onClicked: Themes.openFolder() }
             PillButton { text: qsTr("reload"); onClicked: Themes.reload() }
-            PillButton { text: qsTr("get new themes…"); onClicked: root.browse() }
+            PillButton { text: qsTr("get new themes"); onClicked: root.browse() }
         }
     }
 }
