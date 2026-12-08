@@ -1,0 +1,9 @@
+{
+  "id": "lyrics",
+  "name": "Lyrics",
+  "version": "1.0.0",
+  "author": "Musica",
+  "description": "The playing song's lyrics in a panel, from LRCLIB (lrclib.net), following the song when they are synced.",
+  "api": 1,
+  "permissions": ["network"]
+}

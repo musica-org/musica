@@ -154,6 +154,9 @@ qt_add_qml_module(musica
         ui/assets/images/github.png
         ui/assets/images/musica.svg
         ui/assets/images/musica-tray.svg
+        # Built-in plugins (Plugins: :/qt/qml/Musica/plugins/<id>)
+        plugins/lyrics/plugin.json
+        plugins/lyrics/main.lua
 )
 
 # Translations: one Qt Linguist file per language, i18n/musica_<code>.ts
