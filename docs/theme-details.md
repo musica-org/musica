@@ -9,7 +9,7 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-431 keys.
+433 keys.
 
 ## Field
 
@@ -449,20 +449,22 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionsThemes.bottomRoom` | 40 | `OptionsThemes.qml:11` `contentHeight: column.height + 40` |
-| `OptionsThemes.button.height` | 40 | `OptionsThemes.qml:35` `height: 40` |
-| `OptionsThemes.button.padding` | 48 | `OptionsThemes.qml:34` `width: label.implicitWidth + 48` |
-| `OptionsThemes.buttonSpacing` | 16 | `OptionsThemes.qml:196` `spacing: 16` |
-| `OptionsThemes.card.nameGap` | 12 | `OptionsThemes.qml:126` `y: thumb.height + 12` |
-| `OptionsThemes.card.textRoom` | 90 | `OptionsThemes.qml:62` `height: thumb.height + 90` |
-| `OptionsThemes.card.width` | 256 | `OptionsThemes.qml:61` `width: 256` |
-| `OptionsThemes.cardSpacing` | 32 | `OptionsThemes.qml:168` `spacing: 32`<br>`OptionsThemes.qml:180` `spacing: 32` |
-| `OptionsThemes.selection.gap` | 6 | `OptionsThemes.qml:66` `anchors.margins: -6`<br>`OptionsThemes.qml:67` `radius: thumb.radius + 6` |
-| `OptionsThemes.selection.width` | 3 | `OptionsThemes.qml:69` `border.width: 3` |
-| `OptionsThemes.spacing` | 24 | `OptionsThemes.qml:161` `spacing: 24` |
-| `OptionsThemes.thumbnail.height` | 160 | `OptionsThemes.qml:77` `height: 160` |
-| `OptionsThemes.thumbnail.radius` | 6 | `OptionsThemes.qml:78` `radius: 6` |
-| `OptionsThemes.topPadding` | 20 | `OptionsThemes.qml:160` `topPadding: 20` |
+| `OptionsThemes.bottomRoom` | 40 | `OptionsThemes.qml:13` `contentHeight: column.height + 40` |
+| `OptionsThemes.button.height` | 40 | `OptionsThemes.qml:37` `height: 40` |
+| `OptionsThemes.button.padding` | 48 | `OptionsThemes.qml:36` `width: label.implicitWidth + 48` |
+| `OptionsThemes.buttonSpacing` | 16 | `OptionsThemes.qml:310` `spacing: 16` |
+| `OptionsThemes.card.nameGap` | 12 | `OptionsThemes.qml:136` `y: thumb.height + 12`<br>`OptionsThemes.qml:208` `y: picture.height + 12` |
+| `OptionsThemes.card.textRoom` | 90 | `OptionsThemes.qml:116` `height: thumb.height + 90` |
+| `OptionsThemes.card.width` | 256 | `OptionsThemes.qml:115` `width: 256`<br>`OptionsThemes.qml:174` `width: 256` |
+| `OptionsThemes.cardSpacing` | 32 | `OptionsThemes.qml:283` `spacing: 32`<br>`OptionsThemes.qml:295` `spacing: 32`<br>`OptionsThemes.qml:336` `spacing: 32` |
+| `OptionsThemes.catalog.buttonSpacing` | 12 | `OptionsThemes.qml:242` `spacing: 12` |
+| `OptionsThemes.catalog.textRoom` | 72 | `OptionsThemes.qml:175` `height: picture.height + info.height + 72` |
+| `OptionsThemes.selection.gap` | 6 | `OptionsThemes.qml:120` `anchors.margins: -6`<br>`OptionsThemes.qml:121` `radius: thumb.radius + 6` |
+| `OptionsThemes.selection.width` | 3 | `OptionsThemes.qml:123` `border.width: 3` |
+| `OptionsThemes.spacing` | 24 | `OptionsThemes.qml:276` `spacing: 24` |
+| `OptionsThemes.thumbnail.height` | 160 | `OptionsThemes.qml:61` `height: 160`<br>`OptionsThemes.qml:180` `height: 160` |
+| `OptionsThemes.thumbnail.radius` | 6 | `OptionsThemes.qml:62` `radius: 6`<br>`OptionsThemes.qml:181` `radius: 6` |
+| `OptionsThemes.topPadding` | 20 | `OptionsThemes.qml:275` `topPadding: 20` |
 
 ## PlayerBar
 
