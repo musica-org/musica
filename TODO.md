@@ -57,6 +57,10 @@
 - [ ] Media keys on macOS, once there is a macOS build
 - [x] Watching folders, and F5 to refresh the library
       (`docs/steps/11-watching-folders.md`)
+- [x] Watcher: look for new album entries every 5 seconds, only while the
+      app isn't hidden in the tray (minimized, maximized, background or
+      foreground); one scan catches up when the window comes back
+      (`docs/steps/11-watching-folders.md`)
 - [x] System tray: icon with the current song, previous / play / next,
       show or hide, quit; "close to tray" in Options › general, off by default
       (`docs/steps/09-tray.md`)

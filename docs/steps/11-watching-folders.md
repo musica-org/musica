@@ -9,9 +9,18 @@ watched while Musica runs, so songs show up without restarting.
   for anything the watcher misses (see below). It shows a short "refreshing
   the library" toast. The usual scanning indicator shows while it runs.
 
-Changes come in bursts (copying an album writes many files), so the rescan
-waits until the folders have been quiet for 2 seconds. A change during a scan
-queues another scan after it, as before.
+Changes come in bursts (copying an album writes many files), so they aren't
+scanned one by one: the first change starts a 5-second wait, and the rescan
+at the end of it covers everything seen meanwhile. Later changes don't push
+the wait back, so a long copy shows up every 5 seconds as it goes instead of
+only at the end. A change during a scan queues another scan after it, as
+before.
+
+This runs while the window is shown, minimized, maximized, in the background
+or in front. While it is hidden in the tray, changes are only noted; when the
+window comes back, one rescan catches up with them (none if nothing changed).
+QML tells `Library` through its `watching` property, bound to the window's
+`visible`.
 
 The rescan is the normal incremental scan: only new and changed files (by
 modification time) have their tags read again, and gone files are dropped.
