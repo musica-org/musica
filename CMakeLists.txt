@@ -111,6 +111,8 @@ qt_add_qml_module(musica
         ui/LanguageDropdown.qml
         ui/PluginUi.qml
         ui/PluginPanel.qml
+        ui/ThemeThumbnail.qml
+        ui/CatalogPage.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg

@@ -9,13 +9,13 @@ Generated from the QML, where each is a `Theme.get("key", default)` (or
 Keys named after a type (`Rectangle.height`) belong to an object without
 an id; the "Where" column shows which.
 
-433 keys.
+462 keys.
 
 ## Field
 
 | Key | Default | Where |
 |---|---|---|
-| `Field.height` | 41 | `Dropdown.qml:9` `implicitHeight: 41`<br>`NamePopup.qml:75` `height: 41`<br>`OptionRow.qml:13` `height: 41` … |
+| `Field.height` | 41 | `CatalogPage.qml:178` `height: 41`<br>`Dropdown.qml:9` `implicitHeight: 41`<br>`NamePopup.qml:75` `height: 41` … |
 
 ## Grid
 
@@ -30,9 +30,9 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `Header.backButtonSize` | 75 | `AlbumPage.qml:47` `size: 75`<br>`OptionsPage.qml:19` `size: 75`<br>`PlaylistPage.qml:92` `size: 75` |
-| `Header.backButtonY` | 14 | `AlbumPage.qml:46` `y: 14`<br>`OptionsPage.qml:18` `y: 14`<br>`PlaylistPage.qml:91` `y: 14` |
-| `Header.headingHeight` | 102 | `Main.qml:195` `height: 102`<br>`OptionsPage.qml:26` `height: 102` |
+| `Header.backButtonSize` | 75 | `AlbumPage.qml:47` `size: 75`<br>`CatalogPage.qml:151` `size: 75`<br>`OptionsPage.qml:20` `size: 75` … |
+| `Header.backButtonY` | 14 | `AlbumPage.qml:46` `y: 14`<br>`CatalogPage.qml:150` `y: 14`<br>`OptionsPage.qml:19` `y: 14` … |
+| `Header.headingHeight` | 102 | `CatalogPage.qml:158` `height: 102`<br>`Main.qml:195` `height: 102`<br>`OptionsPage.qml:27` `height: 102` |
 
 ## Library
 
@@ -67,8 +67,8 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionRow.firstY` | 125 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:93` `y: 125 - height / 2`<br>`OptionsPage.qml:98` `y: (125 + 1 * 87) - height / 2` … |
-| `OptionRow.pitch` | 87 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:98` `y: (125 + 1 * 87) - height / 2`<br>`OptionsPage.qml:107` `y: (125 + 2 * 87) - height / 2` |
+| `OptionRow.firstY` | 125 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:94` `y: 125 - height / 2`<br>`OptionsPage.qml:99` `y: (125 + 1 * 87) - height / 2` … |
+| `OptionRow.pitch` | 87 | `OptionsAudio.qml:19` `function rowY(n) { return 125 + n * 87 }`<br>`OptionsPage.qml:99` `y: (125 + 1 * 87) - height / 2`<br>`OptionsPage.qml:108` `y: (125 + 2 * 87) - height / 2` |
 | `OptionRow.slot.width` | 337 | `Dropdown.qml:8` `implicitWidth: 337`<br>`OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:198` `width: 551 + 337 - x` … |
 | `OptionRow.slot.x` | 551 | `OptionRow.qml:24` `Item { id: slot; x: 551; width: 337; height: parent.height }`<br>`OptionsAudio.qml:69` `x: 238 - 551`<br>`OptionsAudio.qml:175` `x: 238 - 551` … |
 
@@ -122,6 +122,42 @@ an id; the "Where" column shows which.
 |---|---|---|
 | `AlbumPage.buttons.rightMargin` | 32 | `AlbumPage.qml:263` `anchors.rightMargin: 32` |
 | `AlbumPage.row.textLeftMargin` | 80 | `AlbumPage.qml:237` `anchors.leftMargin: 80` |
+
+## CatalogPage
+
+| Key | Default | Where |
+|---|---|---|
+| `CatalogPage.badge.height` | 26 | `CatalogPage.qml:134` `height: 26` |
+| `CatalogPage.badge.margin` | 10 | `CatalogPage.qml:282` `x: tilePicture.width - width - 10`<br>`CatalogPage.qml:283` `y: 10`<br>`CatalogPage.qml:354` `x: bigPicture.width - width - 10` … |
+| `CatalogPage.badge.padding` | 20 | `CatalogPage.qml:133` `width: badgeText.implicitWidth + 20` |
+| `CatalogPage.button.height` | 40 | `CatalogPage.qml:77` `height: 40` |
+| `CatalogPage.button.padding` | 48 | `CatalogPage.qml:76` `width: label.implicitWidth + 48` |
+| `CatalogPage.details.bottomRoom` | 36 | `CatalogPage.qml:340` `contentHeight: Math.max(bigPicture.height, info.height) + 36` |
+| `CatalogPage.details.buttonGap` | 8 | `CatalogPage.qml:413` `Item { width: 1; height: 8 }` |
+| `CatalogPage.details.buttonSpacing` | 12 | `CatalogPage.qml:416` `spacing: 12` |
+| `CatalogPage.details.columnSpacing` | 16 | `CatalogPage.qml:393` `columnSpacing: 16` |
+| `CatalogPage.details.gap` | 36 | `CatalogPage.qml:343` `readonly property real gap: 36` |
+| `CatalogPage.details.rowSpacing` | 6 | `CatalogPage.qml:394` `rowSpacing: 6` |
+| `CatalogPage.details.spacing` | 14 | `CatalogPage.qml:364` `spacing: 14` |
+| `CatalogPage.details.wideWidth` | 760 | `CatalogPage.qml:342` `readonly property bool wide: width >= 760` |
+| `CatalogPage.details.y` | 117 | `CatalogPage.qml:334` `y: 117` |
+| `CatalogPage.filter.width` | 220 | `CatalogPage.qml:198` `width: 220` |
+| `CatalogPage.grid.bottomMargin` | 36 | `CatalogPage.qml:245` `bottomMargin: 36` |
+| `CatalogPage.grid.gap` | 28 | `CatalogPage.qml:247` `readonly property real gap: 28` |
+| `CatalogPage.grid.topMargin` | 28 | `CatalogPage.qml:239` `y: toolbar.y + toolbar.height + 28` |
+| `CatalogPage.message.spacing` | 20 | `CatalogPage.qml:210` `spacing: 20` |
+| `CatalogPage.picture.radius` | 8 | `CatalogPage.qml:104` `radius: 8` |
+| `CatalogPage.search.leftPadding` | 20 | `CatalogPage.qml:179` `leftPadding: 20` |
+| `CatalogPage.search.rightPadding` | 20 | `CatalogPage.qml:180` `rightPadding: 20` |
+| `CatalogPage.search.width` | 400 | `CatalogPage.qml:176` `width: Math.min(400,` |
+| `CatalogPage.tile.buttonGap` | 14 | `CatalogPage.qml:321` `y: tileText.y + tileText.height + 14` |
+| `CatalogPage.tile.highlightMargin` | 8 | `CatalogPage.qml:261` `anchors.margins: -8` |
+| `CatalogPage.tile.hoverOpacity` | 0.06 | `CatalogPage.qml:264` `opacity: tileMouse.containsMouse ? 0.06 : 0` |
+| `CatalogPage.tile.minWidth` | 260 | `CatalogPage.qml:248` `readonly property int columns: Math.max(1, Math.floor((width + gap) / ` |
+| `CatalogPage.tile.nameGap` | 12 | `CatalogPage.qml:289` `y: tilePicture.height + 12` |
+| `CatalogPage.tile.textRoom` | 200 | `CatalogPage.qml:250` `cellHeight: Math.round((cellWidth - gap) * 10 / 16) + 200` |
+| `CatalogPage.toolbar.spacing` | 16 | `CatalogPage.qml:171` `spacing: 16` |
+| `CatalogPage.toolbar.y` | 101 | `CatalogPage.qml:170` `y: 101` |
 
 ## ConfirmPopup
 
@@ -205,15 +241,15 @@ an id; the "Where" column shows which.
 | `Main.newPlaylist.size` | 39 | `Main.qml:223` `size: 39` |
 | `Main.newPlaylist.y` | 30 | `Main.qml:224` `y: 30` |
 | `Main.playlistPage.rightInset` | 12 | `Main.qml:339` `rightInset: window.sidePanel ? window.sidePanel.width - 12 : 0` |
-| `Main.queuePanel.y` | 101 | `Main.qml:399` `y: divider.y + divider.height + 101` |
-| `Main.toast.bottomMargin` | 16 | `Main.qml:449` `anchors.bottomMargin: 16` |
-| `Main.toast.duration` | 180 ms | `Main.qml:464` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
-| `Main.toast.height` | 40 | `Main.qml:451` `height: 40` |
-| `Main.toast.width` | 48 | `Main.qml:450` `width: toastText.implicitWidth + 48` |
+| `Main.queuePanel.y` | 101 | `Main.qml:410` `y: divider.y + divider.height + 101` |
+| `Main.toast.bottomMargin` | 16 | `Main.qml:460` `anchors.bottomMargin: 16` |
+| `Main.toast.duration` | 180 ms | `Main.qml:475` `Behavior on opacity { NumberAnimation { duration: 180 } }` |
+| `Main.toast.height` | 40 | `Main.qml:462` `height: 40` |
+| `Main.toast.width` | 48 | `Main.qml:461` `width: toastText.implicitWidth + 48` |
 | `Main.viewToggle.rightMargin` | 48 | `Main.qml:209` `anchors.rightMargin: 48` |
 | `Main.viewToggle.size` | 39 | `Main.qml:206` `size: 39` |
 | `Main.viewToggle.y` | 30 | `Main.qml:207` `y: 30` |
-| `Main.window.grip` | 6 | `Main.qml:558` `readonly property int grip: 6` |
+| `Main.window.grip` | 6 | `Main.qml:569` `readonly property int grip: 6` |
 | `Main.window.height` | 1024 | `Main.qml:11` `height: Math.min(1024, Screen.desktopAvailableHeight * 0.9)` |
 | `Main.window.minimumHeight` | 600 | `Main.qml:13` `minimumHeight: 600` |
 | `Main.window.minimumWidth` | 900 | `Main.qml:12` `minimumWidth: 900` |
@@ -415,11 +451,11 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionsPage.closeToTray.x` | -15 | `OptionsPage.qml:111` `x: -15` |
-| `OptionsPage.tabBar.Rectangle.duration` | 160 ms | `OptionsPage.qml:52` `Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.O` |
-| `OptionsPage.tabBar.height` | 60 | `OptionsPage.qml:40` `height: 60` |
-| `OptionsPage.tabBar.width` | 72 | `OptionsPage.qml:39` `width: parent.width - 72` |
-| `OptionsPage.tabBar.y` | 101 | `OptionsPage.qml:38` `y: 101` |
+| `OptionsPage.closeToTray.x` | -15 | `OptionsPage.qml:112` `x: -15` |
+| `OptionsPage.tabBar.Rectangle.duration` | 160 ms | `OptionsPage.qml:53` `Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.O` |
+| `OptionsPage.tabBar.height` | 60 | `OptionsPage.qml:41` `height: 60` |
+| `OptionsPage.tabBar.width` | 72 | `OptionsPage.qml:40` `width: parent.width - 72` |
+| `OptionsPage.tabBar.y` | 101 | `OptionsPage.qml:39` `y: 101` |
 
 ## OptionsPlugins
 
@@ -449,22 +485,20 @@ an id; the "Where" column shows which.
 
 | Key | Default | Where |
 |---|---|---|
-| `OptionsThemes.bottomRoom` | 40 | `OptionsThemes.qml:13` `contentHeight: column.height + 40` |
-| `OptionsThemes.button.height` | 40 | `OptionsThemes.qml:37` `height: 40` |
-| `OptionsThemes.button.padding` | 48 | `OptionsThemes.qml:36` `width: label.implicitWidth + 48` |
-| `OptionsThemes.buttonSpacing` | 16 | `OptionsThemes.qml:310` `spacing: 16` |
-| `OptionsThemes.card.nameGap` | 12 | `OptionsThemes.qml:136` `y: thumb.height + 12`<br>`OptionsThemes.qml:208` `y: picture.height + 12` |
-| `OptionsThemes.card.textRoom` | 90 | `OptionsThemes.qml:116` `height: thumb.height + 90` |
-| `OptionsThemes.card.width` | 256 | `OptionsThemes.qml:115` `width: 256`<br>`OptionsThemes.qml:174` `width: 256` |
-| `OptionsThemes.cardSpacing` | 32 | `OptionsThemes.qml:283` `spacing: 32`<br>`OptionsThemes.qml:295` `spacing: 32`<br>`OptionsThemes.qml:336` `spacing: 32` |
-| `OptionsThemes.catalog.buttonSpacing` | 12 | `OptionsThemes.qml:242` `spacing: 12` |
-| `OptionsThemes.catalog.textRoom` | 72 | `OptionsThemes.qml:175` `height: picture.height + info.height + 72` |
-| `OptionsThemes.selection.gap` | 6 | `OptionsThemes.qml:120` `anchors.margins: -6`<br>`OptionsThemes.qml:121` `radius: thumb.radius + 6` |
-| `OptionsThemes.selection.width` | 3 | `OptionsThemes.qml:123` `border.width: 3` |
-| `OptionsThemes.spacing` | 24 | `OptionsThemes.qml:276` `spacing: 24` |
-| `OptionsThemes.thumbnail.height` | 160 | `OptionsThemes.qml:61` `height: 160`<br>`OptionsThemes.qml:180` `height: 160` |
-| `OptionsThemes.thumbnail.radius` | 6 | `OptionsThemes.qml:62` `radius: 6`<br>`OptionsThemes.qml:181` `radius: 6` |
-| `OptionsThemes.topPadding` | 20 | `OptionsThemes.qml:275` `topPadding: 20` |
+| `OptionsThemes.bottomRoom` | 40 | `OptionsThemes.qml:14` `contentHeight: column.height + 40` |
+| `OptionsThemes.button.height` | 40 | `OptionsThemes.qml:38` `height: 40` |
+| `OptionsThemes.button.padding` | 48 | `OptionsThemes.qml:37` `width: label.implicitWidth + 48` |
+| `OptionsThemes.buttonSpacing` | 16 | `OptionsThemes.qml:154` `spacing: 16` |
+| `OptionsThemes.card.nameGap` | 12 | `OptionsThemes.qml:85` `y: thumb.height + 12` |
+| `OptionsThemes.card.textRoom` | 90 | `OptionsThemes.qml:65` `height: thumb.height + 90` |
+| `OptionsThemes.card.width` | 256 | `OptionsThemes.qml:64` `width: 256` |
+| `OptionsThemes.cardSpacing` | 32 | `OptionsThemes.qml:127` `spacing: 32`<br>`OptionsThemes.qml:139` `spacing: 32` |
+| `OptionsThemes.selection.gap` | 6 | `OptionsThemes.qml:69` `anchors.margins: -6`<br>`OptionsThemes.qml:70` `radius: thumb.radius + 6` |
+| `OptionsThemes.selection.width` | 3 | `OptionsThemes.qml:72` `border.width: 3` |
+| `OptionsThemes.spacing` | 24 | `OptionsThemes.qml:120` `spacing: 24` |
+| `OptionsThemes.thumbnail.height` | 160 | `ThemeThumbnail.qml:10` `height: 160` |
+| `OptionsThemes.thumbnail.radius` | 6 | `ThemeThumbnail.qml:11` `radius: 6` |
+| `OptionsThemes.topPadding` | 20 | `OptionsThemes.qml:119` `topPadding: 20` |
 
 ## PlayerBar
 
