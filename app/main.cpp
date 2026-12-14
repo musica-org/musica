@@ -34,9 +34,15 @@ extern "C" {
 
 int main(int argc, char *argv[])
 {
+#ifdef Q_OS_WIN
+    // The tray menu (Main.qml) has to be Windows' own: Qt.labs.platform never
+    // opens a widgets one there, and Qt picks widgets when it sees a QApplication.
+    QGuiApplication app(argc, argv);
+#else
     // QApplication, not QGuiApplication: the tray menu needs widgets where
-    // there is no native one (see Main.qml).
+    // there is no native one (Linux without a StatusNotifier host).
     QApplication app(argc, argv);
+#endif
     // Qt sets the C locale from the system; keep numbers in the C format
     // ("2.5", not "2,5"), which Lua plugins print, parse and send as JSON.
     // The UI formats numbers through QLocale, so it is unaffected.

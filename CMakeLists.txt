@@ -205,7 +205,7 @@ target_link_libraries(musica PRIVATE
     Qt6::Concurrent
     Qt6::Svg
     # The tray menu (Qt.labs.platform) falls back to a widgets QMenu where the
-    # platform has no native one (Windows, Linux without a StatusNotifier host).
+    # platform has no native one (Linux without a StatusNotifier host).
     Qt6::Widgets
     Qt6::Network # plugins' musica.http, the catalogs
     musica_ffmpeg
