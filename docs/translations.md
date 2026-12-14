@@ -7,7 +7,7 @@ Adding a language needs no change to the code.
 ## How it works
 - UI strings go through `qsTr("…")` in QML (`tr("…")` in C++).
 - At build time each `i18n/musica_<code>.ts` is compiled to a `.qm` and
-  bundled under `:/i18n` (`CMakeLists.txt`). With no `.ts` files the app is
+  bundled under `:/i18n` (`CMakeLists.txt`). With no languages the app is
   English only, and Qt Linguist isn't needed to build it.
 - At startup `main.cpp` loads the translation for `ui/language` in
   `settings.ini`, or, when that's empty, for the system's language.
@@ -28,11 +28,16 @@ Adding a language needs no change to the code.
 `<code>` is a language code as Qt names locales: `it`, `de`, `pt_BR`. A
 regional file is picked before the plain language (`pt_BR` before `pt`).
 
+## The base file
+`i18n/musica.ts` is what every translation starts from: all of the app's
+English text, with nothing translated. It isn't a language (no `_<code>` in
+its name), so it isn't built into the app. Don't translate it or edit it by
+hand: it's written from the sources (see **Updating after string changes**).
+
 ## Adding a language
-1. Create the file with every string in it (`lupdate` comes with Qt's tools,
-   `qt6-tools` on Arch):
+1. Copy the base file, with the language's code in the name:
    ```sh
-   lupdate ui app audio library platform -ts i18n/musica_it.ts
+   cp i18n/musica.ts i18n/musica_it.ts
    ```
 2. Translate it in Qt Linguist (`linguist i18n/musica_it.ts`) or any editor
    that reads `.ts` files.
@@ -40,9 +45,10 @@ regional file is picked before the plain language (`pt_BR` before `pt`).
    language shows in Options › general.
 
 ## Updating after string changes
-Once there is at least one `.ts` file, the build has a target that refreshes
-all of them from the sources (new strings are added unfinished, removed ones
-dropped):
+This refreshes the base file and every language from the sources (new
+strings are added unfinished, removed ones dropped). Run it after changing
+the UI's text, and commit the result. It needs `lupdate`, from Qt's tools
+(`qt6-tools` on Arch):
 ```sh
 cmake --build build --target update_translations
 ```

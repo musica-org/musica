@@ -175,7 +175,25 @@ if(MUSICA_TS_FILES)
     qt_add_translations(musica
         TS_FILES ${MUSICA_TS_FILES}
         RESOURCE_PREFIX /i18n
-        LUPDATE_OPTIONS -no-obsolete)
+        LUPDATE_OPTIONS -no-obsolete -locations none)
+endif()
+
+# i18n/musica.ts is the base every language starts from: all of the app's
+# English text, nothing translated. It isn't built into the app (no _<code> in
+# its name). `update_translations` refreshes it along with the languages; the
+# target exists when Linguist is installed.
+find_package(Qt6 6.5 QUIET OPTIONAL_COMPONENTS LinguistTools)
+if(TARGET Qt6::lupdate)
+    add_custom_target(update_translations_base
+        COMMAND Qt6::lupdate -silent -source-language en -no-obsolete -locations none
+            ui app audio library platform -ts i18n/musica.ts
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Updating i18n/musica.ts"
+        VERBATIM)
+    if(NOT TARGET update_translations)
+        add_custom_target(update_translations)
+    endif()
+    add_dependencies(update_translations update_translations_base)
 endif()
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
