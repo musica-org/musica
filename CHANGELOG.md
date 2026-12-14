@@ -6,6 +6,24 @@ All notable changes to Musica. The format follows
 and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
 `-dev.N` pre-releases).
 
+## [0.4.1-dev.1] - 2026-12-14
+
+A fix for the tray menu on Windows, and new packages: a Windows installer,
+and an AppImage and a Flatpak for Linux, all with Qt and FFmpeg inside.
+
+### Bug fixes
+- **platform:** right-clicking the tray icon on Windows shows its menu again;
+  Qt had turned native menus off, so there was no menu at all ([5971bd1])
+
+### Packaging
+- **windows:** an installer, `musica-<version>-windows-x64-setup.exe`, that
+  installs for your user without an administrator; the zip stays, now with
+  the Visual C++ runtime in the folder ([a2ad268])
+- **linux:** an AppImage, a Flatpak, and a tarball with Qt and FFmpeg inside,
+  for glibc 2.35 or newer ([eb5621d], [43d45c8])
+- **ci:** the Linux packages and the Windows installer are built and tried on
+  every push ([2a6482c])
+
 ## [0.4.0-dev.1] - 2026-12-14
 
 Fourth dev build: the theme and plugin catalogs inside Musica, update notices
@@ -312,11 +330,17 @@ Expect rough edges.
 - Windows: the build isn't code-signed (SmartScreen warns on first start), and
   Win+Left/Right don't snap the window to half the screen.
 
+[0.4.1-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.4.1-dev.1
 [0.4.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.4.0-dev.1
 [0.3.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.3.0-dev.1
 [0.2.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.2.0-dev.1
 [0.1.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.1.0-dev.1
 
+[a2ad268]: https://github.com/musica-org/musica/commit/a2ad268
+[eb5621d]: https://github.com/musica-org/musica/commit/eb5621d
+[43d45c8]: https://github.com/musica-org/musica/commit/43d45c8
+[2a6482c]: https://github.com/musica-org/musica/commit/2a6482c
+[5971bd1]: https://github.com/musica-org/musica/commit/5971bd1
 [e535d28]: https://github.com/musica-org/musica/commit/e535d28
 [c51869f]: https://github.com/musica-org/musica/commit/c51869f
 [227d64f]: https://github.com/musica-org/musica/commit/227d64f
