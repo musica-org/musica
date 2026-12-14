@@ -29,7 +29,7 @@ list is `TODO.md`.
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
 | Data folders | One `Musica` folder per OS for the database, covers and `settings.ini`; earlier files moved over | n/a |
-| Release packaging | Windows zip from CI, Linux tarball from `platform/linux/package.sh` | n/a |
+| Release packaging | Built by CI, with Qt and FFmpeg included: Windows zip and installer, Linux AppImage, tarball and Flatpak | `docs/windows.md`, `docs/linux.md` |
 
 ## Released
 - **Dev build 0.1.0** (`v0.1.0-dev.1`, 6 December 2026): Windows zip and
@@ -47,7 +47,7 @@ list is `TODO.md`.
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
 - **Options:** updates of Musica itself (the updates tab only covers themes and plugins)
-- **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
+- **Packaging:** Flathub, an AUR package, a macOS build, code signing
 
 ## Known issues
 - Windows: Win+Left/Right don't snap the frameless window to half the screen.

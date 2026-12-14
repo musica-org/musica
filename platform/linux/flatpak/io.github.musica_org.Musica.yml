@@ -1,0 +1,74 @@
+# Flatpak of Musica: Qt from the KDE runtime, FFmpeg built here.
+# Build and try it: docs/linux.md.
+id: io.github.musica_org.Musica
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: musica
+
+# The launcher entry and icon have to carry the app's ID.
+rename-desktop-file: musica.desktop
+rename-icon: musica
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+  # The theme and plugin catalogs, and plugins allowed to go online.
+  - --share=network
+  # The Music folder, and drives where libraries often live. Any other folder
+  # chosen in the app comes through the file dialog's portal. Writable: the
+  # playlists are files in there.
+  - --filesystem=xdg-music
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+  # Media keys (MPRIS) and the tray icon.
+  - --own-name=org.mpris.MediaPlayer2.musica
+  - --talk-name=org.kde.StatusNotifierWatcher
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/ffmpeg
+  - '*.so'
+
+modules:
+  # The runtime's FFmpeg only has some of the decoders. Same version and
+  # options as platform/linux/build-ffmpeg.sh: keep them in step.
+  - name: ffmpeg
+    config-opts:
+      - --enable-shared
+      - --disable-static
+      - --disable-autodetect
+      - --enable-zlib
+      - --disable-programs
+      - --disable-doc
+      - --disable-network
+      - --disable-avdevice
+      - --disable-avfilter
+      - --disable-swscale
+      - --disable-encoders
+      - --disable-muxers
+    sources:
+      - type: archive
+        url: https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz
+        sha256: ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da
+
+  - name: musica
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    post-install:
+      # CMake writes the full path, which Flatpak's checks don't understand.
+      - desktop-file-edit --set-key=Exec --set-value='musica %F' /app/share/applications/musica.desktop
+      - install -Dm644 platform/linux/flatpak/io.github.musica_org.Musica.metainfo.xml -t /app/share/metainfo
+    sources:
+      - type: dir
+        path: ../../..
+        skip:
+          - build
+          - dist
+          - .cache

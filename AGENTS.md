@@ -29,9 +29,9 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
   (`docs/plugins.md`).
 - Integrations: in-app hotkeys, system tray (optional close to tray),
   system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
-- Packaging: dev builds on GitHub Releases (Windows zip from CI, Linux
-  tarball from `platform/linux/package.sh`); installers, AppImage, Flatpak
-  *(planned)*.
+- Packaging: dev builds on GitHub Releases, all built by CI and with Qt and
+  FFmpeg included: Windows zip and installer (`docs/windows.md`), Linux
+  AppImage, tarball and Flatpak (`docs/linux.md`).
 
 ## Architecture
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and
@@ -54,8 +54,8 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
 - `third_party/` — bundled libraries built with the app: Lua 5.4
   (`third_party/lua/`, compiled as C++), miniz for reading zips
   (`third_party/miniz/`)
-- `platform/` — per-OS bits: launcher entry and release tarball script
-  (`linux/`), icons and resources (`windows/`, `macos/`), moving settings
+- `platform/` — per-OS bits: launcher entry, package scripts and the Flatpak
+  (`linux/`), installer (`windows/`), icons and resources (`windows/`, `macos/`), moving settings
   from older builds (`LegacySettings`), media keys (`MediaKeys`: one
   implementation per OS, `MediaKeys.cpp` is the stub for the rest)
 
@@ -70,7 +70,8 @@ cmake --install build --prefix ~/.local
 cmake --build build --target docs   # -> build/docs/html/index.html
 ```
 Windows (MSVC + vcpkg for FFmpeg): see `docs/windows.md`
-(`cmake --preset windows-debug`). CI builds a Windows zip on every push.
+(`cmake --preset windows-debug`). CI builds the Windows and Linux packages on
+every push (`docs/linux.md` for the Linux ones).
 
 Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 

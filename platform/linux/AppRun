@@ -1,0 +1,8 @@
+#!/bin/sh
+# Starts the Musica of a self-contained package: `musica` at the top of the
+# tarball, AppRun in the AppImage.
+here=$(dirname "$(readlink -f "$0")")
+# The desktop's own file dialogs, through its portal: the Qt in the package can't
+# load the desktop's Qt or GTK theme, which is where they'd come from otherwise.
+export QT_QPA_PLATFORMTHEME=xdgdesktopportal
+exec "$here/bin/musica" "$@"

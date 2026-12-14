@@ -1,6 +1,6 @@
 # Builds Musica for Windows (MSVC, Qt, FFmpeg from vcpkg) on every push and
-# uploads a zip that runs on its own: musica.exe with the Qt and FFmpeg DLLs.
-# Download it from the run's "Artifacts" section.
+# uploads a zip that runs on its own (musica.exe with the Qt and FFmpeg DLLs)
+# and an installer. Download them from the run's "Artifacts" section.
 name: windows
 
 on:
@@ -76,7 +76,48 @@ jobs:
         # ("Given qt.conf path is not an absolute path").
         run: cmake --install build/windows-release --prefix "${{ github.workspace }}/dist/musica"
 
+      - name: Check that the Visual C++ runtime is in it
+        shell: pwsh
+        run: |
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            if (-not (Test-Path "dist/musica/bin/$dll")) { throw "$dll is missing" }
+          }
+
+      - name: Make the installer
+        # The version is the newest one in the changelog, e.g. 0.4.0-dev.1.
+        # Inno Setup is part of GitHub's Windows image.
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CHANGELOG.md -Pattern '^## \[(\d[^\]]*)\]')[0].Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" platform\windows\installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Try the installer
+        # Install, start, update over it, uninstall.
+        shell: pwsh
+        run: |
+          $setup = (Get-Item dist/musica-*-setup.exe).FullName
+          $app = "$env:LOCALAPPDATA\Programs\Musica"
+          foreach ($run in 'install', 'update') {
+            $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+            if ($p.ExitCode) { throw "$run failed: $($p.ExitCode)" }
+            if (-not (Test-Path "$app\bin\Qt6Core.dll")) { throw "$run left files out" }
+          }
+          $musica = Start-Process "$app\bin\musica.exe" -PassThru
+          Start-Sleep 10
+          if ($musica.HasExited) { throw "Musica quit: $($musica.ExitCode)" }
+          $musica | Stop-Process
+          $musica.WaitForExit()
+          Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          Start-Sleep 5
+          if (Test-Path "$app\bin\musica.exe") { throw 'uninstalling left Musica behind' }
+
       - uses: actions/upload-artifact@v7
         with:
           name: musica-windows-x64
           path: dist/musica
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: musica-windows-x64-setup
+          path: dist/musica-*-setup.exe

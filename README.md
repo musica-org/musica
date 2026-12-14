@@ -97,15 +97,28 @@ Download the build for your system from
 [Releases](https://github.com/musica-org/musica/releases).
 
 ### Windows
-Unzip `musica-<version>-windows-x64.zip` anywhere and run
-`musica\bin\musica.exe`. Nothing to install; Qt and FFmpeg come in the folder.
+Run `musica-<version>-windows-x64-setup.exe`: it installs Musica for your user,
+without asking for an administrator, and updates the one you have.
+
+Or, without installing, unzip `musica-<version>-windows-x64.zip` anywhere and
+run `musica\bin\musica.exe`. Qt and FFmpeg come with both.
 
 ### macOS
 No build yet (I don't have a Mac): see [Building from source](#building-from-source).
 
 ### Linux
-Unpack `musica-<version>-linux-x86_64.tar.gz` and run `musica/bin/musica`. It uses your system's Qt (6.5+) and FFmpeg, so it needs an up-to-date
-distribution; it is built and tested on Arch. Elsewhere, build from source.
+Three packages, all with Qt and FFmpeg included:
+
+- **AppImage**: make `musica-<version>-linux-x86_64.AppImage` executable and
+  run it. One file, nothing to install.
+- **Flatpak**: `flatpak install musica-<version>-linux-x86_64.flatpak`, with
+  [Flathub](https://flathub.org/setup) set up (Qt comes from there). It shows
+  up in the app menu.
+- **Tarball**: unpack `musica-<version>-linux-x86_64.tar.gz` and run
+  `musica/musica`.
+
+The AppImage and the tarball need glibc 2.35 or newer: Ubuntu 22.04, Debian 12,
+Fedora 36, or anything more recent.
 
 ## Building from source
 
@@ -140,7 +153,8 @@ cmake --build build
 
 - Add Musica to the app menu, with its icon (Linux):
   `cmake --install build --prefix ~/.local`
-- Make the Linux release tarball: `platform/linux/package.sh <version>`
+- Make the Linux packages (AppImage, tarball, Flatpak): see
+  [docs/linux.md](docs/linux.md)
 - API docs, if Doxygen is installed: `cmake --build build --target docs`
 
 ## Usage
@@ -164,7 +178,8 @@ Settings are changed in the app (Options). This is where Musica keeps its files:
 | Cover cache | `~/.cache/Musica/` | `~/Library/Caches/Musica/` | `%LOCALAPPDATA%\Musica\cache\` |
 | Playlists | `Playlists/` in your albums folder | same | same |
 
-Linux follows `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME` and `$XDG_CACHE_HOME`.
+Linux follows `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME` and `$XDG_CACHE_HOME`. The
+Flatpak has its own, in `~/.var/app/io.github.musica_org.Musica/`.
 
 ## Keyboard shortcuts
 | Action | Shortcut |
@@ -205,7 +220,8 @@ on Windows through the system's media controls.
 - [x] Watching folders for changes
 - [x] System-wide media keys (Linux, Windows) and system tray
 - [x] Themes
-- [ ] macOS build, installers and Linux packages
+- [x] Windows installer, AppImage and Flatpak
+- [ ] macOS build
 
 Full progress: [docs/progress.md](docs/progress.md).
 
@@ -241,7 +257,8 @@ Windows, macOS and Linux, and AI agents sign their commits with their own name.
 - API docs: https://musica-org.github.io/musica/
 - Design (Figma): https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLwm/Musica-template?node-id=0-1
 - Progress: [docs/progress.md](docs/progress.md); step-by-step plans in [docs/steps/](docs/steps/)
-- Windows build: [docs/windows.md](docs/windows.md)
+- Windows build and installer: [docs/windows.md](docs/windows.md)
+- Linux packages: [docs/linux.md](docs/linux.md)
 
 ## Credits
 Font: [Neutral Sans](https://barryshawn.com/) by Barry Shawn. Icons: Material

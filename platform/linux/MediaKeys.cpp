@@ -12,6 +12,7 @@
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QElapsedTimer>
+#include <QGuiApplication>
 #include <QSqlQuery>
 #include <QUrl>
 #include <QWindow>
@@ -54,7 +55,7 @@ public:
     bool canRaise() const { return m_window != nullptr; }
     bool hasTrackList() const { return false; }
     QString identity() const { return QStringLiteral("Musica"); }
-    QString desktopEntry() const { return QStringLiteral("musica"); }
+    QString desktopEntry() const { return QGuiApplication::desktopFileName(); }
     QStringList none() const { return {}; }
 
 public slots:

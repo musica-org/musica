@@ -32,6 +32,10 @@ button quits as usual.
 
 ## How
 `Qt.labs.platform`'s `SystemTrayIcon` and `Menu`, in `Main.qml`, so there is
-no new C++ class. Where the platform has no native tray menu (Windows, and
-Linux without a StatusNotifier host) Qt falls back to a widgets `QMenu`, so
-the app is a `QApplication` and links Qt Widgets.
+no new C++ class. Where the platform has no native tray menu (Linux without a
+StatusNotifier host) Qt falls back to a widgets `QMenu`, so the app is a
+`QApplication` and links Qt Widgets.
+
+On Windows it has to be a plain `QGuiApplication`. With a `QApplication`, Qt
+turns its native menus off and makes a `QMenu` there too, but the tray icon of
+`Qt.labs.platform` never opens it: right click did nothing up to 0.4.0-dev.1.

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What software centres show about the Flatpak. Add a <release> for each one. -->
+<component type="desktop-application">
+  <id>io.github.musica_org.Musica</id>
+  <name>Musica</name>
+  <summary>Play your music library</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.musica_org">
+    <name>Musica</name>
+  </developer>
+  <description>
+    <p>Musica is a music player for your own files. Point it at your music folder and it builds a library of your albums and singles, with their covers.</p>
+    <ul>
+      <li>Gapless playback, crossfade, a 10-band equalizer and ReplayGain</li>
+      <li>Playlists as plain .m3u8 files that other players can open</li>
+      <li>Themes and plugins, to install from inside the app</li>
+      <li>Media keys and a tray icon</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.musica_org.Musica.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/musica-org/musica/v0.4.0-dev.1/docs/images/library.png</image>
+      <caption>The albums grid</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/musica-org/musica/v0.4.0-dev.1/docs/images/playlists.png</image>
+      <caption>The playlists</caption>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/musica-org/musica</url>
+  <url type="bugtracker">https://github.com/musica-org/musica/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.4.0~dev.1" type="development" date="2026-12-14"/>
+  </releases>
+</component>

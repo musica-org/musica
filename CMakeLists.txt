@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Linux: make `cmake --install` produce a folder that runs on its own, with Qt
+# and FFmpeg inside, as on Windows. platform/linux/package.sh turns it on; off,
+# the installed Musica uses the system's libraries.
+if(UNIX AND NOT APPLE)
+    option(MUSICA_BUNDLE "Install Qt, FFmpeg and their dependencies with Musica" OFF)
+endif()
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg Widgets Network)
 if(UNIX AND NOT APPLE)
     find_package(Qt6 6.5 REQUIRED COMPONENTS DBus) # media keys (MPRIS)
@@ -15,7 +22,8 @@ qt_policy(SET QTP0004 NEW)
 
 # FFmpeg (avformat, avcodec, avutil, swresample), always as shared libraries:
 # FFmpeg is LGPL and Musica MIT, so it must stay dynamically linked.
-# - Linux (and macOS for now): the system FFmpeg, through pkg-config.
+# - Linux (and macOS for now): the system FFmpeg, through pkg-config
+#   (MUSICA_BUNDLE: the one platform/linux/build-ffmpeg.sh builds).
 # - Windows: vcpkg builds it from vcpkg.json (configure with the vcpkg
 #   toolchain, see CMakePresets.json and docs/windows.md) and copies its DLLs
 #   next to musica.exe.
@@ -205,7 +213,7 @@ target_link_libraries(musica PRIVATE
     Qt6::Concurrent
     Qt6::Svg
     # The tray menu (Qt.labs.platform) falls back to a widgets QMenu where the
-    # platform has no native one (Windows, Linux without a StatusNotifier host).
+    # platform has no native one (Linux without a StatusNotifier host).
     Qt6::Widgets
     Qt6::Network # plugins' musica.http, the catalogs
     musica_ffmpeg
@@ -287,8 +295,12 @@ if(WIN32 OR APPLE)
         # Qt Multimedia's FFmpeg backend brings its own, older FFmpeg DLLs
         # (avcodec-61 and co.). Musica decodes with vcpkg's FFmpeg and only uses
         # QAudioSink, which windowsmediaplugin covers, so skip both.
+        # The Visual C++ runtime goes in as DLLs, instead of the installer that
+        # windeployqt would add for the user to run (as an administrator).
         set(MUSICA_DEPLOY_OPTIONS DEPLOY_TOOL_OPTIONS
-            --exclude-plugins ffmpegmediaplugin --no-ffmpeg)
+            --exclude-plugins ffmpegmediaplugin --no-ffmpeg --no-compiler-runtime)
+        set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+        include(InstallRequiredSystemLibraries)
     endif()
     qt_generate_deploy_qml_app_script(
         TARGET musica
@@ -296,6 +308,49 @@ if(WIN32 OR APPLE)
         NO_TRANSLATIONS
         ${MUSICA_DEPLOY_OPTIONS})
     install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
+endif()
+if(MUSICA_BUNDLE)
+    if(NOT EXISTS "${FFMPEG_libavcodec_PREFIX}/share/licenses/ffmpeg.txt")
+        message(FATAL_ERROR "MUSICA_BUNDLE needs the FFmpeg of platform/linux/build-ffmpeg.sh "
+            "(PKG_CONFIG_PATH=<its prefix>/lib/pkgconfig), found ${FFMPEG_libavcodec_PREFIX}.")
+    endif()
+    # FFmpeg first: the deploy script below looks up what the installed musica
+    # needs in lib/ (its RPATH is $ORIGIN/../lib).
+    install(DIRECTORY ${FFMPEG_libavcodec_LIBDIR}/ DESTINATION lib
+        FILES_MATCHING PATTERN "*.so.*"
+        PATTERN "pkgconfig" EXCLUDE)
+    install(FILES ${FFMPEG_libavcodec_PREFIX}/share/licenses/ffmpeg.txt DESTINATION licenses)
+    # Qt's network access loads OpenSSL 3 at run time, so nothing links to it and
+    # the deploy script can't know. Newer distributions only have OpenSSL 4.
+    foreach(lib ssl crypto)
+        find_library(MUSICA_${lib}_LIBRARY NAMES lib${lib}.so.3 REQUIRED)
+        file(REAL_PATH ${MUSICA_${lib}_LIBRARY} real_path)
+        install(FILES ${real_path} DESTINATION lib RENAME lib${lib}.so.3)
+    endforeach()
+    # Libraries of the system are left out, as they have to match it (glibc,
+    # graphics drivers, X11 and Wayland, fontconfig), except for the ones not
+    # every distribution installs: xcb's helpers, which Qt needs on X11.
+    #
+    # Of Qt's plugins, add Wayland (only X11 is there by default) and skip what
+    # a desktop app has no use for, the other databases, the GTK theme (it would
+    # need the system's GTK) and Qt Multimedia's FFmpeg backend, which brings an
+    # older FFmpeg: QAudioSink doesn't go through it.
+    qt_generate_deploy_qml_app_script(
+        TARGET musica
+        OUTPUT_SCRIPT MUSICA_DEPLOY_SCRIPT
+        NO_TRANSLATIONS
+        # One plain pattern each: Qt writes these into its script unquoted.
+        POST_EXCLUDE_REGEXES ^/lib ^/usr/lib
+        POST_INCLUDE_REGEXES
+            /libxcb-cursor /libxcb-icccm /libxcb-image /libxcb-keysyms
+            /libxcb-render-util /libxcb-util /libxkbcommon-x11
+        EXCLUDE_PLUGIN_TYPES
+            egldeviceintegrations generic multimedia platformthemes qmltooling sqldrivers
+        INCLUDE_PLUGIN_TYPES
+            wayland-decoration-client wayland-graphics-integration-client wayland-shell-integration
+        INCLUDE_PLUGINS qwayland qsqlite qxdgdesktopportal)
+    install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
+    install(PROGRAMS platform/linux/AppRun DESTINATION . RENAME musica)
 endif()
 # Musica's own license (MIT wants it in every copy) and the third-party credits:
 # next to bin/ in the Windows folder, in the usual doc folder on Linux.
