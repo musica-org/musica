@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantList>
 
 class QNetworkAccessManager;
@@ -13,8 +14,9 @@ class QNetworkReply;
 /// A catalog of things to download: themes (`musica-org/themes`) or plugins
 /// (`musica-org/plugins`), each published as an `index.json` on GitHub Pages.
 ///
-/// The index is fetched only when asked (refresh(), when the browse page
-/// opens), never in the background. install() downloads an entry's zip,
+/// The index is fetched when asked (refresh(), when the browse page opens)
+/// and, with autoRefresh on, at startup and every 30 minutes, to tell when
+/// something installed has an update. install() downloads an entry's zip,
 /// checks it against the entry's sha256, unpacks it safely (nothing outside
 /// its folder, no links, size limits) and moves it into the themes or plugins
 /// folder, replacing an older copy; the folder's own watcher then picks it up.
@@ -35,6 +37,11 @@ class Catalog : public QObject
     Q_PROPERTY(QString error READ error NOTIFY statusChanged)
     /// The ids being installed, the one downloading first.
     Q_PROPERTY(QStringList installing READ installing NOTIFY installingChanged)
+    /// How many installed entries have an update this Musica can run.
+    Q_PROPERTY(int updates READ updates NOTIFY entriesChanged)
+    /// Fetch the index now and every 30 minutes; a refresh() in between
+    /// starts the 30 minutes again.
+    Q_PROPERTY(bool autoRefresh READ autoRefresh WRITE setAutoRefresh NOTIFY autoRefreshChanged)
 
 public:
     /// `kind`: "themes" or "plugins", the catalog's name and what its zips
@@ -45,8 +52,12 @@ public:
     QString status() const { return m_status; }
     QString error() const { return m_error; }
     QStringList installing() const { return m_queue; }
+    int updates() const { return m_updates; }
+    bool autoRefresh() const { return m_timer.isActive(); }
+    void setAutoRefresh(bool on);
 
-    /// Fetches the index again.
+    /// Fetches the index again. Entries already there stay (and the status
+    /// stays "ready") until the new ones arrive, or if they can't be fetched.
     Q_INVOKABLE void refresh();
     /// Downloads and installs entry `id` (and, for a theme, the catalog theme
     /// it extends when that isn't installed). One at a time: others wait.
@@ -61,6 +72,10 @@ signals:
     void entriesChanged();
     void statusChanged();
     void installingChanged();
+    void autoRefreshChanged();
+    /// `count` updates are out that this signal hasn't told of before (each
+    /// version is told once, across restarts too).
+    void updatesFound(int count);
     /// `id` is in the folder now.
     void installed(const QString &id);
     /// `id` was removed from the folder.
@@ -71,6 +86,7 @@ signals:
 private:
     void setStatus(const QString &status, const QString &error = {});
     void readIndex(const QByteArray &data);
+    void tellUpdates();
     void next();
     void finishInstall(const QVariantMap &entry, const QByteArray &zip);
     /// Unpacks `zip` into `staging` after checking it; "" or why it can't be.
@@ -85,6 +101,9 @@ private:
     QString m_status;
     QString m_error;
     QStringList m_queue;
+    QByteArray m_indexData; ///< the index m_entries was read from
+    int m_updates = 0;
+    QTimer m_timer; ///< autoRefresh
     QPointer<QNetworkReply> m_index;    ///< fetching the index
     QPointer<QNetworkReply> m_download; ///< downloading m_queue's first zip
     QNetworkAccessManager *m_network = nullptr;

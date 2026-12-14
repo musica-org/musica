@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Themes", &themes);
-    // Themes to download (musica-org/themes), fetched when the page opens.
+    // Themes to download (musica-org/themes).
     Catalog themeCatalog(QStringLiteral("themes"), themes.folder());
     QObject::connect(&themes, &Themes::themesChanged, &themeCatalog, &Catalog::updateInstalled);
     QObject::connect(&themeCatalog, &Catalog::installed, &themes, &Themes::reload);
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
     // Lua plugins (docs/plugins.md); started once the UI is up.
     Plugins plugins(&player, &library, &playlists);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Plugins", &plugins);
-    // Plugins to download (musica-org/plugins), fetched when the page opens.
+    // Plugins to download (musica-org/plugins).
     Catalog pluginCatalog(QStringLiteral("plugins"), plugins.folder());
     QObject::connect(&plugins, &Plugins::pluginsChanged, &pluginCatalog, &Catalog::updateInstalled);
     QObject::connect(&pluginCatalog, &Catalog::installed, &plugins, &Plugins::reload);

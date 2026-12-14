@@ -30,6 +30,7 @@ qint64 maxDownload(const QString &kind)
 constexpr qint64 kMaxIndex = 5 * 1024 * 1024;
 constexpr int kMaxFiles = 2000;
 constexpr int kTimeout = 60 * 1000;
+constexpr int kRefreshEvery = 30 * 60 * 1000; // autoRefresh
 
 const QRegularExpression kId(QStringLiteral("^[A-Za-z0-9._-]{1,64}$"));
 
@@ -57,6 +58,21 @@ Catalog::Catalog(const QString &kind, const QString &folder, QObject *parent)
     : QObject(parent), m_kind(kind), m_folder(folder),
       m_indexUrl(QStringLiteral("https://musica-org.github.io/%1/index.json").arg(kind))
 {
+    m_timer.setInterval(kRefreshEvery);
+    connect(&m_timer, &QTimer::timeout, this, &Catalog::refresh);
+}
+
+void Catalog::setAutoRefresh(bool on)
+{
+    if (on == m_timer.isActive())
+        return;
+    if (on) {
+        m_timer.start();
+        refresh();
+    } else {
+        m_timer.stop();
+    }
+    emit autoRefreshChanged();
 }
 
 QNetworkAccessManager *Catalog::network()
@@ -77,7 +93,10 @@ void Catalog::refresh()
 {
     if (m_index)
         return;
-    setStatus(QStringLiteral("loading"));
+    if (m_timer.isActive())
+        m_timer.start(); // the next one is 30 minutes from this one
+    if (m_indexData.isEmpty())
+        setStatus(QStringLiteral("loading"));
     m_index = network()->get(request(QUrl(m_indexUrl)));
     connect(m_index, &QNetworkReply::downloadProgress, m_index, [reply = m_index](qint64 received, qint64) {
         if (received > kMaxIndex)
@@ -87,7 +106,8 @@ void Catalog::refresh()
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
             qWarning().noquote() << "Catalog" << m_indexUrl << "couldn't be fetched:" << reply->errorString();
-            setStatus(QStringLiteral("failed"), reply->errorString());
+            if (m_indexData.isEmpty())
+                setStatus(QStringLiteral("failed"), reply->errorString());
             return;
         }
         readIndex(reply->readAll());
@@ -96,12 +116,16 @@ void Catalog::refresh()
 
 void Catalog::readIndex(const QByteArray &data)
 {
+    if (data == m_indexData)
+        return; // nothing new: leave the list on screen alone
     const QJsonObject index = QJsonDocument::fromJson(data).object();
     if (index.value(QStringLiteral("format")).toInt() != 1
         || index.value(QStringLiteral("kind")).toString() != m_kind) {
-        setStatus(QStringLiteral("failed"), tr("The catalog isn't in a format this version of Musica can read."));
+        if (m_indexData.isEmpty())
+            setStatus(QStringLiteral("failed"), tr("The catalog isn't in a format this version of Musica can read."));
         return;
     }
+    m_indexData = data;
     m_entries.clear();
     for (const QJsonValue &value : index.value(QStringLiteral("entries")).toArray()) {
         const QVariantMap entry = value.toObject().toVariantMap();
@@ -119,12 +143,33 @@ void Catalog::readIndex(const QByteArray &data)
     });
     updateInstalled();
     setStatus(QStringLiteral("ready"));
+    tellUpdates();
+}
+
+void Catalog::tellUpdates()
+{
+    Settings settings;
+    int count = 0;
+    for (const QVariant &value : std::as_const(m_entries)) {
+        const QVariantMap entry = value.toMap();
+        if (!entry.value(QStringLiteral("update")).toBool() || !entry.value(QStringLiteral("compatible")).toBool())
+            continue;
+        const QString key = QStringLiteral("catalog/told-%1/%2").arg(m_kind, entry.value(QStringLiteral("id")).toString());
+        const QString version = entry.value(QStringLiteral("version")).toString();
+        if (settings.value(key).toString() == version)
+            continue;
+        settings.setValue(key, version);
+        ++count;
+    }
+    if (count > 0)
+        emit updatesFound(count);
 }
 
 void Catalog::updateInstalled()
 {
     const Settings settings;
     const QVersionNumber app = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+    m_updates = 0;
     for (QVariant &value : m_entries) {
         QVariantMap entry = value.toMap();
         const QString id = entry.value(QStringLiteral("id")).toString();
@@ -142,6 +187,8 @@ void Catalog::updateInstalled()
                                         > QVersionNumber::fromString(installedVersion));
         entry.insert(QStringLiteral("compatible"),
                      QVersionNumber::fromString(entry.value(QStringLiteral("musica")).toString()) <= app);
+        if (entry.value(QStringLiteral("update")).toBool() && entry.value(QStringLiteral("compatible")).toBool())
+            ++m_updates;
         value = entry;
     }
     emit entriesChanged();
