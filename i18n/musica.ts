@@ -81,55 +81,55 @@
 <context>
     <name>Catalog</name>
     <message>
-        <source>The catalog isn&apos;t in a format this version of Musica can read.</source>
+        <source>the catalog isn&apos;t in a format this version of Musica can read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>It needs Musica %1 or newer.</source>
+        <source>it needs Musica %1 or newer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download is over %1 MB.</source>
+        <source>the download is over %1 MB.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download isn&apos;t the one the catalog lists: it may have changed since it was checked.</source>
+        <source>the download isn&apos;t the one the catalog lists: it may have changed since it was checked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t make the folder %1.</source>
+        <source>couldn&apos;t make the folder %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t replace the copy already in %1: is it open somewhere?</source>
+        <source>couldn&apos;t replace the copy already in %1: is it open somewhere?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t move it into %1.</source>
+        <source>couldn&apos;t move it into %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download isn&apos;t a zip Musica can install.</source>
+        <source>the download isn&apos;t a zip Musica can install.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download holds over %1 files.</source>
+        <source>the download holds over %1 files.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download has a file that would land outside its folder: %1</source>
+        <source>the download has a file that would land outside its folder: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download has a link in it: %1</source>
+        <source>the download has a link in it: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download unpacks to over %1 MB.</source>
+        <source>the download unpacks to over %1 MB.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t write %1: %2</source>
+        <source>couldn&apos;t write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -523,11 +523,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>hide musica</source>
+        <source>hide Musica</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>show musica</source>
+        <source>show Musica</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -704,7 +704,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>replaygain</source>
+        <source>ReplayGain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -775,7 +775,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Fonts: %1</source>
+        <source>fonts: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -783,7 +783,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Icons: %1</source>
+        <source>icons: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -791,19 +791,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Built with: %1</source>
+        <source>built with: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>License: %1</source>
+        <source>license: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Hosting and repository: %1</source>
+        <source>hosting and repository: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Version: %1</source>
+        <source>version: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -819,7 +819,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>github</source>
+        <source>GitHub</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -827,7 +827,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>check out the github repository to report bugs, contribute or fork the project!</source>
+        <source>check out the GitHub repository to report bugs, contribute or fork the project!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -838,31 +838,31 @@
 <context>
     <name>OptionsFiles</name>
     <message>
-        <source>Default folders</source>
+        <source>default folders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Albums</source>
+        <source>albums</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Playlists</source>
+        <source>playlists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Custom folders</source>
+        <source>custom folders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add a folder</source>
+        <source>add a folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose albums folder</source>
+        <source>choose albums folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose playlists folder</source>
+        <source>choose playlists folder</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1015,7 +1015,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>tip: download plugins from github!</source>
+        <source>tip: download plugins from GitHub!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1584,7 +1584,7 @@ right-click a song, or use its buttons, to add it here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>when you close the window, should musica keep playing from the system tray?</source>
+        <source>when you close the window, should Musica keep playing from the system tray?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1628,11 +1628,11 @@ right-click a song, or use its buttons, to add it here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose albums folder</source>
+        <source>choose albums folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose playlists folder</source>
+        <source>choose playlists folder</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
