@@ -110,9 +110,12 @@
 - [ ] A first language
 
 ### Packaging (later)
-- [ ] Linux: AppImage
-- [ ] Linux: Flatpak
-- [ ] Windows: installer
+- [x] Package Qt and FFmpeg inside Musica (`docs/linux.md`)
+- [x] Linux: AppImage
+- [x] Linux: Flatpak
+- [ ] Linux: put the Flatpak on Flathub
+- [x] Windows: installer (`platform/windows/installer.iss`); try it on the
+  Windows partition
 - [ ] Windows: portable version (keeps its settings and library next to the
       exe instead of `%LOCALAPPDATA%`)
 - [ ] Windows code signing, so SmartScreen stops warning: look at SignPath

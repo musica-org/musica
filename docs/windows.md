@@ -2,7 +2,8 @@
 
 Musica builds on Windows with MSVC, Qt from the Qt installer and FFmpeg from
 [vcpkg](https://vcpkg.io). The `windows` GitHub Actions workflow does the same
-on every push and uploads a ready-to-run zip (`musica-windows-x64`).
+on every push and uploads a ready-to-run zip (`musica-windows-x64`) and an
+installer (`musica-windows-x64-setup`).
 
 ## What you need (once)
 1. **Visual Studio 2022** (Community is fine) with the **"Desktop development
@@ -38,6 +39,28 @@ dist\musica\bin\musica.exe
 ```
 The prefix must be an absolute path (`%CD%` makes it one): Qt's deploy step
 refuses a relative one.
+
+The folder also has the Visual C++ runtime's DLLs, so it runs on a Windows that
+never had it installed.
+
+## Installer
+`platform/windows/installer.iss` packs that folder with
+[Inno Setup](https://jrsoftware.org/isinfo.php) 6.7:
+
+```bat
+iscc /DVersion=0.1.0-dev.1 platform\windows\installer.iss
+```
+It makes `dist\musica-0.1.0-dev.1-windows-x64-setup.exe`, which:
+- installs for the current user in `%LOCALAPPDATA%\Programs\Musica`, without
+  asking for an administrator, with a Start menu entry and an optional desktop
+  icon;
+- replaces an earlier Musica when there is one (never change its `AppId`);
+- leaves the library and settings (`%LOCALAPPDATA%\Musica`) alone, also when
+  uninstalling.
+
+When the app gets a new language, add it under `[Languages]` if Inno Setup has
+it. The `windows` workflow names the installer after the newest version in
+`CHANGELOG.md`, then installs, updates, starts and uninstalls it.
 
 ## How FFmpeg is brought in
 - `vcpkg.json` asks for FFmpeg with only what Musica uses (`avcodec`,

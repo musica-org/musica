@@ -35,3 +35,14 @@ Third-party assets bundled with Musica.
   swapped. Its license is installed as `licenses/ffmpeg.txt`, and the source is
   at https://ffmpeg.org (version pinned by the vcpkg baseline). The Qt DLLs
   that windeployqt adds are LGPL v3 (https://www.qt.io/licensing).
+- The Linux packages ship **FFmpeg** as shared libraries built by
+  `platform/linux/build-ffmpeg.sh` (the Flatpak: by its manifest, with the same
+  options): LGPL v2.1+, no GPL parts, unmodified; the script has the version and
+  where its source is. Its license is installed with it.
+- The AppImage and the Linux tarball also ship **Qt** (LGPL v3, as shared
+  libraries from the Qt installer, with the **ICU** they need, Unicode License),
+  **OpenSSL 3** (Apache License 2.0), the **xcb-util** libraries and
+  **libxkbcommon** (MIT). The AppImage starts with the AppImage project's
+  **type2-runtime** (MIT).
+- The Windows folder and installer ship Microsoft's **Visual C++ runtime** DLLs,
+  as Visual Studio's license allows. The installer is made with **Inno Setup**.
