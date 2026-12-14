@@ -288,13 +288,17 @@ if(WIN32 OR APPLE)
         # (avcodec-61 and co.). Musica decodes with vcpkg's FFmpeg and only uses
         # QAudioSink, which windowsmediaplugin covers, so skip both.
         set(MUSICA_DEPLOY_OPTIONS DEPLOY_TOOL_OPTIONS
-            --exclude-plugins ffmpegmediaplugin --no-ffmpeg)
+            --exclude-plugins ffmpegmediaplugin --no-ffmpeg --no-compiler-runtime)
+        set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+        include(InstallRequiredSystemLibraries)
     endif()
     qt_generate_deploy_qml_app_script(
         TARGET musica
         OUTPUT_SCRIPT MUSICA_DEPLOY_SCRIPT
         NO_TRANSLATIONS
         ${MUSICA_DEPLOY_OPTIONS})
+        # The Visual C++ runtime goes in as DLLs, instead of the installer that
+        # windeployqt would add for the user to run (as an administrator).
     install(SCRIPT ${MUSICA_DEPLOY_SCRIPT})
 endif()
 # Musica's own license (MIT wants it in every copy) and the third-party credits:
