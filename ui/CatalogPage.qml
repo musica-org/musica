@@ -282,7 +282,7 @@ Item {
 
         Dropdown {
             id: filterBox
-            width: Theme.get("CatalogPage.filter.width", 220)
+            width: Theme.get("CatalogPage.filter.width", 270)
             model: [qsTr("all"), qsTr("installed"),
                     root.updates > 0 ? qsTr("updates (%1)").arg(root.updates) : qsTr("updates")]
             currentIndex: root.filter

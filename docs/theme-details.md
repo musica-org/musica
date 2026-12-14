@@ -142,7 +142,7 @@ an id; the "Where" column shows which.
 | `CatalogPage.details.spacing` | 14 | `CatalogPage.qml:458` `spacing: 14` |
 | `CatalogPage.details.wideWidth` | 760 | `CatalogPage.qml:436` `readonly property bool wide: width >= 760` |
 | `CatalogPage.details.y` | 117 | `CatalogPage.qml:428` `y: 117` |
-| `CatalogPage.filter.width` | 220 | `CatalogPage.qml:285` `width: 220` |
+| `CatalogPage.filter.width` | 270 | `CatalogPage.qml:285` `width: 270` |
 | `CatalogPage.grid.bottomMargin` | 36 | `CatalogPage.qml:341` `bottomMargin: 36` |
 | `CatalogPage.grid.gap` | 28 | `CatalogPage.qml:330` `readonly property real gap: 28` |
 | `CatalogPage.grid.topMargin` | 28 | `CatalogPage.qml:335` `y: toolbar.y + toolbar.height + 28` |
