@@ -6,6 +6,75 @@ All notable changes to Musica. The format follows
 and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
 `-dev.N` pre-releases).
 
+## [0.4.0-dev.1] - 2026-12-14
+
+Fourth dev build: the theme and plugin catalogs inside Musica, update notices
+for what's installed from them, and Italian. Expect rough edges.
+
+### Features
+
+**Catalogs**
+- "get new plugins" in options › plugins: browse, search, install, update,
+  turn on or off and remove plugins from the plugin catalog, with their
+  permissions shown before they're installed ([13af071], [ab90bec])
+- "get new themes" in options › themes: the same for themes ([9f3e9f8],
+  [c88d8b9], [95876ed], [54c73a3])
+- Downloads are checked against the catalog's sha256 and unpacked safely:
+  nothing outside their folder, no links, size limits ([9f3e9f8])
+
+**Updates**
+- The catalogs are looked at when Musica starts and every 30 minutes, and
+  when their page opens; options › updates turns the background checks off
+  ([1dac3fe], [52398b7])
+- Update notices: a message for each new version, a dot on the settings
+  button and the options tabs, and a button to the updates ([52398b7])
+
+**Themes**
+- The theme in use is reapplied when its files change, and themes added or
+  removed show up by themselves ([84202f1], [0c7f2b2])
+- What the theme creator's preview needs: a theme's values without choosing
+  it, and its icon folders ([0e7b857], [dfef427])
+
+**Translations**
+- Italian ([7b1eec1])
+- `i18n/musica.ts`, a base file with all the English text to start a language
+  from ([f37d37f], [9082f44])
+
+### Bug fixes
+- **app:** crash when a running plugin was changed, updated or removed while
+  others kept running ([92baddf])
+- **ui:** a plugin update that asks for more permissions than the installed
+  version asks first ([8cc21a5])
+- **ui:** dropdown lists stay inside the window and scroll ([0eaad56])
+- **ui:** the catalog pages' search and grid are centred ([1ceacaf]), and the
+  filter fits longer translations ([21af3f3])
+- **app, ui:** texts are lowercase except proper names ([a48db07], [53ff559])
+- **app, ui, plugins:** "..." instead of "…", which the font draws as one dot
+  ([8b909c8], [07ee326], [80cd00f])
+
+### Build and CI
+- miniz 3.1.2 bundled in `third_party/miniz/`, to read zips ([baf547d])
+- Qt's Linguist tools are needed to build, now that there is a translation
+  ([7b1eec1]); `update_translations` also refreshes the base file ([f37d37f])
+
+### Documentation
+- The catalogs, update notices and background checks in `docs/themes.md`,
+  `docs/plugins.md` and the README ([5f07204], [f959533], [6e885d1],
+  [fee9482])
+- Guidelines for translations ([37f7097], [66ff93f], [3e316ef])
+
+### Known limitations
+- The theme catalog is empty for now.
+- Updates are only found for themes and plugins installed from the catalogs.
+- Musica doesn't update itself yet.
+- A change to an audio effect's settings is heard after about a second (the
+  music is decoded ahead).
+- Not there yet: installers, a macOS build.
+- The Linux build links against the system Qt (6.5+) and FFmpeg; it is built
+  and tested on Arch only.
+- Windows: the build isn't code-signed (SmartScreen warns on first start), and
+  Win+Left/Right don't snap the window to half the screen.
+
 ## [0.3.0-dev.1] - 2026-12-08
 
 Third dev build: plugins. Lua plugins can control playback, go online, add
@@ -243,6 +312,7 @@ Expect rough edges.
 - Windows: the build isn't code-signed (SmartScreen warns on first start), and
   Win+Left/Right don't snap the window to half the screen.
 
+[0.4.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.4.0-dev.1
 [0.3.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.3.0-dev.1
 [0.2.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.2.0-dev.1
 [0.1.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.1.0-dev.1
@@ -367,3 +437,36 @@ Expect rough edges.
 [b43bd8f]: https://github.com/musica-org/musica/commit/b43bd8f
 [96a2c49]: https://github.com/musica-org/musica/commit/96a2c49
 [3a50a99]: https://github.com/musica-org/musica/commit/3a50a99
+[13af071]: https://github.com/musica-org/musica/commit/13af071
+[ab90bec]: https://github.com/musica-org/musica/commit/ab90bec
+[9f3e9f8]: https://github.com/musica-org/musica/commit/9f3e9f8
+[c88d8b9]: https://github.com/musica-org/musica/commit/c88d8b9
+[95876ed]: https://github.com/musica-org/musica/commit/95876ed
+[54c73a3]: https://github.com/musica-org/musica/commit/54c73a3
+[1dac3fe]: https://github.com/musica-org/musica/commit/1dac3fe
+[52398b7]: https://github.com/musica-org/musica/commit/52398b7
+[84202f1]: https://github.com/musica-org/musica/commit/84202f1
+[0c7f2b2]: https://github.com/musica-org/musica/commit/0c7f2b2
+[0e7b857]: https://github.com/musica-org/musica/commit/0e7b857
+[dfef427]: https://github.com/musica-org/musica/commit/dfef427
+[7b1eec1]: https://github.com/musica-org/musica/commit/7b1eec1
+[f37d37f]: https://github.com/musica-org/musica/commit/f37d37f
+[9082f44]: https://github.com/musica-org/musica/commit/9082f44
+[92baddf]: https://github.com/musica-org/musica/commit/92baddf
+[8cc21a5]: https://github.com/musica-org/musica/commit/8cc21a5
+[0eaad56]: https://github.com/musica-org/musica/commit/0eaad56
+[1ceacaf]: https://github.com/musica-org/musica/commit/1ceacaf
+[21af3f3]: https://github.com/musica-org/musica/commit/21af3f3
+[a48db07]: https://github.com/musica-org/musica/commit/a48db07
+[53ff559]: https://github.com/musica-org/musica/commit/53ff559
+[8b909c8]: https://github.com/musica-org/musica/commit/8b909c8
+[07ee326]: https://github.com/musica-org/musica/commit/07ee326
+[80cd00f]: https://github.com/musica-org/musica/commit/80cd00f
+[baf547d]: https://github.com/musica-org/musica/commit/baf547d
+[5f07204]: https://github.com/musica-org/musica/commit/5f07204
+[f959533]: https://github.com/musica-org/musica/commit/f959533
+[6e885d1]: https://github.com/musica-org/musica/commit/6e885d1
+[fee9482]: https://github.com/musica-org/musica/commit/fee9482
+[37f7097]: https://github.com/musica-org/musica/commit/37f7097
+[66ff93f]: https://github.com/musica-org/musica/commit/66ff93f
+[3e316ef]: https://github.com/musica-org/musica/commit/3e316ef
