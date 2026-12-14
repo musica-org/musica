@@ -52,6 +52,12 @@ Window {
         window.page = "options"
     }
 
+    // A catalog's page: everything in it, or only what has an update.
+    function openCatalog(catalogPage, updates) {
+        catalogPage.filter = updates ? 2 : 0
+        window.page = "catalog/" + catalogPage.kind
+    }
+
     Settings {
         id: appSettings
         location: musicaSettingsFile   // app/Paths.h, set in main.cpp
@@ -66,9 +72,19 @@ Window {
         property bool setupDone: false   // first-run setup finished or declined (main.cpp sets it for older installs)
         property string language: ""     // UI language code (musica_<code>.ts); empty follows the system (main.cpp reads it at startup)
         onLanguageChanged: Qt.uiLanguage = language
+        property bool checkUpdates: true // look for theme and plugin updates in the background
     }
 
-    Component.onCompleted: titleBar.currentTab = appSettings.startupTab
+    property bool settingsRead: false // appSettings has the file's values, not the defaults
+    Component.onCompleted: {
+        titleBar.currentTab = appSettings.startupTab
+        settingsRead = true
+    }
+
+    // The catalogs, looked at in the background for updates (options › updates).
+    readonly property bool checkUpdates: settingsRead && appSettings.setupDone && appSettings.checkUpdates
+    Binding { target: ThemeCatalog; property: "autoRefresh"; value: window.checkUpdates }
+    Binding { target: PluginCatalog; property: "autoRefresh"; value: window.checkUpdates }
 
     // Close to tray (options › general): music keeps playing with the window
     // hidden, and the tray icon brings it back. Without a tray (some Linux
@@ -366,12 +382,13 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             onBack: window.page = "library"
-            onBrowseThemes: window.page = "catalog/themes"
-            onBrowsePlugins: window.page = "catalog/plugins"
+            onBrowseThemes: (updates) => window.openCatalog(themeCatalogPage, updates)
+            onBrowsePlugins: (updates) => window.openCatalog(pluginCatalogPage, updates)
         }
 
         // ---- Get new themes and plugins (the catalogs) ----
         CatalogPage {
+            id: themeCatalogPage
             kind: "themes"
             visible: window.page === "catalog/themes"
             anchors.top: divider.bottom
@@ -381,6 +398,7 @@ Window {
             onBack: window.openOptions(4)
         }
         CatalogPage {
+            id: pluginCatalogPage
             kind: "plugins"
             visible: window.page === "catalog/plugins"
             anchors.top: divider.bottom
@@ -499,6 +517,22 @@ Window {
                 function onInstalled(name) { toast.show(qsTr("installed “%1”: turn it on below").arg(name)) }
                 function onFailed(message) { toast.show(message) }
                 function onToast(message) { toast.show(message) }
+            }
+            Connections {
+                target: ThemeCatalog
+                enabled: !themeCatalogPage.visible
+                function onUpdatesFound(count) {
+                    toast.show(count === 1 ? qsTr("1 theme has an update: see options › themes")
+                                           : qsTr("%1 themes have updates: see options › themes").arg(count))
+                }
+            }
+            Connections {
+                target: PluginCatalog
+                enabled: !pluginCatalogPage.visible
+                function onUpdatesFound(count) {
+                    toast.show(count === 1 ? qsTr("1 plugin has an update: see options › plugins")
+                                           : qsTr("%1 plugins have updates: see options › plugins").arg(count))
+                }
             }
             Connections {
                 target: Player

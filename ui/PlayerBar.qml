@@ -392,6 +392,8 @@ Rectangle {
         IconButton {
             id: settingsButton
             source: Theme.iconSource("settings")
+            badge: ThemeCatalog.updates + PluginCatalog.updates > 0
+            toolTip: badge ? qsTr("there are updates for your themes or plugins") : ""
             onClicked: root.settingsClicked()
         }
     }

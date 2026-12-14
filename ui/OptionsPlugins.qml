@@ -10,7 +10,7 @@ Item {
 
     readonly property var plugins: Plugins.plugins
 
-    signal browse()   // "get new plugins": the plugin catalog's page (CatalogPage)
+    signal browse(bool updates)   // the plugin catalog's page (CatalogPage): "get new plugins", or the updates
 
     component SectionHeading: Text {
         x: Theme.pageMargin
@@ -31,15 +31,17 @@ Item {
     component PillButton: Rectangle {
         id: pill
         property alias text: label.text
+        property bool primary: false
         signal clicked()
         width: label.implicitWidth + Theme.get("OptionsPlugins.button.padding", 48)
         height: Theme.get("OptionsPlugins.button.height", 40)
         radius: height / 2
-        color: pillMouse.containsMouse ? Theme.buttonHover : Theme.button
+        color: primary ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                       : (pillMouse.containsMouse ? Theme.buttonHover : Theme.button)
         Text {
             id: label
             anchors.centerIn: parent
-            color: Theme.textPrimary
+            color: pill.primary ? Theme.textOnAccent : Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
         }
@@ -56,7 +58,7 @@ Item {
         spacing: Theme.get("OptionsPlugins.buttonSpacing", 16)
         PillButton { text: qsTr("open plugins folder"); onClicked: Plugins.openFolder() }
         PillButton { text: qsTr("reload"); onClicked: Plugins.reload() }
-        PillButton { text: qsTr("get new plugins"); onClicked: root.browse() }
+        PillButton { text: qsTr("get new plugins"); onClicked: root.browse(false) }
     }
 
     // What each permission lets a plugin do, as shown before turning it on.
@@ -242,6 +244,15 @@ Item {
             width: root.width
             topPadding: Theme.get("OptionsPlugins.topPadding", 20)
             spacing: Theme.get("OptionsPlugins.spacing", 24)
+
+            PillButton { // opens the catalog on its updates
+                x: Theme.pageMargin
+                visible: PluginCatalog.updates > 0
+                primary: true
+                text: PluginCatalog.updates === 1 ? qsTr("1 update available")
+                                                : qsTr("%1 updates available").arg(PluginCatalog.updates)
+                onClicked: root.browse(true)
+            }
 
             SectionHeading { text: qsTr("installed plugins") }
 

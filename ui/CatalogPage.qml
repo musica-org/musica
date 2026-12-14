@@ -8,7 +8,8 @@ import Musica.Core
 // design: the header follows options (back chevron, 66px heading), the rest
 // is a store in the manner of KDE's "Get New Stuff": search and a filter, a
 // grid of tiles, and a details view for one entry with its picture and
-// buttons. The list is fetched when the page opens, never in the background.
+// buttons. The list is fetched every time the page opens; one fetched before
+// (in the background, see Catalog) shows meanwhile.
 Item {
     id: root
 
@@ -37,8 +38,7 @@ Item {
         if (!visible)
             return
         openId = ""
-        if (catalog.status === "" || catalog.status === "failed")
-            catalog.refresh()
+        catalog.refresh()
     }
 
     // The back chevron leaves the details first, then the page.

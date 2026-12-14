@@ -1,16 +1,17 @@
 import QtQuick
+import Musica.Core
 
 // Options screen (Figma: Desktop - 12…19). Back chevron, "options" heading,
-// tab row; general, files, audio, hotkeys and credits are functional; themes,
-// plugins and updates are placeholders.
+// tab row. Themes and plugins show a dot while something installed from the
+// catalogs has an update.
 Item {
     id: root
 
-    required property QtObject settings   // app Settings (language, startupTab, libraryView, closeToTray)
+    required property QtObject settings   // app Settings (language, startupTab, libraryView, closeToTray, checkUpdates)
     property int currentTab: 0
     signal back()
-    signal browseThemes()   // options › themes › "get new themes"
-    signal browsePlugins()  // options › plugins › "get new plugins"
+    signal browseThemes(bool updates)   // options › themes: "get new themes", or the updates
+    signal browsePlugins(bool updates)  // options › plugins: "get new plugins", or the updates
 
     readonly property var tabs: [qsTr("general"), qsTr("files"), qsTr("audio"), qsTr("hotkeys"),
                                  qsTr("themes"), qsTr("plugins"), qsTr("updates"), qsTr("credits")]
@@ -60,14 +61,27 @@ Item {
                 delegate: Item {
                     required property string modelData
                     required property int index
+                    readonly property bool updates: (index === 4 && ThemeCatalog.updates > 0)
+                                                    || (index === 5 && PluginCatalog.updates > 0)
                     width: tabBar.tabWidth
                     height: tabBar.height
                     Text {
+                        id: tabText
                         anchors.centerIn: parent
                         text: parent.modelData
                         color: parent.index === root.currentTab ? Theme.textOnAccent : Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontBody
+                    }
+                    Rectangle { // updates dot
+                        anchors.left: tabText.right
+                        anchors.leftMargin: Theme.get("OptionsPage.tabBar.dotMargin", 6)
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: parent.updates
+                        width: Theme.get("OptionsPage.tabBar.dotSize", 8)
+                        height: width
+                        radius: width / 2
+                        color: parent.index === root.currentTab ? Theme.textOnAccent : Theme.accent
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -141,16 +155,17 @@ Item {
         OptionsThemes {
             anchors.fill: parent
             visible: root.currentTab === 4
-            onBrowse: root.browseThemes()
+            onBrowse: (updates) => root.browseThemes(updates)
         }
 
         OptionsPlugins {
             anchors.fill: parent
             visible: root.currentTab === 5
-            onBrowse: root.browsePlugins()
+            onBrowse: (updates) => root.browsePlugins(updates)
         }
 
         OptionsUpdates {
+            settings: root.settings
             anchors.fill: parent
             visible: root.currentTab === 6
         }

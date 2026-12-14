@@ -9,6 +9,7 @@ Item {
     property int size: Theme.get("IconButton.size", 32)
     property bool mirror: false
     property string toolTip: ""
+    property bool badge: false // a dot on the corner: something new behind it
     readonly property alias hovered: mouse.containsMouse
 
     ToolTip.visible: toolTip.length > 0 && mouse.containsMouse
@@ -36,6 +37,16 @@ Item {
         color: Theme.hover
         opacity: mouse.containsMouse ? Theme.iconHoverOpacity : 0
         Behavior on opacity { NumberAnimation { duration: Theme.duration("IconButton.hoverHighlight.duration", 120) } }
+    }
+
+    Rectangle {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        visible: root.badge
+        width: Theme.get("IconButton.badge.size", 10)
+        height: width
+        radius: width / 2
+        color: Theme.accent
     }
 
     MouseArea {

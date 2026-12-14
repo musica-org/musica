@@ -8,7 +8,7 @@ import Musica.Core
 Flickable {
     id: root
 
-    signal browse()
+    signal browse(bool updates)   // the catalog's page, or the updates in it
 
     clip: true
     contentHeight: column.height + Theme.get("OptionsThemes.bottomRoom", 40)
@@ -33,15 +33,17 @@ Flickable {
     component PillButton: Rectangle {
         id: pill
         property alias text: label.text
+        property bool primary: false
         signal clicked()
         width: label.implicitWidth + Theme.get("OptionsThemes.button.padding", 48)
         height: Theme.get("OptionsThemes.button.height", 40)
         radius: height / 2
-        color: pillMouse.containsMouse && enabled ? Theme.buttonHover : Theme.button
+        color: primary ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                       : (pillMouse.containsMouse && enabled ? Theme.buttonHover : Theme.button)
         Text {
             id: label
             anchors.centerIn: parent
-            color: pill.enabled ? Theme.textPrimary : Theme.textSecondary
+            color: pill.primary ? Theme.textOnAccent : pill.enabled ? Theme.textPrimary : Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField
         }
@@ -119,6 +121,15 @@ Flickable {
         topPadding: Theme.get("OptionsThemes.topPadding", 20)
         spacing: Theme.get("OptionsThemes.spacing", 24)
 
+        PillButton { // opens the catalog on its updates
+            x: Theme.pageMargin
+            visible: ThemeCatalog.updates > 0
+            primary: true
+            text: ThemeCatalog.updates === 1 ? qsTr("1 update available")
+                                            : qsTr("%1 updates available").arg(ThemeCatalog.updates)
+            onClicked: root.browse(true)
+        }
+
         SectionHeading { text: qsTr("built-in themes") }
 
         Flow {
@@ -154,7 +165,7 @@ Flickable {
             spacing: Theme.get("OptionsThemes.buttonSpacing", 16)
             PillButton { text: qsTr("open themes folder"); onClicked: Themes.openFolder() }
             PillButton { text: qsTr("reload"); onClicked: Themes.reload() }
-            PillButton { text: qsTr("get new themes"); onClicked: root.browse() }
+            PillButton { text: qsTr("get new themes"); onClicked: root.browse(false) }
         }
     }
 }
