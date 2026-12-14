@@ -109,6 +109,28 @@
       translations)
 - [ ] A first language
 
+### 0.4.1-dev.1 (draft release "Emergency Update 0.4.1", not published)
+- [x] Tray right-click menu on Windows (`5971bd1`), version 0.4.1, changelog
+- [ ] When the `windows` run on 774d79a (49353880285) is green, attach
+      `musica-0.4.1-dev.1-windows-x64.zip` and `-setup.exe` to the draft, and
+      point the draft's tag `v0.4.1-dev.1` at that commit or later
+- [ ] Windows only: no Linux download for 0.4.1 (see `BROKENTARBALL.md`)
+- [ ] The draft's text has no "Downloads" section yet, unlike 0.4.0's
+- [ ] Publish the draft (only when told to)
+
+### Linux packages for 0.5
+- [ ] Tarball segfaults on start in the `try` job (`BROKENTARBALL.md`)
+- [ ] Flatpak doesn't build in CI: `bwrap ... rofiles ... Permission denied`
+      on the FFmpeg module (try `flatpak-builder --disable-rofiles-fuse`)
+- [ ] AppImage and Flatpak ship from 0.5, not 0.4.1; the README already
+      lists them as downloads
+
+### Small things seen on the way
+- [ ] `ThemeThumbnail.qml:37-39`: "Unable to assign [undefined] to QColor"
+      at startup on Windows (theme previews in options › themes)
+- [ ] `dist\musica` on the Windows partition is a stale Dec 5 build; make it
+      again from `windows-release` before using it
+
 ### Packaging (later)
 - [x] Package Qt and FFmpeg inside Musica (`docs/linux.md`)
 - [x] Linux: AppImage
