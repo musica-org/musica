@@ -54,6 +54,9 @@ cmake --build build --target update_translations
 ```
 
 ## Writing translatable strings
+- Everything is lowercase, starts of sentences too, except proper names
+  (Musica, ReplayGain, GitHub, Neutral Sans) and units or acronyms (MB, API).
+  Translations follow the same rule.
 - Keep the whole sentence in one string, with `%1` for values:
   `qsTr("added %1 to “%2”").arg(what).arg(name)`, not pieces joined with `+`.
 - Counts: one string for one and one for more,

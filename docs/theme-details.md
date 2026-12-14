@@ -420,8 +420,8 @@ an id; the "Where" column shows which.
 |---|---|---|
 | `OptionsFiles.SectionHeading.centerY` | 32 | `OptionsFiles.qml:16` `property real centerY: 32` |
 | `OptionsFiles.SectionHeading.height` | 64 | `OptionsFiles.qml:18` `height: 64` |
-| `OptionsFiles.column.SectionHeading.centerY` | 22 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("Default folders"); height: 69; centerY: 2` |
-| `OptionsFiles.column.SectionHeading.height` | 69 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("Default folders"); height: 69; centerY: 2` |
+| `OptionsFiles.column.SectionHeading.centerY` | 22 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("default folders"); height: 69; centerY: 2` |
+| `OptionsFiles.column.SectionHeading.height` | 69 | `OptionsFiles.qml:95` `SectionHeading { text: qsTr("default folders"); height: 69; centerY: 2` |
 | `OptionsFiles.column.spacing` | 12 | `OptionsFiles.qml:93` `spacing: 12` |
 | `OptionsFiles.column.topPadding` | 20 | `OptionsFiles.qml:92` `topPadding: 20` |
 | `OptionsFiles.contentHeight` | 40 | `OptionsFiles.qml:11` `contentHeight: column.height + 40` |
