@@ -1,0 +1,133 @@
+# Builds Musica's Linux packages on every push: the tarball and the AppImage
+# (Qt and FFmpeg inside), and the Flatpak. Download them from the run's
+# "Artifacts" section. See docs/linux.md.
+name: linux
+
+on:
+  # Like windows.yml: pushes that only touch docs don't change the app.
+  push:
+    branches: [master]
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml', '.github/workflows/windows.yml']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    # The packages need the glibc they were built with or newer, so build on an
+    # old distribution. In a container, as GitHub retires its old images.
+    container: ubuntu:22.04
+    env:
+      # Same Qt as windows.yml.
+      QT_VERSION: "6.10.2"
+      QT_ROOT_DIR: /opt/Qt/6.10.2/gcc_64
+    steps:
+      - name: Install the build tools and libraries
+        # Second half: what Qt's libraries link to.
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates cmake curl file git nasm ninja-build \
+            patchelf pkg-config python3-pip xz-utils zlib1g-dev \
+            libbrotli1 libdbus-1-3 libegl-dev libfontconfig1 libfreetype6 libgl-dev \
+            libglib2.0-0 libgssapi-krb5-2 libpulse0 libssl3 libwayland-client0 \
+            libwayland-cursor0 libwayland-egl1 libx11-xcb1 libxcb-cursor0 \
+            libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-util1 \
+            libxcb-xfixes0 libxcb-xkb1 libxkbcommon-dev libxkbcommon-x11-0
+
+      - uses: actions/checkout@v7
+
+      - name: Cache Qt
+        id: qt
+        uses: actions/cache@v6
+        with:
+          path: /opt/Qt
+          key: qt-linux-${{ env.QT_VERSION }}-multimedia
+
+      - name: Install Qt
+        if: steps.qt.outputs.cache-hit != 'true'
+        run: |
+          pip3 install aqtinstall==3.3.0
+          aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -m qtmultimedia -O /opt/Qt
+
+      - name: Cache FFmpeg
+        uses: actions/cache@v6
+        with:
+          path: build/ffmpeg
+          key: ffmpeg-linux-${{ hashFiles('platform/linux/build-ffmpeg.sh') }}
+
+      - name: Build the packages
+        # The version is the newest one in the changelog, e.g. 0.4.0-dev.1.
+        run: |
+          version=$(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
+          platform/linux/package.sh "$version"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: musica-linux-x86_64
+          path: |
+            dist/musica-*.tar.gz
+            dist/musica-*.AppImage
+
+  # The packages have to run where there is no Qt, FFmpeg or OpenSSL 3 to fall
+  # back on, on a distribution other than the one they were built on.
+  try:
+    needs: package
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - name: Install what any desktop has
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            dbus-libs file fontconfig freetype glib2 libglvnd-egl libglvnd-glx libX11-xcb \
+            libwayland-client libwayland-cursor libwayland-egl libxkbcommon \
+            mesa-dri-drivers pulseaudio-libs tar xorg-x11-server-Xvfb
+      - uses: actions/download-artifact@v8
+        with:
+          name: musica-linux-x86_64
+      - name: Start them
+        # Still running after 10 seconds (timeout's exit code 124) is a pass.
+        # There's no FUSE in the container: the AppImage unpacks itself.
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          QT_QUICK_BACKEND: software
+        run: |
+          tar -xzf musica-*.tar.gz
+          chmod +x musica-*.AppImage
+          Xvfb :99 & sleep 2
+          for app in musica/musica ./musica-*.AppImage; do
+            code=0
+            DISPLAY=:99 timeout 10 "$app" || code=$?
+            [ "$code" = 124 ] || { echo "$app quit with $code"; exit 1; }
+          done
+
+  flatpak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Build the Flatpak
+        run: |
+          sudo flatpak-builder --install-deps-from=flathub --state-dir=build/flatpak-state \
+            --repo=build/flatpak-repo build/flatpak platform/linux/flatpak/io.github.musica_org.Musica.yml
+          version=$(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
+          mkdir -p dist
+          sudo flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            build/flatpak-repo "dist/musica-$version-linux-x86_64.flatpak" io.github.musica_org.Musica
+      - uses: actions/upload-artifact@v7
+        with:
+          name: musica-linux-flatpak
+          path: dist/musica-*.flatpak
