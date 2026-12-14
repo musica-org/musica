@@ -60,8 +60,8 @@ int main(int argc, char *argv[])
     }
     // Wayland matches the window to platform/linux/musica.desktop by this name
     // to pick the icon; X11, Windows and some Wayland desktops use the window
-    // icon directly.
-    QGuiApplication::setDesktopFileName(QStringLiteral("musica"));
+    // icon directly. In a Flatpak the entry is named after the app's ID.
+    QGuiApplication::setDesktopFileName(qEnvironmentVariable("FLATPAK_ID", QStringLiteral("musica")));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Musica/ui/assets/images/musica.svg")));
 
     av_log_set_level(AV_LOG_ERROR);
