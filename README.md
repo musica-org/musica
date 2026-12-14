@@ -53,7 +53,7 @@ Linux. Point it at your music folder and it builds a library of your albums
 and singles, with their covers, and plays them through FFmpeg, so just about
 any audio file works.
 
-It's built in C++ using Qt Quick, fully offline, and your playlists are plain `.m3u8` files that other music players can open too.
+It's built in C++ using Qt Quick, and your playlists are plain `.m3u8` files that other music players can open too. It works offline: Musica itself only goes online for the theme and plugin catalogs, when you browse them and to look for updates every 30 minutes (Options › updates turns that off). Plugins go online only if you allow it.
 
 > [!NOTE]
 > Early development: these are dev builds. Expect things to not work, be missing, be still in development, or straight up break.

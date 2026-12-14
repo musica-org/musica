@@ -30,7 +30,9 @@ and how to write a theme.
   [theme catalog](https://github.com/musica-org/themes): search, a filter
   (all, installed, updates), a grid of themes, and a page for each with its
   picture, details and buttons to install, update, use or remove it. The
-  list is fetched when that page opens, never in the background. Each
+  list is fetched every time that page opens, and in the background when
+  Musica starts and every 30 minutes, to tell you when a theme you installed
+  from it has an update (**Options › updates** turns that off). Each
   theme's zip is checked against the catalog's sha256 before it's unpacked
   and installed into the themes folder (with the catalog theme it
   `extends`, if any). To share yours, see the catalog's README.
@@ -264,4 +266,5 @@ page is `ui/CatalogPage.qml`): it reads
 checks its sha256, unpacks it with miniz (`third_party/miniz`; nothing
 outside the theme's folder, no links, at most 80 MB unpacked) and moves it
 into the themes folder. Installed versions are kept in the settings under
-`catalog/themes/<id>`.
+`catalog/themes/<id>`, and the versions the update message was shown for
+under `catalog/told-themes/<id>`.

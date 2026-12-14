@@ -17,8 +17,14 @@ page for each with what it may do, its version and license, and buttons to
 install, update, turn on or off, or remove it. A plugin that asks for
 permissions shows them before it's installed; installed from the catalog, a
 plugin is turned on at once. Each plugin's zip is checked against the
-catalog's sha256 before it's unpacked. The list is fetched when the page
-opens, never in the background. Musica's own plugins (Sleep Timer,
+catalog's sha256 before it's unpacked. The list is fetched every time
+the page opens, and in the background when Musica starts and every 30
+minutes, to tell you when a plugin you installed from it has an update: a
+dot on the settings button and on the plugins tab, a message the first time,
+and a button at the top of Options › plugins that opens the updates. Nothing
+is updated until you say so, and an update that asks for more permissions
+shows them first. **Options › updates** turns the background checks off.
+Musica's own plugins (Sleep Timer,
 ListenBrainz, Cover Finder, Bass Boost, Widget Gallery, and Lyrics' source)
 are in [musica-org/official-plugins](https://github.com/musica-org/official-plugins).
 To share yours, see the catalog's README.
