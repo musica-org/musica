@@ -461,10 +461,12 @@ void Plugins::scan()
             }
         }
     }
-    for (auto &old : m_plugins)
+    // The new list goes in first: stopping a plugin with a UI makes QML read
+    // m_plugins, where the ones kept above have left null pointers.
+    m_plugins.swap(found);
+    for (auto &old : found)
         if (old)
-            stopPlugin(*old); // its Plugin is deleted below; fail() checks for that
-    m_plugins = std::move(found);
+            stopPlugin(*old); // deleted when scan() returns; fail() checks for that
 
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
