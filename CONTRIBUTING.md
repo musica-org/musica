@@ -30,11 +30,11 @@ As you can probably see, all of the initial commits were made by Claude. Startin
 Language translations are up to the community to create, and I figured we should have some guidelines to keep all languages similar to each other.
 
 When you're translating Musica to a language:
-- Ensure every proper name has its initial UPPERCASE, and that everything else has its initial lowercase. This mantains consistency with the creative vision of Musica.
+- Ensure every proper name has its initial UPPERCASE, and that everything else has its initial lowercase. This maintains consistency with the creative vision of Musica.
     - Example: every phrase should be like "do you want to enable crossfade?", not "Do you want to enable crossfade?". Every phrase with a proper name should be like "do you want to enable ReplayGain?" and not "Do you want to enable ReplayGain?".
     - This obviously doesn't apply to plugins or themes, those are yours to do stuff with to your heart's content (as long as they are not malicious.)
 - Don't be afraid to take notes from other translations or request for help.
 - Don't let an AI do it all for you. Fixing some typos, sure, I've also done that and I'm doing it as I'm typing this at 5:22PM 12/14/2026, but don't COMPLETELY rely on it. Use your own head and don't be a meat proxy.
 - Don't use offensive language (this includes swear words, slurs, taboo words, etc...)
-- **ONLY USE TYPESCRIPT. I AM VERY SERIOUS ABOUT IT, ONLY USE TYPESCRIPT.**
+- **Only use Qt Linguist `.ts` files: copy `i18n/musica.ts` and fill in the `<translation>` lines. Never edit the `<source>` lines.**
 - Don't be afraid of fixing mistakes or typos someone else made in their own translations. Just don't be a dick about it.
