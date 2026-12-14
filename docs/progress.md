@@ -1,6 +1,6 @@
 # Current progress {#progress}
 
-Where Musica stands, as of 8 December 2026. Update this page when a feature
+Where Musica stands, as of 14 December 2026. Update this page when a feature
 lands. The detailed plans are under `docs/steps/`, and the short-term to-do
 list is `TODO.md`.
 
@@ -23,7 +23,8 @@ list is `TODO.md`.
 | Watching folders | The library's folders are watched; new, removed and renamed songs and folders show up a moment later; F5 rescans by hand | `11-watching-folders.md` |
 | First-run setup | Welcome screen and five steps on a new install: albums folder, playlists folder, close to tray, hotkeys; the playlists folder can now be chosen | `12-first-run.md` |
 | Plugins | Lua plugins dropped into Options › plugins, sandboxed (memory and time limits, crashes stop only the plugin): playback events and control, HTTP, JSON, settings, toasts, side panels and settings built from widgets, the library (reading, tag and cover changes kept in the database, playlists, the queue) and audio effects on the decoder thread; built-in Lyrics plugin (LRCLIB) | `13-plugins.md`, `docs/plugins.md` |
-| Translations | Every UI string translatable; one Qt Linguist file per language, built into the app; language choice in Options › general and at the start of the setup, switching at once | `docs/translations.md` |
+| Catalogs | Browse, install, update and remove themes and plugins from `musica-org/themes` and `musica-org/plugins`, each download checked against the catalog's sha256; updates looked for at startup and every 30 minutes, with notices (Options › updates turns it off) | `docs/themes.md`, `docs/plugins.md` |
+| Translations | English and Italian; every UI string translatable; one Qt Linguist file per language, built into the app, from a base file (`i18n/musica.ts`); language choice in Options › general and at the start of the setup, switching at once | `docs/translations.md` |
 | App icon and font | Musica icon on all three platforms, bundled Neutral Sans | n/a |
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
@@ -42,8 +43,7 @@ list is `TODO.md`.
 
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
-- **Options:** updates tab
-- **Translations:** a first language (the engine and every string are ready, `docs/translations.md`)
+- **Options:** updates of Musica itself (the updates tab only covers themes and plugins)
 - **Packaging:** installers, Linux packages (Flatpak, AppImage, AUR), a macOS build, code signing
 
 ## Known issues
