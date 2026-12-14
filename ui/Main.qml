@@ -152,7 +152,7 @@ Window {
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: window.visible ? qsTr("hide musica") : qsTr("show musica")
+                text: window.visible ? qsTr("hide Musica") : qsTr("show Musica")
                 onTriggered: window.toggleShown()
             }
             Platform.MenuItem {

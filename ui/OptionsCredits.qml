@@ -50,12 +50,12 @@ Item {
             topPadding: Theme.get("OptionsCredits.column.topPadding", 80)
 
             Heading { text: qsTr("credits") }
-            Line { text: qsTr("Fonts: %1").arg(qsTr("Neutral Sans by Barry Shawn")) }
-            Line { text: qsTr("Icons: %1").arg(qsTr("Material Symbols by Google")) }
-            Line { text: qsTr("Built with: %1").arg("Qt 6, FFmpeg, SQLite") }
-            Line { text: qsTr("License: %1").arg("MIT") }
-            Line { text: qsTr("Hosting and repository: %1").arg("GitHub") }
-            Line { text: qsTr("Version: %1").arg(Qt.application.version); color: Theme.textSecondary }
+            Line { text: qsTr("fonts: %1").arg(qsTr("Neutral Sans by Barry Shawn")) }
+            Line { text: qsTr("icons: %1").arg(qsTr("Material Symbols by Google")) }
+            Line { text: qsTr("built with: %1").arg("Qt 6, FFmpeg, SQLite") }
+            Line { text: qsTr("license: %1").arg("MIT") }
+            Line { text: qsTr("hosting and repository: %1").arg("GitHub") }
+            Line { text: qsTr("version: %1").arg(Qt.application.version); color: Theme.textSecondary }
 
             // Push "special thanks" towards the bottom when there's room.
             Item {
@@ -67,7 +67,7 @@ Item {
 
             Heading { text: qsTr("special thanks") }
             Repeater {
-                model: [qsTr("Barry Shawn, for Neutral Sans"), qsTr("the contributors"), qsTr("github"), qsTr("and you, of course")]
+                model: [qsTr("Barry Shawn, for Neutral Sans"), qsTr("the contributors"), qsTr("GitHub"), qsTr("and you, of course")]
                 delegate: Line {
                     required property string modelData
                     text: modelData
@@ -111,7 +111,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: qsTr("check out the github repository to report bugs, contribute or fork the project!")
+            text: qsTr("check out the GitHub repository to report bugs, contribute or fork the project!")
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField

@@ -223,7 +223,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("tip: download plugins from github!")
+            text: qsTr("tip: download plugins from GitHub!")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontField

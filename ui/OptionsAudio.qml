@@ -135,7 +135,7 @@ Flickable {
 
     OptionRow {
         y: root.rowY(4) - height / 2
-        label: qsTr("replaygain")
+        label: qsTr("ReplayGain")
         Dropdown {
             id: rgBox
             model: [qsTr("off"), qsTr("track"), qsTr("album"), qsTr("global")]

@@ -154,7 +154,7 @@ Rectangle {
                   : root.current === "playlists"
                   ? qsTr("do you already have your playlists on your system? if so, add a “playlists” folder here.")
                   : root.current === "tray"
-                  ? qsTr("when you close the window, should musica keep playing from the system tray?")
+                  ? qsTr("when you close the window, should Musica keep playing from the system tray?")
                   : qsTr("do you want to review and/or edit your keybinds?")
         }
         Row {
@@ -220,7 +220,7 @@ Rectangle {
     FolderDialog {
         id: folderDialog
         property string target: "albums"
-        title: target === "albums" ? qsTr("Choose albums folder") : qsTr("Choose playlists folder")
+        title: target === "albums" ? qsTr("choose albums folder") : qsTr("choose playlists folder")
         onAccepted: {
             if (target === "albums")
                 Library.setAlbumsFolder(selectedFolder)

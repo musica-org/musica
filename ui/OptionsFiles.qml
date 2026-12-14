@@ -92,20 +92,20 @@ Flickable {
         topPadding: Theme.get("OptionsFiles.column.topPadding", 20)
         spacing: Theme.get("OptionsFiles.column.spacing", 12)
 
-        SectionHeading { text: qsTr("Default folders"); height: Theme.get("OptionsFiles.column.SectionHeading.height", 69); centerY: Theme.get("OptionsFiles.column.SectionHeading.centerY", 22) }
+        SectionHeading { text: qsTr("default folders"); height: Theme.get("OptionsFiles.column.SectionHeading.height", 69); centerY: Theme.get("OptionsFiles.column.SectionHeading.centerY", 22) }
 
         FolderRow {
-            name: qsTr("Albums")
+            name: qsTr("albums")
             path: Library.albumsFolder
             onClicked: { dialog.target = "albums"; dialog.open() }
         }
         FolderRow {
-            name: qsTr("Playlists")
+            name: qsTr("playlists")
             path: Library.playlistsFolder
             onClicked: { dialog.target = "playlists"; dialog.open() }
         }
 
-        SectionHeading { text: qsTr("Custom folders") }
+        SectionHeading { text: qsTr("custom folders") }
 
         Repeater {
             model: Library.folders
@@ -118,7 +118,7 @@ Flickable {
         }
 
         FolderRow {
-            name: qsTr("Add a folder")
+            name: qsTr("add a folder")
             iconColor: Theme.folderAdd
             plus: true
             onClicked: { dialog.target = "custom"; dialog.open() }
@@ -128,8 +128,8 @@ Flickable {
     FolderDialog {
         id: dialog
         property string target: "custom"
-        title: target === "albums" ? qsTr("Choose albums folder")
-             : target === "playlists" ? qsTr("Choose playlists folder") : qsTr("Add a folder")
+        title: target === "albums" ? qsTr("choose albums folder")
+             : target === "playlists" ? qsTr("choose playlists folder") : qsTr("add a folder")
         onAccepted: {
             if (target === "albums")
                 Library.setAlbumsFolder(selectedFolder)
