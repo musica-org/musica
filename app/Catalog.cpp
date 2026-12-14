@@ -122,7 +122,7 @@ void Catalog::readIndex(const QByteArray &data)
     if (index.value(QStringLiteral("format")).toInt() != 1
         || index.value(QStringLiteral("kind")).toString() != m_kind) {
         if (m_indexData.isEmpty())
-            setStatus(QStringLiteral("failed"), tr("The catalog isn't in a format this version of Musica can read."));
+            setStatus(QStringLiteral("failed"), tr("the catalog isn't in a format this version of Musica can read."));
         return;
     }
     m_indexData = data;
@@ -227,7 +227,7 @@ void Catalog::install(const QString &id)
     if (e.isEmpty() || m_queue.contains(id))
         return;
     if (!e.value(QStringLiteral("compatible")).toBool()) {
-        emit installFailed(id, tr("It needs Musica %1 or newer.").arg(e.value(QStringLiteral("musica")).toString()));
+        emit installFailed(id, tr("it needs Musica %1 or newer.").arg(e.value(QStringLiteral("musica")).toString()));
         return;
     }
     m_queue.append(id);
@@ -255,7 +255,7 @@ void Catalog::next()
         const QByteArray zip = reply->readAll();
         if (reply->error() != QNetworkReply::NoError || zip.size() > max) {
             const QString why = reply->property("tooBig").toBool() || zip.size() > max
-                                    ? tr("The download is over %1 MB.").arg(max / (1024 * 1024))
+                                    ? tr("the download is over %1 MB.").arg(max / (1024 * 1024))
                                     : reply->errorString();
             emit installFailed(e.value(QStringLiteral("id")).toString(), why);
         } else {
@@ -278,7 +278,7 @@ void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
     // The checksum pins the zip the catalog reviewed.
     if (QCryptographicHash::hash(zip, QCryptographicHash::Sha256).toHex()
         != entry.value(QStringLiteral("sha256")).toString().toLatin1()) {
-        fail(tr("The download isn't the one the catalog lists: it may have changed since it was checked."));
+        fail(tr("the download isn't the one the catalog lists: it may have changed since it was checked."));
         return;
     }
 
@@ -287,7 +287,7 @@ void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
     QDir staging(Paths::dataDir() + QStringLiteral("/catalog-download"));
     staging.removeRecursively();
     if (!QDir().mkpath(staging.path())) {
-        fail(tr("Couldn't make the folder %1.").arg(QDir::toNativeSeparators(staging.path())));
+        fail(tr("couldn't make the folder %1.").arg(QDir::toNativeSeparators(staging.path())));
         return;
     }
     if (const QString why = unpack(entry, zip, staging.path()); !why.isEmpty()) {
@@ -304,13 +304,13 @@ void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
         const QFileInfo info(old);
         if ((info.isDir() && !QDir(old).removeRecursively()) || (info.isFile() && !QFile::remove(old))) {
             staging.removeRecursively();
-            fail(tr("Couldn't replace the copy already in %1: is it open somewhere?").arg(QDir::toNativeSeparators(m_folder)));
+            fail(tr("couldn't replace the copy already in %1: is it open somewhere?").arg(QDir::toNativeSeparators(m_folder)));
             return;
         }
     }
     if (!QDir().rename(staging.filePath(name), target)) {
         staging.removeRecursively();
-        fail(tr("Couldn't move it into %1.").arg(QDir::toNativeSeparators(m_folder)));
+        fail(tr("couldn't move it into %1.").arg(QDir::toNativeSeparators(m_folder)));
         return;
     }
     staging.removeRecursively();
@@ -334,7 +334,7 @@ void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
 QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const QString &staging) const
 {
     const QString id = entry.value(QStringLiteral("id")).toString();
-    const QString bad = tr("The download isn't a zip Musica can install.");
+    const QString bad = tr("the download isn't a zip Musica can install.");
     mz_zip_archive archive{};
     if (!mz_zip_reader_init_mem(&archive, zip.constData(), static_cast<size_t>(zip.size()), 0))
         return bad;
@@ -346,7 +346,7 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
     QString why;
     const mz_uint count = mz_zip_reader_get_num_files(&archive);
     if (count > kMaxFiles)
-        why = tr("The download holds over %1 files.").arg(kMaxFiles);
+        why = tr("the download holds over %1 files.").arg(kMaxFiles);
     for (mz_uint i = 0; why.isEmpty() && i < count; ++i) {
         mz_zip_archive_file_stat stat;
         if (!mz_zip_reader_file_stat(&archive, i, &stat)) {
@@ -355,11 +355,11 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
         }
         const QString name = QString::fromUtf8(stat.m_filename).replace(QLatin1Char('\\'), QLatin1Char('/'));
         if (!safeName(name.endsWith(QLatin1Char('/')) ? name.chopped(1) : name)) {
-            why = tr("The download has a file that would land outside its folder: %1").arg(name);
+            why = tr("the download has a file that would land outside its folder: %1").arg(name);
             break;
         }
         if (((stat.m_external_attr >> 16) & 0170000) == 0120000) {
-            why = tr("The download has a link in it: %1").arg(name);
+            why = tr("the download has a link in it: %1").arg(name);
             break;
         }
         if (stat.m_is_encrypted || !stat.m_is_supported) {
@@ -370,7 +370,7 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
             continue;
         total += static_cast<qint64>(stat.m_uncomp_size);
         if (total > maxTotal) {
-            why = tr("The download unpacks to over %1 MB.").arg(maxTotal / (1024 * 1024));
+            why = tr("the download unpacks to over %1 MB.").arg(maxTotal / (1024 * 1024));
             break;
         }
         size_t size = 0;
@@ -411,7 +411,7 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
         QDir().mkpath(QFileInfo(path).path());
         QFile out(path);
         if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
-            return tr("Couldn't write %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
+            return tr("couldn't write %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
     }
     return {};
 }
