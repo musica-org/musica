@@ -40,6 +40,9 @@ list is `TODO.md`.
 - **Dev build 0.3.0** (`v0.3.0-dev.1`, 8 December 2026): Windows zip and
   Linux tarball; Lua plugins (playback, HTTP, settings, panels, the
   library, audio effects) and the built-in Lyrics plugin.
+- **Dev build 0.4.0** (`v0.4.0-dev.1`, 14 December 2026): Windows zip and
+  Linux tarball; the theme and plugin catalogs, update notices and the
+  Italian translation.
 
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
