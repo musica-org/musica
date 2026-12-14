@@ -75,6 +75,12 @@ Item {
         }
         return permission
     }
+    // What an update may do that the installed plugin may not: it stays on
+    // after updating, so these are asked for first.
+    function newPermissions(e) {
+        const p = plugins ? local(e) : null
+        return p === null ? [] : (e.permissions || []).filter(permission => p.permissions.indexOf(permission) < 0)
+    }
     function permissionsText(e) { return (e.permissions || []).map(permissionText).join(", ") }
 
     // What an entry's main button says and does.
@@ -98,7 +104,9 @@ Item {
         return actionEnabled(e) && (e.update || !e.installed || (e.fromCatalog && !inUse(e)))
     }
     function act(e) {
-        if (e.update)
+        if (e.update && newPermissions(e).length > 0)
+            updatePopup.ask(e)
+        else if (e.update)
             catalog.install(e.id)
         else if (e.installed && !e.fromCatalog)
             replacePopup.ask(e)
@@ -559,6 +567,25 @@ Item {
         onChosen: (index) => {
             if (index === 1)
                 root.install(entry)
+        }
+    }
+
+    // An update that asks for more permissions than the installed version.
+    ConfirmPopup {
+        id: updatePopup
+        property var entry: ({})
+        property string added: ""
+        function ask(e) {
+            entry = e
+            added = root.newPermissions(e).map(root.permissionText).join(", ")
+            open()
+        }
+        title: qsTr("update “%1”?").arg(entry.name || "")
+        message: qsTr("the new version will also be able to %1.").arg(added)
+        buttons: [qsTr("cancel"), qsTr("update")]
+        onChosen: (index) => {
+            if (index === 1)
+                root.catalog.install(entry.id)
         }
     }
 
