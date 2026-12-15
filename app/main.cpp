@@ -10,6 +10,7 @@
 #include "app/Plugins.h"
 #include "app/Themes.h"
 #include "platform/MediaKeys.h"
+#include "platform/WindowSnap.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -151,7 +152,10 @@ int main(int argc, char *argv[])
     engine.loadFromModule("Musica", "Main");
 
     // System-wide media keys and the desktop's now-playing controls.
-    MediaKeys mediaKeys(&player, qobject_cast<QWindow *>(engine.rootObjects().value(0)));
+    auto *window = qobject_cast<QWindow *>(engine.rootObjects().value(0));
+    MediaKeys mediaKeys(&player, window);
+    // Snapping the frameless window (Win+Left/Right on Windows).
+    WindowSnap::enable(window);
     plugins.start();
 
     return app.exec();

@@ -62,6 +62,7 @@ qt_add_executable(musica
     app/Themes.h           app/Themes.cpp
     platform/LegacySettings.h platform/LegacySettings.cpp
     platform/MediaKeys.h
+    platform/WindowSnap.h
     audio/Decoder.h        audio/Decoder.cpp
     audio/Loudness.h       audio/Loudness.cpp
     audio/AudioEngine.h    audio/AudioEngine.cpp
@@ -221,15 +222,16 @@ target_link_libraries(musica PRIVATE
     musica_miniz
 )
 
-# Media keys (platform/MediaKeys.h): one implementation per OS.
+# Media keys (platform/MediaKeys.h) and window snapping (platform/WindowSnap.h):
+# one implementation per OS.
 if(WIN32)
     # System Media Transport Controls through C++/WinRT (Windows SDK headers).
-    target_sources(musica PRIVATE platform/windows/MediaKeys.cpp)
+    target_sources(musica PRIVATE platform/windows/MediaKeys.cpp platform/windows/WindowSnap.cpp)
     target_link_libraries(musica PRIVATE windowsapp)
 elseif(APPLE)
-    target_sources(musica PRIVATE platform/MediaKeys.cpp)
+    target_sources(musica PRIVATE platform/MediaKeys.cpp platform/WindowSnap.cpp)
 else()
-    target_sources(musica PRIVATE platform/linux/MediaKeys.cpp)
+    target_sources(musica PRIVATE platform/linux/MediaKeys.cpp platform/WindowSnap.cpp)
     target_link_libraries(musica PRIVATE Qt6::DBus)
 endif()
 
