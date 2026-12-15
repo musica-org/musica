@@ -31,6 +31,12 @@ jobs:
           ( cat docs/Doxyfile
             echo "PROJECT_NUMBER = $version"
             echo "HAVE_DOT = YES" ) | doxygen -
+      - name: Add the favicon
+        # Doxygen 1.9.8 can't: the app icon, as SVG where browsers take it and
+        # .ico elsewhere (both copied by docs/Doxyfile).
+        run: |
+          sed -i 's|</head>|<link rel="icon" href="musica.ico" sizes="any"/>\n<link rel="icon" href="musica.svg" type="image/svg+xml"/>\n</head>|' \
+            build/docs/html/*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/docs/html

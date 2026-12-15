@@ -39,7 +39,10 @@ HTML_EXTRA_FILES       = ui/assets/fonts/NeutralSans_Regular.ttf \
                          ui/assets/fonts/NeutralSans_Meidum.ttf \
                          ui/assets/fonts/NeutralSans_Bold.ttf \
                          ui/assets/fonts/NeutralSans_Black.ttf \
-                         ui/assets/fonts/OFL.txt
+                         ui/assets/fonts/OFL.txt \
+                         platform/windows/musica.ico
+# The favicon: musica.ico (above) and musica.svg (PROJECT_LOGO). Doxygen 1.9.8
+# has no setting for it, so the docs workflow adds the <link>s to the pages.
 
 # Qt macros that would otherwise confuse the parser.
 MACRO_EXPANSION        = YES
