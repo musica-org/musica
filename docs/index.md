@@ -1,3 +1,4 @@
+## New look, who dis?
 # Musica developer documentation {#mainpage}
 
 Musica is a native desktop music player for Windows, macOS and Linux, written
