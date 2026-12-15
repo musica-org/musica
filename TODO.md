@@ -111,15 +111,17 @@
 
 ### 0.4.1-dev.1 (draft release "Emergency Update 0.4.1", not published)
 - [x] Tray right-click menu on Windows (`5971bd1`), version 0.4.1, changelog
-- [ ] When the `windows` run on 774d79a (49353880285) is green, attach
-      `musica-0.4.1-dev.1-windows-x64.zip` and `-setup.exe` to the draft, and
-      point the draft's tag `v0.4.1-dev.1` at that commit or later
-- [ ] Windows only: no Linux download for 0.4.1 (see `BROKENTARBALL.md`)
-- [ ] The draft's text has no "Downloads" section yet, unlike 0.4.0's
+- [x] Windows zip and `-setup.exe` (run 49353880285, on 774d79a) attached to
+      the draft
+- [x] Linux tarball attached too (run 49500030790, on 6455bb8): it crashed on
+      X11 because it carried an old `libxkbcommon-x11` with the system's newer
+      `libxkbcommon`; both are bundled now (`6455bb8`)
+- [x] The draft's text has a "Downloads" section, like 0.4.0's
 - [ ] Publish the draft (only when told to)
 
 ### Linux packages for 0.5
-- [ ] Tarball segfaults on start in the `try` job (`BROKENTARBALL.md`)
+- [x] Tarball segfaults on start in the `try` job (fixed in `6455bb8`); the
+      AppImage starts too
 - [ ] Flatpak doesn't build in CI: `bwrap ... rofiles ... Permission denied`
       on the FFmpeg module (try `flatpak-builder --disable-rofiles-fuse`)
 - [ ] AppImage and Flatpak ship from 0.5, not 0.4.1; the README already
