@@ -25,9 +25,9 @@ Manage the play queue without accidentally replacing it.
   trackpad tap can't replace the queue.
 - **Feedback:** a purple pill above the player bar says "added N songs to
   queue" or "playing N songs next".
-- **Show metadata** (right-click only, single songs only; hidden on album tiles
-  with several songs): a popup styled after the Figma notification popups
-  (`Frame 12`). It lists every tag in the file, the audio details (codec,
+- **Show metadata** (right-click only, single songs only; hidden on album and
+  playlist tiles, even with one song): a popup styled after the Figma
+  notification popups (`Frame 12`). It lists every tag in the file, the audio details (codec,
   sample rate, channels, bit depth, bitrate, length) and the file details
   (path, container, size, modified, cover art). Values are selectable for
   copying; Esc, clicking outside, or "close" dismiss it.

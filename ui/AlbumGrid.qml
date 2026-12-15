@@ -13,7 +13,12 @@ Item {
     readonly property int cellH: Theme.coverSize + Theme.captionHeight + Theme.coverGapY
     readonly property int columns: Math.max(1, Math.floor((width + Theme.coverGapX) / cellW))
 
-    TrackMenu { id: menu }
+    // Right-click: play / queue / add to playlist. No "show metadata": an
+    // album with one song is still an album.
+    TrackMenu {
+        id: menu
+        metadataEntry: false
+    }
 
     GridView {
         id: grid

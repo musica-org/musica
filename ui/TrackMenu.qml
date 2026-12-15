@@ -26,8 +26,8 @@ Menu {
     // An empty playlist has nothing to play or add: only its delete entry shows.
     readonly property bool hasTracks: queueTracks.length > 0
 
-    /// Off where the menu is for a whole playlist: one song in it doesn't
-    /// make the playlist a song.
+    /// Off where the menu is for a whole album or playlist: one song in it
+    /// doesn't make it a song.
     property bool metadataEntry: true
     readonly property bool singleSong: metadataEntry && queueTracks.length === 1
 

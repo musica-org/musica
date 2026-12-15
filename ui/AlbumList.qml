@@ -12,7 +12,12 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     model: Library.albums
 
-    TrackMenu { id: menu }
+    // Right-click: play / queue / add to playlist. No "show metadata": an
+    // album with one song is still an album.
+    TrackMenu {
+        id: menu
+        metadataEntry: false
+    }
 
     delegate: Item {
         id: row
