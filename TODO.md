@@ -94,12 +94,16 @@
   `tools/check.py` in CI, published as `index.json` on GitHub Pages
 - [x] Browse and install themes from the catalog (options › themes)
 - [x] Browse and install plugins, with their permissions shown before install
-- [ ] Update notices for installed themes and plugins
+- [x] Update notices for installed themes and plugins (startup and every
+  30 minutes, a toast, dots on options; Options › updates turns them off)
 - [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its
   catalog entry (sha256, version and permissions from `plugin.json`) and
   opens the pull request
 - [ ] Theme creator: "share", the same for themes
 - [ ] Link the catalogs from `docs/themes.md` and `docs/plugins.md`
+- [x] Zips unpacked: dropped on Options › plugins, or put in the plugins or
+  themes folder (then moved to the trash), with the catalog's checks
+  (`Catalog::unpackFile`)
 
 ### Translations
 - [x] Translation engine: one Qt Linguist `.ts` file per language

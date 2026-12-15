@@ -20,6 +20,11 @@ and how to write a theme.
   |---|---|---|
   | `%LOCALAPPDATA%\Musica\themes` | `~/.local/share/Musica/themes` | `~/Library/Application Support/Musica/themes` |
 
+  A zip put in the folder is unpacked there (with the same checks as a
+  catalog download) and moved to the trash: it may hold `.json` themes,
+  theme folders, or one theme's files (the folder is named after the zip),
+  also inside one more folder, as GitHub's "download ZIP" makes them.
+
   The folder is watched: a theme added, changed or removed shows up at once,
   and the theme in use is reapplied as soon as its file is saved, so you can
   edit a theme and watch Musica change. **Options › themes** has an "open

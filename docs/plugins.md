@@ -29,8 +29,8 @@ ListenBrainz, Cover Finder, Bass Boost, Widget Gallery, and Lyrics' source)
 are in [musica-org/official-plugins](https://github.com/musica-org/official-plugins).
 To share yours, see the catalog's README.
 
-**By hand:** drag the plugin's folder onto **Options › plugins**, or copy it
-into the plugins folder:
+**By hand:** drag the plugin's folder, or a zip of it, onto
+**Options › plugins**, or copy either into the plugins folder:
 
 | Windows | Linux | macOS |
 |---|---|---|
@@ -39,6 +39,12 @@ into the plugins folder:
 Plugins added by hand start **off**: turn them on in Options › plugins. A plugin that
 asks for permissions shows them first. Musica remembers which plugins are on
 and starts them with the app.
+
+A zip is unpacked with the same checks as a catalog download (nothing outside
+its folder, no links, 5 MB at most) and, if it was in the plugins folder,
+moved to the trash. It may hold one plugin's files (the folder is named after
+the zip), plugin folders, or either inside one more folder, as GitHub's
+"download ZIP" makes them.
 
 The folder is watched: adding, changing or deleting a plugin's files shows up
 at once, and a plugin that is on restarts when its files change, which makes
