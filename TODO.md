@@ -44,7 +44,7 @@
       avcodec-61, avformat-61, avutil-59, swresample-5, swscale-8; avutil-61 is
       ours): playback fine on `windowsmediaplugin`, 169 -> 150 MB (2026-12-06)
 - [ ] Try the tray and media keys on Windows (both built, untried there)
-- [ ] Windows installer
+- [x] Windows installer
 
 ### Still waiting from earlier
 - [x] Fix the launcher's "could not find the program musica" error
@@ -70,7 +70,7 @@
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
 - [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
 - [x] Options › plugins (comes with the plugin engine, see 0.3.0 below)
-- [ ] Options › updates
+- [x] Options › updates
 
 ### Now: equalizer and ReplayGain
 - [x] Equalizer (`docs/steps/08-equalizer-replaygain.md`)
@@ -93,7 +93,7 @@
   `tools/check.py` in CI, published as `index.json` on GitHub Pages
 - [x] Browse and install themes from the catalog (options › themes)
 - [x] Browse and install plugins, with their permissions shown before install
-- [ ] Update notices for installed themes and plugins
+- [x] Update notices for installed themes and plugins
 - [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its
   catalog entry (sha256, version and permissions from `plugin.json`) and
   opens the pull request
@@ -107,7 +107,7 @@
 - [x] Every UI string through `qsTr()` / `tr()`
 - [x] Language choice as the first screen of the setup (when there are
       translations)
-- [ ] A first language
+- [x] A first language (Italian)
 
 ### 0.4.1-dev.1 (draft release "Emergency Update 0.4.1", not published)
 - [x] Tray right-click menu on Windows (`5971bd1`), version 0.4.1, changelog
@@ -117,7 +117,22 @@
       X11 because it carried an old `libxkbcommon-x11` with the system's newer
       `libxkbcommon`; both are bundled now (`6455bb8`)
 - [x] The draft's text has a "Downloads" section, like 0.4.0's
-- [ ] Publish the draft (only when told to)
+- [x] Published 15 December 2026, tag on `13161b1`
+
+### 1.0: the first major release
+Scope not settled yet: the core is a stable Windows and Linux release;
+macOS and code signing are in or out depending on a Mac and SignPath.
+- [ ] Flatpak building in CI (see "Linux packages for 0.5" below)
+- [ ] Try the tray and media keys on Windows
+- [ ] `ThemeThumbnail.qml` warnings at startup (see "Small things" below)
+- [ ] Musica updating itself (the updates tab only covers themes and plugins)
+- [ ] Tests and a code style (open question in `AGENTS.md`)
+- [ ] Plugin publisher and theme creator "share", catalogs linked from
+      `docs/themes.md` and `docs/plugins.md` (see "Sharing" above)
+- [ ] Flathub
+- [ ] Windows code signing (SignPath Foundation first)
+- [ ] macOS build, and media keys there
+- [ ] Win+Left/Right snapping (low priority)
 
 ### Linux packages for 0.5
 - [x] Tarball segfaults on start in the `try` job (fixed in `6455bb8`); the
