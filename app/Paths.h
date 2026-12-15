@@ -13,6 +13,11 @@
 /// | settings.ini | `%LOCALAPPDATA%\Musica` | `~/.config/Musica` | `~/Library/Preferences/Musica` |
 ///
 /// (Linux honours `$XDG_DATA_HOME`, `$XDG_CACHE_HOME` and `$XDG_CONFIG_HOME`.)
+///
+/// A **portable** copy keeps everything in its own folder instead: when a
+/// `portable.txt` file sits in the folder above the executable's (next to
+/// `bin`, as in the Windows portable zip), data and settings.ini go in
+/// `data` there, and the cache in `data/cache`.
 /// The music itself (albums and playlists folders) is chosen in the app and
 /// defaults to the OS Music folder; see Library.
 namespace Paths {
@@ -21,8 +26,12 @@ namespace Paths {
 /// kept them (`Musica/Musica` folders, the database in Windows' Roaming
 /// profile, settings in the registry, `Musica.conf` or a plist). Call once,
 /// right after the QGuiApplication is created and its application name set,
-/// before anything reads settings or opens the database.
+/// before anything reads settings or opens the database. A portable copy
+/// moves nothing: those files belong to an installed Musica.
 void init();
+
+/// Whether this copy is portable (see above).
+bool portable();
 
 /// Folder for the library database. Created if missing.
 QString dataDir();

@@ -10,9 +10,22 @@
 
 namespace {
 
-QString location(QStandardPaths::StandardLocation which)
+/// The portable copy's `data` folder, or "" when this copy isn't portable.
+QString portableData()
 {
-    const QString dir = QStandardPaths::writableLocation(which);
+    static const QString dir = [] {
+        const QDir root(QCoreApplication::applicationDirPath() + QStringLiteral("/.."));
+        return QFileInfo::exists(root.filePath(QStringLiteral("portable.txt")))
+                   ? QDir::cleanPath(root.absoluteFilePath(QStringLiteral("data")))
+                   : QString();
+    }();
+    return dir;
+}
+
+/// `which` (or, portable, `sub` in the data folder), created if missing.
+QString location(QStandardPaths::StandardLocation which, const QString &sub = QString())
+{
+    const QString dir = Paths::portable() ? portableData() + sub : QStandardPaths::writableLocation(which);
     QDir().mkpath(dir);
     return dir;
 }
@@ -105,6 +118,10 @@ namespace Paths {
 
 void init()
 {
+    // A portable copy starts out on its own: what's in the usual places
+    // belongs to an installed Musica.
+    if (portable())
+        return;
     // No organization: Qt would put it in front of the application name in
     // every path ("Musica/Musica").
     const OldLocations old = oldLocations();
@@ -120,7 +137,12 @@ QString dataDir()
 
 QString cacheDir()
 {
-    return location(QStandardPaths::CacheLocation);
+    return location(QStandardPaths::CacheLocation, QStringLiteral("/cache"));
+}
+
+bool portable()
+{
+    return !portableData().isEmpty();
 }
 
 QString settingsFile()
