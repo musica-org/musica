@@ -120,8 +120,11 @@ jobs:
           sudo apt-get install -y flatpak flatpak-builder
           sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
       - name: Build the Flatpak
+        # --disable-rofiles-fuse: as root, flatpak-builder's rofiles-fuse
+        # mount can't be read by bwrap ("Can't find source path
+        # .../rofiles/.../files: Permission denied" on the first module).
         run: |
-          sudo flatpak-builder --install-deps-from=flathub --state-dir=build/flatpak-state \
+          sudo flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --state-dir=build/flatpak-state \
             --repo=build/flatpak-repo build/flatpak platform/linux/flatpak/io.github.musica_org.Musica.yml
           version=$(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
           mkdir -p dist
