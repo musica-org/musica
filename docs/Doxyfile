@@ -9,6 +9,11 @@ OUTPUT_DIRECTORY       = build/docs
 INPUT                  = app audio library platform docs
 FILE_PATTERNS          = *.h *.cpp *.md
 RECURSIVE              = YES
+# Doxygen 1.9.8's source browser reads `std::chrono::duration<double>(...)`
+# in PluginEffects.cpp as Player::duration and then links `bool`, `const`
+# and the like all over Player's page to it. The file has no doc comments,
+# so only its source listing goes.
+EXCLUDE                = app/PluginEffects.cpp
 USE_MDFILE_AS_MAINPAGE = docs/index.md
 FULL_PATH_NAMES        = YES
 STRIP_FROM_PATH        = .
@@ -21,6 +26,20 @@ SOURCE_BROWSER         = YES
 GENERATE_TREEVIEW      = YES
 GENERATE_LATEX         = NO
 WARN_IF_UNDOCUMENTED   = NO
+
+# Musica's look: the dark theme's colours and Neutral Sans
+# (docs/doxygen/musica.css). Dark only, like the app, which doesn't follow
+# the system's light/dark mode either. AUTO_DARK, not DARK or LIGHT: only
+# the automatic styles' CSS is made of colour variables, which musica.css
+# sets for both of their modes (DARK and LIGHT have the colours written out).
+PROJECT_LOGO           = ui/assets/images/musica.svg
+HTML_COLORSTYLE        = AUTO_DARK
+HTML_EXTRA_STYLESHEET  = docs/doxygen/musica.css
+HTML_EXTRA_FILES       = ui/assets/fonts/NeutralSans_Regular.ttf \
+                         ui/assets/fonts/NeutralSans_Meidum.ttf \
+                         ui/assets/fonts/NeutralSans_Bold.ttf \
+                         ui/assets/fonts/NeutralSans_Black.ttf \
+                         ui/assets/fonts/OFL.txt
 
 # Qt macros that would otherwise confuse the parser.
 MACRO_EXPANSION        = YES

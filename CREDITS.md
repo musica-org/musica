@@ -6,6 +6,7 @@ Third-party assets bundled with Musica.
 - **Neutral Sans** by Barry Shawn (項再強), https://barryshawn.com/.
   Files: `ui/assets/fonts/` (Regular, Medium, Bold, Black).
   License: SIL Open Font License 1.1, see `ui/assets/fonts/OFL.txt`.
+  Also published with the API docs (`docs/Doxyfile`), its license beside it.
 
 ## Icons
 - **Material Symbols** by Google, Apache License 2.0.

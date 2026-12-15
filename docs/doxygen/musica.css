@@ -1,0 +1,373 @@
+/* Musica's look for the Doxygen API docs: the colours of the dark theme
+ * (ui/themes/dark.json) and the Neutral Sans font (ui/assets/fonts, SIL OFL
+ * 1.1). Loaded after Doxygen's own CSS (HTML_EXTRA_STYLESHEET in
+ * docs/Doxyfile), whose colours are mostly variables: they are set here, and
+ * the few places with fixed colours or gradient images are overridden below.
+ * Written against Doxygen 1.9.8 (what CI installs). */
+
+@font-face { font-family: "Neutral Sans"; font-weight: 400; src: url("NeutralSans_Regular.ttf") format("truetype"); }
+@font-face { font-family: "Neutral Sans"; font-weight: 500; src: url("NeutralSans_Meidum.ttf") format("truetype"); }
+@font-face { font-family: "Neutral Sans"; font-weight: 700; src: url("NeutralSans_Bold.ttf") format("truetype"); }
+@font-face { font-family: "Neutral Sans"; font-weight: 900; src: url("NeutralSans_Black.ttf") format("truetype"); }
+
+/* Both of Doxygen's modes: with a light system preference it switches to
+ * light colours on `html:not(.light-mode)`, which `:root:root` outranks. */
+:root:root {
+    color-scheme: dark;
+    /* dark.json */
+    --musica-background: #373737;
+    --musica-surface: #272727;
+    --musica-surface-high: #454545;
+    --musica-text: #ffffff;
+    --musica-text-secondary: #aeaeae;
+    --musica-accent: #c054ff;
+    --musica-accent-hover: #c96dff;
+    --musica-accent-dim: #6e4d85;
+    --musica-button: #595959;
+    --musica-menu-border: #505050;
+    --musica-menu-divider: #5a5a5a;
+    --musica-popup-border: #2b2b2b;
+    --musica-icon: #e7e0e8;
+    --musica-error-text: #ff7a7a;
+    --musica-folder: #ffd44b;
+    --musica-lilac: #e8def8;
+    --musica-radius: 8px;
+
+    --page-background-color: var(--musica-background);
+    --page-foreground-color: var(--musica-text);
+    --page-link-color: var(--musica-accent-hover);
+    --page-visited-link-color: var(--musica-accent-hover);
+
+    --index-odd-item-bg-color: var(--musica-surface);
+    --index-even-item-bg-color: var(--musica-background);
+    --index-header-color: var(--musica-text);
+    --index-separator-color: var(--musica-menu-divider);
+
+    --header-background-color: var(--musica-surface);
+    --header-separator-color: var(--musica-menu-border);
+    --header-gradient-image: none;
+    --group-header-separator-color: var(--musica-menu-divider);
+    --group-header-color: var(--musica-text);
+    --inherit-header-color: var(--musica-text-secondary);
+
+    --footer-foreground-color: var(--musica-text-secondary);
+    --citation-label-color: var(--musica-accent-hover);
+    --glow-color: var(--musica-accent);
+
+    --title-background-color: var(--musica-background);
+    --title-separator-color: var(--musica-menu-divider);
+    --directory-separator-color: var(--musica-menu-divider);
+    --separator-color: var(--musica-menu-divider);
+
+    --blockquote-background-color: var(--musica-surface);
+    --blockquote-border-color: var(--musica-accent);
+
+    --scrollbar-thumb-color: var(--musica-button);
+    --scrollbar-background-color: var(--musica-surface);
+
+    --icon-background-color: var(--musica-accent);
+    --icon-foreground-color: var(--musica-text);
+
+    --memdecl-background-color: var(--musica-surface);
+    --memdecl-separator-color: var(--musica-menu-border);
+    --memdecl-foreground-color: var(--musica-text-secondary);
+    --memdecl-template-color: var(--musica-accent-hover);
+
+    --memdef-border-color: var(--musica-menu-border);
+    --memdef-title-background-color: var(--musica-surface-high);
+    --memdef-title-gradient-image: none;
+    --memdef-proto-background-color: var(--musica-surface);
+    --memdef-proto-text-color: var(--musica-text);
+    --memdef-proto-text-shadow: none;
+    --memdef-doc-background-color: var(--musica-background);
+    --memdef-param-name-color: var(--musica-error-text);
+    --memdef-template-color: var(--musica-accent-hover);
+
+    --table-cell-border-color: var(--musica-menu-border);
+    --table-header-background-color: var(--musica-surface-high);
+    --table-header-foreground-color: var(--musica-text);
+
+    --label-background-color: var(--musica-accent);
+    --label-left-top-border-color: var(--musica-accent);
+    --label-right-bottom-border-color: var(--musica-accent);
+    --label-foreground-color: var(--musica-text);
+
+    --nav-background-color: var(--musica-surface);
+    --nav-foreground-color: var(--musica-text);
+    --nav-gradient-image: none;
+    --nav-gradient-hover-image: none;
+    --nav-gradient-active-image: none;
+    --nav-gradient-active-image-parent: none;
+    --nav-separator-image: none;
+    --nav-breadcrumb-image: none;
+    --nav-breadcrumb-border-color: var(--musica-menu-border);
+    --nav-splitbar-image: none;
+    --nav-text-normal-color: var(--musica-text);
+    --nav-text-hover-color: var(--musica-text);
+    --nav-text-active-color: var(--musica-text);
+    --nav-text-normal-shadow: none;
+    --nav-text-hover-shadow: none;
+    --nav-text-active-shadow: none;
+    --nav-menu-button-color: var(--musica-text);
+    --nav-menu-background-color: var(--musica-surface);
+    --nav-menu-foreground-color: var(--musica-text);
+    --nav-menu-toggle-color: rgba(255, 255, 255, 0.5);
+    --nav-arrow-color: var(--musica-text-secondary);
+    --nav-arrow-selected-color: var(--musica-text);
+
+    --toc-background-color: var(--musica-surface);
+    --toc-border-color: var(--musica-menu-border);
+    --toc-header-color: var(--musica-text);
+
+    --search-background-color: var(--musica-surface-high);
+    --search-foreground-color: var(--musica-text-secondary);
+    --search-active-color: var(--musica-text);
+    --search-filter-background-color: var(--musica-surface);
+    --search-filter-foreground-color: var(--musica-text);
+    --search-filter-border-color: var(--musica-menu-border);
+    --search-filter-highlight-text-color: var(--musica-text);
+    --search-filter-highlight-bg-color: var(--musica-accent);
+    --search-results-foreground-color: var(--musica-accent-hover);
+    --search-results-background-color: var(--musica-surface);
+    --search-results-border-color: var(--musica-menu-border);
+    --search-box-shadow: none;
+
+    --code-keyword-color: var(--musica-accent-hover);
+    --code-type-keyword-color: var(--musica-accent-hover);
+    --code-flow-keyword-color: var(--musica-folder);
+    --code-comment-color: var(--musica-text-secondary);
+    --code-preprocessor-color: var(--musica-error-text);
+    --code-string-literal-color: var(--musica-lilac);
+    --code-char-literal-color: var(--musica-lilac);
+    --code-xml-cdata-color: var(--musica-text);
+    --code-link-color: var(--musica-accent-hover);
+    --code-external-link-color: var(--musica-accent-hover);
+    --fragment-foreground-color: var(--musica-text);
+    --fragment-background-color: var(--musica-surface);
+    --fragment-border-color: var(--musica-popup-border);
+    --fragment-lineno-border-color: var(--musica-accent);
+    --fragment-lineno-background-color: var(--musica-surface-high);
+    --fragment-lineno-foreground-color: var(--musica-text-secondary);
+    --fragment-lineno-link-fg-color: var(--musica-accent-hover);
+    --fragment-lineno-link-bg-color: var(--musica-surface-high);
+    --fragment-lineno-link-hover-fg-color: var(--musica-text);
+    --fragment-lineno-link-hover-bg-color: var(--musica-accent-dim);
+    --tooltip-foreground-color: var(--musica-text);
+    --tooltip-background-color: var(--musica-surface);
+    --tooltip-border-color: var(--musica-menu-border);
+    --tooltip-doc-color: var(--musica-text-secondary);
+    --tooltip-declaration-color: var(--musica-accent-hover);
+    --tooltip-link-color: var(--musica-accent-hover);
+    --tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --fold-line-color: var(--musica-menu-divider);
+
+    --font-family-normal: "Neutral Sans", sans-serif;
+    --font-family-nav: "Neutral Sans", sans-serif;
+    --font-family-title: "Neutral Sans", sans-serif;
+    --font-family-toc: "Neutral Sans", sans-serif;
+    --font-family-search: "Neutral Sans", sans-serif;
+    --font-family-tooltip: "Neutral Sans", sans-serif;
+
+    scrollbar-color: var(--musica-button) var(--musica-surface);
+}
+
+/* Title bar: the logo and the name in capitals, like the app's. */
+#titlearea {
+    background: var(--musica-surface);
+    border-bottom: 1px solid var(--musica-menu-border);
+    padding: 6px 0;
+}
+#projectlogo img { height: 44px; width: auto; }
+#projectname {
+    font: 400 32px "Neutral Sans", sans-serif;
+    text-transform: uppercase;
+    color: var(--musica-text);
+}
+#projectnumber {
+    font: 500 14px "Neutral Sans", sans-serif;
+    color: var(--musica-accent-hover);
+    margin-left: 6px;
+}
+#projectbrief { font: 400 14px "Neutral Sans", sans-serif; color: var(--musica-text-secondary); }
+
+/* Menu bar: flat, with the hovered entry as an accent pill. */
+.sm-dox, #main-menu { background: var(--musica-surface); }
+#main-nav { border-bottom: 1px solid var(--musica-menu-border); }
+.sm-dox { padding: 4px 8px; }
+.sm-dox a, .sm-dox a:focus, .sm-dox a:active, .sm-dox a.highlighted {
+    background-image: none;
+    color: var(--musica-text);
+    text-shadow: none;
+    font-family: "Neutral Sans", sans-serif;
+    font-size: 14px;
+}
+@media (min-width: 768px) {
+    .sm-dox a, .sm-dox a:focus, .sm-dox a:hover, .sm-dox a:active, .sm-dox a.highlighted {
+        background-image: none;
+        border-radius: var(--musica-radius);
+        margin: 0 2px;
+    }
+    .sm-dox a:hover, .sm-dox a.highlighted { background-color: var(--musica-accent); color: var(--musica-text); }
+    .sm-dox a span.sub-arrow { border-top-color: var(--musica-text); }
+    .sm-dox ul {
+        background: var(--musica-surface);
+        border: 1px solid var(--musica-menu-border);
+        border-radius: var(--musica-radius);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .sm-dox ul a, .sm-dox ul a:focus, .sm-dox ul a:active { color: var(--musica-text); background: transparent; }
+    .sm-dox ul a:hover, .sm-dox ul a.highlighted { background: var(--musica-accent); color: var(--musica-text); }
+}
+
+/* Search box: a rounded field. */
+#MSearchBox {
+    background: var(--musica-surface-high);
+    border-radius: 999px;
+    box-shadow: none;
+}
+#MSearchField { color: var(--musica-text); }
+#MSearchResultsWindow, #MSearchSelectWindow { border-radius: var(--musica-radius); }
+
+/* Side tree: the selected page as an accent bar. */
+#nav-tree, #side-nav { background: var(--musica-surface); }
+#nav-tree .label a { color: var(--musica-text); font-family: "Neutral Sans", sans-serif; }
+#nav-tree .selected {
+    background-image: none;
+    background-color: var(--musica-accent);
+    text-shadow: none;
+}
+#nav-tree .selected a { color: var(--musica-text); }
+#nav-tree a:hover { color: var(--musica-accent-hover); }
+#nav-tree .selected a:hover { color: var(--musica-text); }
+.ui-resizable-e { background: var(--musica-menu-border); width: 2px; }
+#nav-sync { opacity: 0.5; }
+
+/* Breadcrumbs and the footer. */
+.navpath ul {
+    background-image: none;
+    background: var(--musica-surface);
+    border-color: var(--musica-menu-border);
+    color: var(--musica-text-secondary);
+}
+.navpath li.navelem a { color: var(--musica-text); text-shadow: none; font-family: "Neutral Sans", sans-serif; }
+.navpath li.navelem a:hover { color: var(--musica-accent-hover); }
+.navpath li.footer { color: var(--musica-text-secondary); }
+address.footer { color: var(--musica-text-secondary); }
+img.footer { height: 16px; width: auto; filter: grayscale(1) brightness(2); opacity: 0.6; }
+
+/* Page body: headings in the app's light weights, rounded boxes. */
+div.header { background-image: none; background: var(--musica-background); border-bottom-color: var(--musica-menu-divider); }
+div.headertitle .title { font: 400 30px "Neutral Sans", sans-serif; color: var(--musica-text); }
+.contents h1, .contents h2, .contents h3 { font-family: "Neutral Sans", sans-serif; font-weight: 500; color: var(--musica-text); }
+h2.groupheader { color: var(--musica-text); border-bottom-color: var(--musica-menu-divider); font-weight: 500; }
+a, a.el, a.code { color: var(--musica-accent-hover); }
+a:hover, a.el:hover { color: var(--musica-text); text-decoration: underline; text-decoration-color: var(--musica-accent); }
+
+code, tt, .tt { background: var(--musica-surface); border-radius: 4px; padding: 0 3px; }
+div.fragment, pre.fragment {
+    background: var(--musica-surface);
+    border: 1px solid var(--musica-popup-border);
+    border-radius: var(--musica-radius);
+    padding: 8px 10px;
+}
+div.fragment code, pre.fragment code { background: transparent; padding: 0; }
+
+.memtitle {
+    background-image: none;
+    background: var(--musica-surface-high);
+    border-color: var(--musica-menu-border);
+    border-top-left-radius: var(--musica-radius);
+    border-top-right-radius: var(--musica-radius);
+}
+.memitem { border-radius: var(--musica-radius); box-shadow: none; }
+.memproto, dl.reflist dt {
+    background-image: none;
+    background: var(--musica-surface);
+    border-color: var(--musica-menu-border);
+    box-shadow: none;
+    text-shadow: none;
+    border-top-right-radius: var(--musica-radius);
+}
+.memdoc, dl.reflist dd {
+    background-image: none;
+    background: var(--musica-background);
+    border-color: var(--musica-menu-border);
+    box-shadow: none;
+    border-bottom-left-radius: var(--musica-radius);
+    border-bottom-right-radius: var(--musica-radius);
+}
+.memname { font-weight: 500; }
+span.mlabel { background: var(--musica-accent); border: none; border-radius: 999px; padding: 2px 8px; }
+
+table.memberdecls .memItemLeft, table.memberdecls .memItemRight,
+table.memberdecls .memTemplItemLeft, table.memberdecls .memTemplItemRight,
+table.memberdecls .memTemplParams, table.memberdecls .mdescLeft, table.memberdecls .mdescRight {
+    background: var(--musica-surface);
+}
+table.memberdecls .mdescRight { color: var(--musica-text-secondary); }
+
+table.directory { border-radius: var(--musica-radius); overflow: hidden; }
+table.directory tr.even { background: var(--musica-surface); }
+table.directory td.entry a { color: var(--musica-text); font-weight: 500; }
+table.directory td.desc { color: var(--musica-text-secondary); }
+.arrow { color: var(--musica-text-secondary); }
+.icona .icon, span.icon {
+    background: var(--musica-accent);
+    color: var(--musica-text);
+    border-radius: 4px;
+    font-family: "Neutral Sans", sans-serif;
+}
+
+table.markdownTable, table.doxtable, table.fieldtable {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--musica-menu-border);
+    border-radius: var(--musica-radius);
+    overflow: hidden;
+}
+table.markdownTable td, table.markdownTable th, table.doxtable td, table.doxtable th,
+table.fieldtable td, table.fieldtable th {
+    border: none;
+    border-bottom: 1px solid var(--musica-menu-border);
+    padding: 6px 10px;
+}
+table.markdownTable tr:last-child td, table.doxtable tr:last-child td { border-bottom: none; }
+th.markdownTableHeadLeft, th.markdownTableHeadCenter, th.markdownTableHeadRight, th.markdownTableHeadNone,
+table.doxtable th, table.fieldtable th {
+    background: var(--musica-surface-high);
+    color: var(--musica-text);
+    font-weight: 500;
+    background-image: none;
+}
+table.markdownTable tr:nth-child(even) td { background: var(--musica-surface); }
+
+div.toc {
+    background: var(--musica-surface);
+    border: 1px solid var(--musica-menu-border);
+    border-radius: var(--musica-radius);
+}
+div.toc h3 { color: var(--musica-text); font-family: "Neutral Sans", sans-serif; }
+div.toc li a { color: var(--musica-text-secondary); font-family: "Neutral Sans", sans-serif; }
+div.toc li a:hover { color: var(--musica-accent-hover); }
+
+blockquote.doxtable, blockquote {
+    background: var(--musica-surface);
+    border-left: 3px solid var(--musica-accent);
+    border-radius: 0 var(--musica-radius) var(--musica-radius) 0;
+}
+dl.note, dl.warning, dl.attention, dl.todo, dl.bug, dl.deprecated, dl.pre, dl.post, dl.invariant, dl.remark {
+    background: var(--musica-surface);
+    border-radius: var(--musica-radius);
+}
+dl.note { border-left-color: var(--musica-accent); }
+dl.warning, dl.attention, dl.bug { border-left-color: var(--musica-error-text); }
+dl.todo, dl.deprecated { border-left-color: var(--musica-folder); }
+dl.section dd { color: var(--musica-text); }
+
+/* Class and include graphs (Graphviz): dark on light by default, so they
+ * get a light card of their own instead of being recoloured. */
+div.dyncontent, div.center > img, iframe.graph, object, img.dot, .dynheader + .dyncontent img {
+    border-radius: var(--musica-radius);
+}
+div.dyncontent { background: var(--musica-icon); padding: 8px; display: inline-block; }
+.dynheader { color: var(--musica-text-secondary); }
