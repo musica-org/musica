@@ -45,8 +45,8 @@ Status:
   are watched). `.m3u` files are read too; an `.m3u` next to an `.m3u8` of the
   same name is ignored. Nothing about playlists is stored in the database.
 - **Name = file name.** Names are unique ignoring case, so "Late Nights" and
-  "late nights" can't both exist. `/ \ : * ? " < > |` and a leading dot are
-  refused, so the folder can be synced to Windows.
+  "late nights" can't both exist. `/ \ : * ? < > |`, double quotes and a
+  leading dot are refused, so the folder can be synced to Windows.
 - **Picture = an `#EXTIMG:` line** in the file's header, pointing at any jpg,
   jpeg, png or webp, wherever it is and whatever it's called. `#EXTIMG` is a
   de facto extended-M3U tag, so the file stays a normal `.m3u8` and other
