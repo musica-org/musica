@@ -11,6 +11,33 @@
 #include <atomic>
 #include <QDebug>
 
+namespace {
+
+// Re-aims every cover in `table` that is gone from its stored path but sits
+// in today's covers folder (the cache moved).
+void reaimCovers(QSqlDatabase &db, const QString &table)
+{
+    const QDir covers(Paths::cacheDir() + QStringLiteral("/covers"));
+    QSqlQuery stale(db);
+    stale.exec(QStringLiteral("SELECT DISTINCT cover_path FROM %1"
+                              " WHERE cover_path IS NOT NULL AND cover_path <> ''").arg(table));
+    QSqlQuery fix(db);
+    fix.prepare(QStringLiteral("UPDATE %1 SET cover_path = ? WHERE cover_path = ?").arg(table));
+    db.transaction();
+    while (stale.next()) {
+        const QString old = stale.value(0).toString();
+        const QString moved = covers.filePath(QFileInfo(old).fileName());
+        if (!QFileInfo::exists(old) && QFileInfo::exists(moved)) {
+            fix.addBindValue(moved);
+            fix.addBindValue(old);
+            fix.exec();
+        }
+    }
+    db.commit();
+}
+
+} // namespace
+
 namespace Database {
 
 QString path()
@@ -75,26 +102,16 @@ QSqlDatabase open(const QString &connectionName)
     }
     if (version < 4) {
         // v4: Paths::init() moved the cover thumbnails out of the old nested
-        // cache folder, but tracks still point at it. Re-aim every cover that
-        // is gone from its stored path but sits in today's covers folder.
-        const QDir covers(Paths::cacheDir() + QStringLiteral("/covers"));
-        QSqlQuery stale(db);
-        stale.exec(QStringLiteral("SELECT DISTINCT cover_path FROM tracks"
-                                  " WHERE cover_path IS NOT NULL AND cover_path <> ''"));
-        QSqlQuery fix(db);
-        fix.prepare(QStringLiteral("UPDATE tracks SET cover_path = ? WHERE cover_path = ?"));
-        db.transaction();
-        while (stale.next()) {
-            const QString old = stale.value(0).toString();
-            const QString moved = covers.filePath(QFileInfo(old).fileName());
-            if (!QFileInfo::exists(old) && QFileInfo::exists(moved)) {
-                fix.addBindValue(moved);
-                fix.addBindValue(old);
-                fix.exec();
-            }
-        }
-        db.commit();
+        // cache folder, but tracks still point at it.
+        reaimCovers(db, QStringLiteral("tracks"));
         q.exec(QStringLiteral("PRAGMA user_version = 4"));
+    }
+    // A portable copy's folder can move (another drive letter), and the cover
+    // thumbnails with it. Once per start, on the first connection.
+    static std::atomic_bool portableChecked = false;
+    if (Paths::portable() && !portableChecked.exchange(true)) {
+        reaimCovers(db, QStringLiteral("tracks"));
+        reaimCovers(db, QStringLiteral("album_overrides"));
     }
     if (version < 5) {
         // v5: measured loudness (LUFS) and sample peak, for ReplayGain on
