@@ -90,10 +90,18 @@ Window {
     // hidden, and the tray icon brings it back. Without a tray (some Linux
     // desktops have none) the window closes as usual.
     onClosing: (close) => {
-        if (appSettings.closeToTray && tray.available) {
+        if (appSettings.closeToTray && tray.available && !window.quitting) {
             close.accepted = false
             window.hide()
         }
+    }
+
+    // Quitting (the tray's "quit"): Qt asks the window to close first, and a
+    // window that stays open cancels the quit, so close to tray lets it go.
+    property bool quitting: false
+    function quit() {
+        quitting = true
+        Qt.quit()
     }
 
     // New songs in the library's folders show up while the window is around
@@ -157,7 +165,7 @@ Window {
             }
             Platform.MenuItem {
                 text: qsTr("quit")
-                onTriggered: Qt.quit()
+                onTriggered: window.quit()
             }
         }
     }
