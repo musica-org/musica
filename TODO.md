@@ -154,7 +154,9 @@
 - [x] Check whether "show metadata" also shows up when albums are put on the
       player (right-click on an album, e.g. a one-song album, in the albums
       grid/list): it did, now off there like on playlists (`bd7149b`)
-- [ ] Stylize the shit out of the Doxygen docs (custom CSS, header and footer,
-      Neutral Sans, Musica colors and icon, so they look like the app)
+- [x] Stylize the shit out of the Doxygen docs (custom CSS, header and footer,
+      Neutral Sans, Musica colors and icon, so they look like the app):
+      `docs/doxygen/musica.css`, the dark theme's colours; the header and
+      footer are restyled with CSS, not replaced
 - [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
 - [X] Confirm Neutral Sans's license (the font files carry none)
