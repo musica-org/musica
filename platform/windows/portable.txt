@@ -1,0 +1,8 @@
+This file makes this copy of Musica portable.
+
+While it is here, Musica keeps its settings, library, themes, plugins and
+caches in the "data" folder next to it, instead of in %LOCALAPPDATA%\Musica,
+so the whole folder can be moved or put on a USB stick.
+
+Delete this file to use the usual per-user folders again (the "data" folder
+is then left alone).

@@ -1,6 +1,6 @@
 # Builds Musica for Windows (MSVC, Qt, FFmpeg from vcpkg) on every push and
-# uploads a zip that runs on its own (musica.exe with the Qt and FFmpeg DLLs)
-# and an installer. Download them from the run's "Artifacts" section.
+# uploads a zip that runs on its own (musica.exe with the Qt and FFmpeg DLLs),
+# a portable zip (the same, keeping its files next to it) and an installer. Download them from the run's "Artifacts" section.
 name: windows
 
 on:
@@ -83,6 +83,27 @@ jobs:
             if (-not (Test-Path "dist/musica/bin/$dll")) { throw "$dll is missing" }
           }
 
+      - name: Make the portable folder
+        # The same folder with portable.txt in it: Musica then keeps its
+        # files in data\ next to it (app/Paths.h).
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse dist/musica dist/musica-portable
+          Copy-Item platform/windows/portable.txt dist/musica-portable/
+
+      - name: Try the portable folder
+        # Start it: it must make its data folder and leave %LOCALAPPDATA% alone.
+        shell: pwsh
+        run: |
+          $musica = Start-Process dist/musica-portable/bin/musica.exe -PassThru
+          Start-Sleep 10
+          if ($musica.HasExited) { throw "Musica quit: $($musica.ExitCode)" }
+          $musica | Stop-Process
+          $musica.WaitForExit()
+          if (-not (Test-Path dist/musica-portable/data/library.db)) { throw 'no data\library.db' }
+          if (Test-Path "$env:LOCALAPPDATA\Musica\library.db") { throw 'it wrote to %LOCALAPPDATA%' }
+          Remove-Item -Recurse -Force dist/musica-portable/data
+
       - name: Make the installer
         # The version is the newest one in the changelog, e.g. 0.4.0-dev.1.
         # Inno Setup is part of GitHub's Windows image.
@@ -116,6 +137,11 @@ jobs:
         with:
           name: musica-windows-x64
           path: dist/musica
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: musica-windows-x64-portable
+          path: dist/musica-portable
 
       - uses: actions/upload-artifact@v7
         with:

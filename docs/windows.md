@@ -43,6 +43,20 @@ refuses a relative one.
 The folder also has the Visual C++ runtime's DLLs, so it runs on a Windows that
 never had it installed.
 
+## Portable
+The same folder with `platform\windows\portable.txt` copied into it (next to
+`bin`, not inside it) is portable: Musica keeps its settings, library, themes,
+plugins and caches in a `data` folder there instead of `%LOCALAPPDATA%\Musica`,
+and doesn't touch an installed Musica's files (`app/Paths.h`). Deleting
+`portable.txt` makes it an ordinary copy again. The `windows` workflow makes
+it as `musica-windows-x64-portable` and checks that it writes only to `data`.
+
+The folder can move (another drive letter, another PC): at each start a
+portable copy re-aims the library's cover thumbnails at its own `data\cache`
+(`library/Database.cpp`). The albums and playlists folders are kept as full
+paths, though, so music on the same USB stick needs choosing again in options
+when the stick gets another letter.
+
 ## Installer
 `platform/windows/installer.iss` packs that folder with
 [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7:
