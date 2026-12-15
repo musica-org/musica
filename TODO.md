@@ -29,10 +29,11 @@
       installs to `dist\musica` and the window opens (2026-12-05)
 - [x] Go through the app on Windows (frameless window, fonts, playback,
       playlists, trash, hotkeys): all fine (2026-12-06)
-- [ ] Low priority: Win+Left/Right don't snap the frameless window to half
-      the screen (Win+Up/Down maximize and minimize fine). Probably needs the
-      native `WS_THICKFRAME` / `WS_MAXIMIZEBOX` styles kept on the window
-      under `platform/windows/`
+- [x] Low priority: Win+Left/Right don't snap the frameless window to half
+      the screen (Win+Up/Down maximize and minimize fine). Fixed by keeping
+      the native frame styles and hiding the frame (`platform/WindowSnap.h`,
+      `1ca7490`); tried with Win+Left/Right/Up/Down (2026-12-15). Dragging
+      the window to a screen edge is untried
 - [x] Default paths per OS (`app/Paths.h`): one `Musica` folder instead of
       `Musica/Musica`, Windows data in Local (not Roaming), settings.ini on
       every OS, old files moved over on first start (checked on Windows)
@@ -123,13 +124,15 @@
 - [x] Tarball segfaults on start in the `try` job (fixed in `6455bb8`); the
       AppImage starts too
 - [ ] Flatpak doesn't build in CI: `bwrap ... rofiles ... Permission denied`
-      on the FFmpeg module (try `flatpak-builder --disable-rofiles-fuse`)
+      on the FFmpeg module. `--disable-rofiles-fuse` added (`4d26aa5`); see
+      whether the next CI run gets past it
 - [ ] AppImage and Flatpak ship from 0.5, not 0.4.1; the README already
       lists them as downloads
 
 ### Small things seen on the way
-- [ ] `ThemeThumbnail.qml:37-39`: "Unable to assign [undefined] to QColor"
-      at startup on Windows (theme previews in options › themes)
+- [x] `ThemeThumbnail.qml:37-39`: "Unable to assign [undefined] to QColor"
+      at startup on Windows: the catalog page's hidden thumbnails, fed an
+      empty preview (`c551929`)
 - [ ] `dist\musica` on the Windows partition is a stale Dec 5 build; make it
       again from `windows-release` before using it
 
@@ -140,16 +143,17 @@
 - [ ] Linux: put the Flatpak on Flathub
 - [x] Windows: installer (`platform/windows/installer.iss`); try it on the
   Windows partition
-- [ ] Windows: portable version (keeps its settings and library next to the
-      exe instead of `%LOCALAPPDATA%`)
+- [x] Windows: portable version (keeps its settings and library next to the
+      exe instead of `%LOCALAPPDATA%`): `portable.txt` next to `bin`, the
+      `musica-windows-x64-portable` zip from CI (`docs/windows.md`)
 - [ ] Windows code signing, so SmartScreen stops warning: look at SignPath
       Foundation (free for open-source projects) before paying for a
       certificate
 
 ## Reminders
-- [ ] Check whether "show metadata" also shows up when albums are put on the
+- [x] Check whether "show metadata" also shows up when albums are put on the
       player (right-click on an album, e.g. a one-song album, in the albums
-      grid/list)
+      grid/list): it did, now off there like on playlists (`bd7149b`)
 - [ ] Stylize the shit out of the Doxygen docs (custom CSS, header and footer,
       Neutral Sans, Musica colors and icon, so they look like the app)
 - [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
