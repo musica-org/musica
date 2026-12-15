@@ -185,10 +185,10 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
-        ThemeThumbnail {
+        Loader { // only made when there's a theme to draw: an empty preview has no colours
             anchors.fill: parent
-            visible: shot.status !== Image.Ready && picture.installedTheme !== null
-            p: picture.installedTheme ? picture.installedTheme.preview : ({})
+            active: shot.status !== Image.Ready && picture.installedTheme !== null
+            sourceComponent: ThemeThumbnail { p: picture.installedTheme.preview }
         }
         Image { // a plugin: its own icon, or the plugins icon
             anchors.centerIn: parent
