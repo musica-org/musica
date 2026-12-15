@@ -262,7 +262,7 @@ Item {
             }
 
             Note {
-                text: qsTr("drop a plugin's folder here to install it, or put it in the plugins folder.")
+                text: qsTr("drop a plugin's folder or zip here to install it, or put it in the plugins folder.")
             }
 
             Buttons { x: Theme.pageMargin }

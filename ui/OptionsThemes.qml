@@ -157,7 +157,7 @@ Flickable {
 
         Note {
             text: (root.own.length === 0 ? qsTr("you don't have any themes yet!") + " " : "")
-                  + qsTr("put a theme's folder or .json file in the themes folder, and it shows up here.")
+                  + qsTr("put a theme's folder, .json file or zip in the themes folder, and it shows up here.")
         }
 
         Row {
