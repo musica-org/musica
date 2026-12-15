@@ -43,7 +43,7 @@ rm -rf "$stage/musica/share/applications"
 
 # The deploy script only skips what it can't find: make sure nothing is missing.
 for lib in avcodec avformat avutil swresample ssl crypto xcb-cursor xcb-icccm \
-    xcb-image xcb-keysyms xcb-render-util xcb-util xkbcommon-x11; do
+    xcb-image xcb-keysyms xcb-render-util xcb-util xkbcommon xkbcommon-x11; do
     ls "$stage/musica/lib/lib$lib.so."* > /dev/null
 done
 

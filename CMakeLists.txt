@@ -329,7 +329,10 @@ if(MUSICA_BUNDLE)
     endforeach()
     # Libraries of the system are left out, as they have to match it (glibc,
     # graphics drivers, X11 and Wayland, fontconfig), except for the ones not
-    # every distribution installs: xcb's helpers, which Qt needs on X11.
+    # every distribution installs: xcb's helpers, which Qt needs on X11. With
+    # libxkbcommon-x11 goes libxkbcommon: the two are one project and must be
+    # the same version, as -x11 reaches into the other's internals. With the
+    # system's newer libxkbcommon, starting on X11 crashed.
     #
     # Of Qt's plugins, add Wayland (only X11 is there by default) and skip what
     # a desktop app has no use for, the other databases, the GTK theme (it would
@@ -343,7 +346,7 @@ if(MUSICA_BUNDLE)
         POST_EXCLUDE_REGEXES ^/lib ^/usr/lib
         POST_INCLUDE_REGEXES
             /libxcb-cursor /libxcb-icccm /libxcb-image /libxcb-keysyms
-            /libxcb-render-util /libxcb-util /libxkbcommon-x11
+            /libxcb-render-util /libxcb-util /libxkbcommon
         EXCLUDE_PLUGIN_TYPES
             egldeviceintegrations generic multimedia platformthemes qmltooling sqldrivers
         INCLUDE_PLUGIN_TYPES
