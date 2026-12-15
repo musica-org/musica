@@ -114,7 +114,7 @@
       translations)
 - [ ] A first language
 
-### 0.4.1-dev.1 (draft release "Emergency Update 0.4.1", not published)
+### 0.4.1-dev.1 (released 15 December 2026, "Dev 0.4.1")
 - [x] Tray right-click menu on Windows (`5971bd1`), version 0.4.1, changelog
 - [x] Windows zip and `-setup.exe` (run 49353880285, on 774d79a) attached to
       the draft
@@ -122,7 +122,7 @@
       X11 because it carried an old `libxkbcommon-x11` with the system's newer
       `libxkbcommon`; both are bundled now (`6455bb8`)
 - [x] The draft's text has a "Downloads" section, like 0.4.0's
-- [ ] Publish the draft (only when told to)
+- [x] Published as a pre-release (15 December 2026, 08:51 UTC)
 
 ### Linux packages for 0.5
 - [x] Tarball segfaults on start in the `try` job (fixed in `6455bb8`); the
