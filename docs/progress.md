@@ -1,6 +1,6 @@
 # Current progress {#progress}
 
-Where Musica stands, as of 14 December 2026. Update this page when a feature
+Where Musica stands, as of 15 December 2026. Update this page when a feature
 lands. The detailed plans are under `docs/steps/`, and the short-term to-do
 list is `TODO.md`.
 
@@ -43,6 +43,9 @@ list is `TODO.md`.
 - **Dev build 0.4.0** (`v0.4.0-dev.1`, 14 December 2026): Windows zip and
   Linux tarball; the theme and plugin catalogs, update notices and the
   Italian translation.
+- **Dev build 0.4.1** (`v0.4.1-dev.1`, 15 December 2026): Windows zip and
+  installer, Linux tarball with Qt and FFmpeg inside; the tray menu on
+  Windows.
 
 ## Not started
 - **Integrations:** media keys on macOS (there is no macOS build yet)
