@@ -6,9 +6,10 @@ All notable changes to Musica. The format follows
 and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
 `-dev.N` pre-releases).
 
-## [0.4.1-dev.1] - 2026-12-14
+## [0.4.1-dev.1] - 2026-12-15
 
-A fix for the tray menu on Windows, and a Windows installer.
+A fix for the tray menu on Windows, a Windows installer, and a Linux tarball
+with Qt and FFmpeg inside.
 
 ### Bug fixes
 - **app:** right-clicking the tray icon on Windows shows its menu again;
@@ -18,7 +19,11 @@ A fix for the tray menu on Windows, and a Windows installer.
 - **windows:** an installer, `musica-<version>-windows-x64-setup.exe`, that
   installs for your user without an administrator; the zip stays, now with
   the Visual C++ runtime in the folder ([a2ad268])
-- **ci:** the Windows installer is built and tried on every push ([2a6482c])
+- **linux:** the tarball now has Qt and FFmpeg inside, so it no longer needs
+  them from your distribution and runs on any with glibc 2.35 or newer
+  ([eb5621d], [6455bb8])
+- **ci:** the Windows installer and the Linux tarball are built and tried on
+  every push ([2a6482c])
 
 ## [0.4.0-dev.1] - 2026-12-14
 
@@ -332,6 +337,8 @@ Expect rough edges.
 [0.2.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.2.0-dev.1
 [0.1.0-dev.1]: https://github.com/musica-org/musica/releases/tag/v0.1.0-dev.1
 
+[6455bb8]: https://github.com/musica-org/musica/commit/6455bb8
+[eb5621d]: https://github.com/musica-org/musica/commit/eb5621d
 [a2ad268]: https://github.com/musica-org/musica/commit/a2ad268
 [2a6482c]: https://github.com/musica-org/musica/commit/2a6482c
 [5971bd1]: https://github.com/musica-org/musica/commit/5971bd1

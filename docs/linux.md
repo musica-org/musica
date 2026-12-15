@@ -32,7 +32,8 @@ How it works:
   way, for the reasons in `docs/windows.md`.
 - `-DMUSICA_BUNDLE=ON` makes `cmake --install` add the libraries: FFmpeg's, Qt's
   with the plugins and QML modules the UI needs, OpenSSL 3, and the few X11
-  helpers that not every distribution has. `CMakeLists.txt` says why for each.
+  helpers that not every distribution has, with the `libxkbcommon` that
+  `libxkbcommon-x11` must match. `CMakeLists.txt` says why for each.
   The rest (glibc, graphics drivers, X11, Wayland, PulseAudio) is the system's.
 - `platform/linux/AppRun` starts it: `musica/musica` in the tarball, and what
   the AppImage runs. It asks for the desktop's own file dialogs through its
