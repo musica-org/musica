@@ -331,18 +331,16 @@ void Catalog::finishInstall(const QVariantMap &entry, const QByteArray &zip)
     emit installed(id);
 }
 
-QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const QString &staging) const
+QString Catalog::readZip(const QString &kind, const QByteArray &zip, Files &files)
 {
-    const QString id = entry.value(QStringLiteral("id")).toString();
     const QString bad = tr("the download isn't a zip Musica can install.");
     mz_zip_archive archive{};
     if (!mz_zip_reader_init_mem(&archive, zip.constData(), static_cast<size_t>(zip.size()), 0))
         return bad;
 
     // Every file's name and data, checked before anything is written.
-    QList<std::pair<QString, QByteArray>> files;
     qint64 total = 0;
-    const qint64 maxTotal = 4 * maxDownload(m_kind);
+    const qint64 maxTotal = 4 * maxDownload(kind);
     QString why;
     const mz_uint count = mz_zip_reader_get_num_files(&archive);
     if (count > kMaxFiles)
@@ -383,7 +381,27 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
         mz_free(data);
     }
     mz_zip_reader_end(&archive);
-    if (!why.isEmpty())
+    return why;
+}
+
+QString Catalog::writeFiles(const Files &files, const QString &dir)
+{
+    const QDir root(dir);
+    for (const auto &[name, data] : files) {
+        const QString path = root.filePath(name);
+        QDir().mkpath(QFileInfo(path).path());
+        QFile out(path);
+        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+            return tr("couldn't write %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
+    }
+    return {};
+}
+
+QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const QString &staging) const
+{
+    const QString id = entry.value(QStringLiteral("id")).toString();
+    Files files;
+    if (const QString why = readZip(m_kind, zip, files); !why.isEmpty())
         return why;
 
     // Laid out as it's installed: a theme's file alone, or one folder named
@@ -403,15 +421,46 @@ QString Catalog::unpack(const QVariantMap &entry, const QByteArray &zip, const Q
         laidOut = inFolder && names.contains(folder + QStringLiteral("plugin.json"))
                   && names.contains(folder + QStringLiteral("main.lua"));
     if (!laidOut)
-        return bad;
+        return tr("the download isn't a zip Musica can install.");
+    return writeFiles(files, staging);
+}
 
-    const QDir dir(staging);
-    for (const auto &[name, data] : files) {
-        const QString path = dir.filePath(name);
-        QDir().mkpath(QFileInfo(path).path());
-        QFile out(path);
-        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
-            return tr("couldn't write %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
+QString Catalog::unpackFile(const QString &kind, const QString &zipFile, const QString &dir)
+{
+    QFile file(zipFile);
+    if (file.size() > maxDownload(kind))
+        return tr("the zip is over %1 MB.").arg(maxDownload(kind) / (1024 * 1024));
+    if (!file.open(QIODevice::ReadOnly))
+        return tr("couldn't read %1: %2").arg(QDir::toNativeSeparators(zipFile), file.errorString());
+    Files files;
+    if (const QString why = readZip(kind, file.readAll(), files); !why.isEmpty())
+        return why;
+    if (files.isEmpty())
+        return tr("the zip is empty.");
+
+    // What marks one theme's or plugin's folder.
+    const QString manifest = kind == QLatin1String("themes") ? QStringLiteral("theme.json") : QStringLiteral("plugin.json");
+    const auto top = [](const QString &name) { return name.section(QLatin1Char('/'), 0, 0); };
+    const auto atTop = [&](const QString &n) {
+        return std::any_of(files.cbegin(), files.cend(), [&](const auto &f) { return f.first == n; });
+    };
+    // One folder around everything, that isn't itself a theme or plugin
+    // (official-plugins-master/sleep-timer/…): left out.
+    const QString first = top(files.first().first);
+    const bool wrapped = std::all_of(files.cbegin(), files.cend(), [&](const auto &f) {
+        return f.first.contains(QLatin1Char('/')) && top(f.first) == first;
+    });
+    if (wrapped && !atTop(first + QLatin1Char('/') + manifest)) {
+        for (auto &f : files)
+            f.first = f.first.section(QLatin1Char('/'), 1);
     }
-    return {};
+    // One theme's or plugin's own files: their folder is named after the zip.
+    if (atTop(manifest)) {
+        const QString name = QFileInfo(zipFile).completeBaseName();
+        if (!safeName(name))
+            return tr("the zip's name can't be a folder's name.");
+        for (auto &f : files)
+            f.first = name + QLatin1Char('/') + f.first;
+    }
+    return writeFiles(files, dir);
 }

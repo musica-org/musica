@@ -1,7 +1,9 @@
 #include "app/Themes.h"
 
+#include "app/Catalog.h"
 #include "app/Paths.h"
 
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -11,6 +13,7 @@
 #include <QJsonObject>
 #include <QPainter>
 #include <QSvgRenderer>
+#include <QTemporaryDir>
 #include <QUrl>
 
 namespace {
@@ -186,8 +189,53 @@ void Themes::openFolder()
     QDesktopServices::openUrl(QUrl::fromLocalFile(folder()));
 }
 
+void Themes::unpackZips()
+{
+    const QFileInfoList zips = QDir(folder()).entryInfoList({QStringLiteral("*.zip")}, QDir::Files);
+    if (zips.isEmpty())
+        return;
+    QTemporaryDir unpacked(Paths::dataDir() + QStringLiteral("/unpack-XXXXXX"));
+    for (const QFileInfo &zip : zips) {
+        // Warned about once per zip as it is: one still being copied in is
+        // tried again when it changes.
+        const QString seen = QStringLiteral("%1|%2|%3").arg(zip.absoluteFilePath()).arg(zip.size())
+                                 .arg(zip.lastModified().toMSecsSinceEpoch());
+        if (m_badZips.contains(seen))
+            continue;
+        const QString dir = unpacked.filePath(zip.completeBaseName());
+        QString why = Catalog::unpackFile(QStringLiteral("themes"), zip.filePath(), dir);
+        // Its themes: JSON files, and folders with a theme.json.
+        QFileInfoList themes;
+        for (const QFileInfo &info : QDir(dir).entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot))
+            if (info.isDir() ? QFileInfo::exists(info.filePath() + QStringLiteral("/theme.json"))
+                             : info.suffix().compare(QLatin1String("json"), Qt::CaseInsensitive) == 0)
+                themes.append(info);
+        if (why.isEmpty() && themes.isEmpty())
+            why = QStringLiteral("no theme in it");
+        if (!why.isEmpty()) {
+            m_badZips.append(seen);
+            qWarning().noquote() << "Theme zip" << zip.filePath() << "not unpacked:" << why;
+            continue;
+        }
+        for (const QFileInfo &theme : std::as_const(themes)) {
+            const QString target = folder() + QLatin1Char('/') + theme.fileName();
+            const QFileInfo old(target);
+            if (old.exists() && !QFile::moveToTrash(target)
+                && !(old.isDir() ? QDir(target).removeRecursively() : QFile::remove(target))) {
+                qWarning().noquote() << "Theme zip" << zip.filePath() << "- couldn't replace" << target;
+                continue;
+            }
+            if (!QDir().rename(theme.filePath(), target))
+                qWarning().noquote() << "Theme zip" << zip.filePath() << "- couldn't move" << theme.fileName() << "in";
+        }
+        if (!QFile::moveToTrash(zip.filePath()))
+            QFile::remove(zip.filePath());
+    }
+}
+
 void Themes::scan()
 {
+    unpackZips();
     m_entries.clear();
     m_themes.clear();
     const auto add = [this](Entry e) {

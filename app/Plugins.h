@@ -91,7 +91,8 @@ public:
     Q_INVOKABLE void remove(const QString &id);
     /// Copies plugin folders into the plugins folder (dropped on
     /// Options › plugins). Each URL is a plugin folder (with a plugin.json),
-    /// its plugin.json, or a folder of plugin folders. A plugin already there
+    /// its plugin.json, a folder of plugin folders, or a zip of any of these
+    /// (unpacked as Catalog::unpackFile() says). A plugin already there
     /// is replaced. Reports through installed() and failed().
     Q_INVOKABLE void install(const QList<QUrl> &urls);
     /// Looks at the folder again (it is watched, so rarely needed).
@@ -183,6 +184,12 @@ signals:
 
 private:
     void scan();
+    /// Copies the plugin folders `sources` into the plugins folder, replacing
+    /// older copies; reports through installed() and failed().
+    void add(const QStringList &sources);
+    /// Unpacks the zips put in the plugins folder, then moves them to the
+    /// trash; one that can't be unpacked is told of once.
+    void unpackZips();
     void startPlugin(Plugin &p);
     void stopPlugin(Plugin &p);
     Plugin *find(const QString &id);
@@ -198,6 +205,7 @@ private:
     bool m_started = false;
     QFileSystemWatcher m_watcher;
     QTimer m_rescan; ///< waits for changes to settle
+    QStringList m_badZips; ///< zips in the folder that couldn't be unpacked, with their size and time
 
     Player *m_player;
     Library *m_library;

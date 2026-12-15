@@ -14,7 +14,8 @@
 ///
 /// Built-in themes are bundled under `ui/themes/`; people add their own as
 /// `<data dir>/themes/<name>.json`, or `<data dir>/themes/<name>/theme.json`
-/// with an `icons/` folder and font files next to it. Every value a theme
+/// with an `icons/` folder and font files next to it. A zip put in that
+/// folder is unpacked there (Catalog::unpackFile()) and moved to the trash. Every value a theme
 /// leaves out, or gets wrong, comes from the theme it `extends`, and in the
 /// end from the built-in dark theme, which defines them all. `ui/Theme.qml`
 /// exposes the values to QML under the names the UI uses.
@@ -87,6 +88,9 @@ private:
         bool builtIn = false;
     };
     void scan();
+    /// Unpacks the zips put in the user's themes folder, replacing older
+    /// copies of their themes, then moves them to the trash.
+    void unpackZips();
     void apply();
     /// Watches the user's themes folder and every theme file and folder in it.
     void watch();
@@ -109,6 +113,7 @@ private:
     /// or by the theme creator) reloads them, after a short delay.
     QFileSystemWatcher m_watcher;
     QTimer m_reload;
+    QStringList m_badZips; ///< zips in the folder that couldn't be unpacked, with their size and time
 
     mutable QMutex m_iconMutex;
     QStringList m_iconDirs;           ///< theme icon folders, most specific first

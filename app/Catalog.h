@@ -68,6 +68,15 @@ public:
     /// Looks at the folder again for what is installed (call when it changes).
     Q_INVOKABLE void updateInstalled();
 
+    /// Unpacks `zipFile`, a zip of themes or plugins (`kind`) that didn't come
+    /// from the catalog (dropped on Musica, or put in the folder by hand),
+    /// into the empty folder `dir`, with the same checks as a download:
+    /// nothing outside `dir`, no links, the same size limits. A zip of one
+    /// theme's or plugin's files, without their folder, gets one named after
+    /// the zip; one folder around everything else (a repository's "download
+    /// zip") is left out. "" or why it can't be, for the UI.
+    static QString unpackFile(const QString &kind, const QString &zipFile, const QString &dir);
+
 signals:
     void entriesChanged();
     void statusChanged();
@@ -91,6 +100,12 @@ private:
     void finishInstall(const QVariantMap &entry, const QByteArray &zip);
     /// Unpacks `zip` into `staging` after checking it; "" or why it can't be.
     QString unpack(const QVariantMap &entry, const QByteArray &zip, const QString &staging) const;
+    using Files = QList<std::pair<QString, QByteArray>>;
+    /// Every file of `zip` (names with `/`), checked against the limits for
+    /// `kind`; "" or why it can't be unpacked.
+    static QString readZip(const QString &kind, const QByteArray &zip, Files &files);
+    /// Writes `files` under `dir`; "" or why it couldn't.
+    static QString writeFiles(const Files &files, const QString &dir);
     QVariantMap entry(const QString &id) const;
     QNetworkAccessManager *network();
 

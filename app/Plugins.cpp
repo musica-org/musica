@@ -1,5 +1,6 @@
 #include "app/Plugins.h"
 
+#include "app/Catalog.h"
 #include "app/Paths.h"
 #include "audio/Player.h"
 #include "library/Library.h"
@@ -15,6 +16,7 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QRegularExpression>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <cmath>
@@ -392,6 +394,7 @@ void Plugins::fail(Plugin &p, const QString &message)
 
 void Plugins::scan()
 {
+    unpackZips();
     static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]*$"));
     std::vector<std::unique_ptr<Plugin>> found;
     QStringList ids;
@@ -526,27 +529,69 @@ void Plugins::remove(const QString &id)
     scan();
 }
 
+namespace {
+
+// The plugin folders in `path`: itself, the folder of its plugin.json, or the
+// plugin folders inside it.
+QStringList pluginFolders(const QString &path)
+{
+    const QFileInfo info(path);
+    if (info.isFile() && info.fileName() == kManifest)
+        return {info.absolutePath()};
+    if (info.isDir() && QFile::exists(info.absoluteFilePath() + QLatin1Char('/') + kManifest))
+        return {info.absoluteFilePath()};
+    QStringList found;
+    if (info.isDir())
+        for (const QFileInfo &sub : QDir(info.absoluteFilePath()).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot))
+            if (QFile::exists(sub.absoluteFilePath() + QLatin1Char('/') + kManifest))
+                found.append(sub.absoluteFilePath());
+    return found;
+}
+
+bool isZip(const QFileInfo &info)
+{
+    return info.isFile() && info.suffix().compare(QLatin1String("zip"), Qt::CaseInsensitive) == 0;
+}
+
+} // namespace
+
 void Plugins::install(const QList<QUrl> &urls)
 {
-    // Plugin folders among what was dropped.
+    // Zips are unpacked next to the plugins folder (same disk), then copied
+    // in like folders.
+    QTemporaryDir unpacked(Paths::dataDir() + QStringLiteral("/unpack-XXXXXX"));
     QStringList sources;
+    bool zipFailed = false;
     for (const QUrl &url : urls) {
         const QFileInfo info(url.toLocalFile());
-        if (info.isFile() && info.fileName() == kManifest) {
-            sources.append(info.absolutePath());
-        } else if (info.isDir() && QFile::exists(info.absoluteFilePath() + QLatin1Char('/') + kManifest)) {
-            sources.append(info.absoluteFilePath());
-        } else if (info.isDir()) {
-            for (const QFileInfo &sub : QDir(info.absoluteFilePath()).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot))
-                if (QFile::exists(sub.absoluteFilePath() + QLatin1Char('/') + kManifest))
-                    sources.append(sub.absoluteFilePath());
+        if (!isZip(info)) {
+            sources += pluginFolders(info.filePath());
+            continue;
         }
+        const QString dir = unpacked.filePath(QString::number(sources.size()) + QLatin1Char('-') + info.completeBaseName());
+        if (const QString why = Catalog::unpackFile(QStringLiteral("plugins"), info.filePath(), dir); !why.isEmpty()) {
+            emit failed(tr("couldn't unpack %1: %2").arg(info.fileName(), why));
+            zipFailed = true;
+            continue;
+        }
+        const QStringList found = pluginFolders(dir);
+        if (found.isEmpty()) {
+            emit failed(tr("%1 has no plugin in it: a plugin is a folder with a plugin.json file in it").arg(info.fileName()));
+            zipFailed = true;
+        }
+        sources += found;
     }
     if (sources.isEmpty()) {
-        emit failed(tr("that isn't a plugin: a plugin is a folder with a plugin.json file in it"));
+        if (!zipFailed)
+            emit failed(tr("that isn't a plugin: a plugin is a folder with a plugin.json file in it"));
         return;
     }
+    add(sources);
+    scan();
+}
 
+void Plugins::add(const QStringList &sources)
+{
     const QString plugins = QFileInfo(folder()).canonicalFilePath();
     for (const QString &source : sources) {
         const QString canonical = QFileInfo(source).canonicalFilePath();
@@ -573,5 +618,33 @@ void Plugins::install(const QList<QUrl> &urls)
             emit failed(tr("couldn't copy “%1” into the plugins folder").arg(name));
         }
     }
-    scan();
+}
+
+void Plugins::unpackZips()
+{
+    const QFileInfoList zips = QDir(folder()).entryInfoList({QStringLiteral("*.zip")}, QDir::Files);
+    if (zips.isEmpty())
+        return;
+    QTemporaryDir unpacked(Paths::dataDir() + QStringLiteral("/unpack-XXXXXX"));
+    for (const QFileInfo &zip : zips) {
+        // Told once per zip as it is: one still being copied in is tried
+        // again when it changes.
+        const QString seen = QStringLiteral("%1|%2|%3").arg(zip.absoluteFilePath()).arg(zip.size())
+                                 .arg(zip.lastModified().toMSecsSinceEpoch());
+        if (m_badZips.contains(seen))
+            continue;
+        const QString dir = unpacked.filePath(zip.completeBaseName());
+        QString why = Catalog::unpackFile(QStringLiteral("plugins"), zip.filePath(), dir);
+        const QStringList found = why.isEmpty() ? pluginFolders(dir) : QStringList();
+        if (why.isEmpty() && found.isEmpty())
+            why = tr("there's no plugin in it: a plugin is a folder with a plugin.json file in it");
+        if (!why.isEmpty()) {
+            m_badZips.append(seen);
+            emit failed(tr("couldn't unpack %1 in the plugins folder: %2").arg(zip.fileName(), why));
+            continue;
+        }
+        add(found);
+        if (!QFile::moveToTrash(zip.filePath()))
+            QFile::remove(zip.filePath());
+    }
 }
