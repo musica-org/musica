@@ -118,17 +118,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder
-          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Ubuntu's AppArmor keeps bwrap from making its sandbox as a user.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Build the Flatpak
-        # --disable-rofiles-fuse: as root, flatpak-builder's rofiles-fuse
-        # mount can't be read by bwrap ("Can't find source path
-        # .../rofiles/.../files: Permission denied" on the first module).
+        # As the runner user, like docs/linux.md: as root, bwrap drops the
+        # rights it would need to enter /home/runner ("Can't find source
+        # path .../build/flatpak/files: Permission denied").
         run: |
-          sudo flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --state-dir=build/flatpak-state \
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --state-dir=build/flatpak-state \
             --repo=build/flatpak-repo build/flatpak platform/linux/flatpak/io.github.musica_org.Musica.yml
           version=$(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
           mkdir -p dist
-          sudo flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
             build/flatpak-repo "dist/musica-$version-linux-x86_64.flatpak" io.github.musica_org.Musica
       - uses: actions/upload-artifact@v7
         with:
