@@ -29,9 +29,12 @@ list is `TODO.md`.
 | Docs | Doxygen API docs, published to GitHub Pages on every push to `master` | n/a |
 | Windows port | Builds with MSVC, FFmpeg from vcpkg, CI zip on every push; tested on a real Windows machine | `docs/windows.md` |
 | Data folders | One `Musica` folder per OS for the database, covers and `settings.ini`; earlier files moved over | n/a |
-| Release packaging | Built by CI, with Qt and FFmpeg included: Windows zip and installer, Linux AppImage, tarball and Flatpak | `docs/windows.md`, `docs/linux.md` |
+| Release packaging | Built by CI, with Qt and FFmpeg included: Windows zip, portable zip and installer, Linux AppImage, tarball and Flatpak | `docs/windows.md`, `docs/linux.md` |
 
 ## Released
+Pre-releases were dev builds up to 0.4.1; from 0.5.0 they are beta builds
+(`v0.5.0-beta.1`, "Beta 0.5.0").
+
 - **Dev build 0.1.0** (`v0.1.0-dev.1`, 6 December 2026): Windows zip and
   Linux tarball.
 - **Dev build 0.2.0** (`v0.2.0-dev.1`, 8 December 2026): Windows zip and

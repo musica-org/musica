@@ -1,6 +1,7 @@
 For release 0.5.0:
-1. "Show metadata" in albums
-2. ThemeThumbnail.qml fix
-3. Windows window snapping
-4. Windows portable installer
-5. Fix the flatpak 
+- Update notices for installed themes and plugins.
+- Plugin publisher: packs a plugin's folder and opens the catalog pull request.
+- Theme creator: "share", the same for themes.
+- Auto zip unpacker
+- Portable Windows zip as a download (CI already makes it)
+- First beta: v0.5.0-beta.1, "Beta 0.5.0" (dev builds end with 0.4.1)

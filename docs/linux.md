@@ -19,8 +19,8 @@ and FFmpeg (see the README).
 
 ## AppImage and tarball
 ```sh
-QT_ROOT_DIR=~/Qt/6.10.2/gcc_64 platform/linux/package.sh 0.1.0-dev.1
-# -> dist/musica-0.1.0-dev.1-linux-x86_64.tar.gz and .AppImage
+QT_ROOT_DIR=~/Qt/6.10.2/gcc_64 platform/linux/package.sh 0.5.0-beta.1
+# -> dist/musica-0.5.0-beta.1-linux-x86_64.tar.gz and .AppImage
 ```
 `QT_ROOT_DIR` is a Qt from the Qt installer (with Qt Multimedia), since the
 system's is tied to its distribution. You also need `nasm`, for FFmpeg, and

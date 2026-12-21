@@ -3,8 +3,9 @@
 All notable changes to Musica. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), entries come from the
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) history,
-and versions follow [Semantic Versioning](https://semver.org/) (dev builds are
-`-dev.N` pre-releases).
+and versions follow [Semantic Versioning](https://semver.org/). Pre-releases
+were dev builds (`-dev.N`) up to 0.4.1, and are beta builds (`-beta.N`) from
+0.5.0 on.
 
 ## [0.4.1-dev.1] - 2026-12-15
 

@@ -50,6 +50,7 @@ plugins and caches in a `data` folder there instead of `%LOCALAPPDATA%\Musica`,
 and doesn't touch an installed Musica's files (`app/Paths.h`). Deleting
 `portable.txt` makes it an ordinary copy again. The `windows` workflow makes
 it as `musica-windows-x64-portable` and checks that it writes only to `data`.
+Releases carry it as `musica-<version>-windows-x64-portable.zip` (from 0.5.0).
 
 The folder can move (another drive letter, another PC): at each start a
 portable copy re-aims the library's cover thumbnails at its own `data\cache`
@@ -62,9 +63,9 @@ when the stick gets another letter.
 [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7:
 
 ```bat
-iscc /DVersion=0.1.0-dev.1 platform\windows\installer.iss
+iscc /DVersion=0.5.0-beta.1 platform\windows\installer.iss
 ```
-It makes `dist\musica-0.1.0-dev.1-windows-x64-setup.exe`, which:
+It makes `dist\musica-0.5.0-beta.1-windows-x64-setup.exe`, which:
 - installs for the current user in `%LOCALAPPDATA%\Programs\Musica`, without
   asking for an administrator, with a Start menu entry and an optional desktop
   icon;

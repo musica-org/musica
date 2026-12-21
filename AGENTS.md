@@ -29,9 +29,10 @@ Done unless marked *(planned)*; `docs/progress.md` has the details.
   (`docs/plugins.md`).
 - Integrations: in-app hotkeys, system tray (optional close to tray),
   system-wide media keys (MPRIS on Linux, SMTC on Windows; macOS *(planned)*).
-- Packaging: dev builds on GitHub Releases, all built by CI and with Qt and
-  FFmpeg included: Windows zip and installer (`docs/windows.md`), Linux
-  AppImage, tarball and Flatpak (`docs/linux.md`).
+- Packaging: pre-releases on GitHub Releases (dev builds up to 0.4.1, beta
+  builds from 0.5.0), all built by CI and with Qt and FFmpeg included: Windows
+  zip, portable zip and installer (`docs/windows.md`), Linux AppImage, tarball
+  and Flatpak (`docs/linux.md`).
 
 ## Architecture
 - `app/` — entry point and Qt app setup (`main.cpp`), per-OS data and

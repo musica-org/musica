@@ -96,12 +96,22 @@ It's built in C++ using Qt Quick, and your playlists are plain `.m3u8` files tha
 Download the build for your system from
 [Releases](https://github.com/musica-org/musica/releases).
 
+From 0.5.0, releases are beta builds (before, dev builds): Musica has all its
+main features and is ready to be used and tested, but it can still have bugs,
+and things can change between versions.
+Please report what you find in
+[Issues](https://github.com/musica-org/musica/issues).
+
 ### Windows
 Run `musica-<version>-windows-x64-setup.exe`: it installs Musica for your user,
 without asking for an administrator, and updates the one you have.
 
 Or, without installing, unzip `musica-<version>-windows-x64.zip` anywhere and
 run `musica\bin\musica.exe`. Qt and FFmpeg come with both.
+
+For a USB stick, or to keep Musica's files in one place, take
+`musica-<version>-windows-x64-portable.zip`: it keeps its settings, library and
+plugins in a `data` folder next to it, and leaves an installed Musica alone.
 
 ### macOS
 No build yet (I don't have a Mac): see [Building from source](#building-from-source).
