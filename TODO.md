@@ -71,7 +71,7 @@
 - [x] Options › themes: theme engine, four built-in themes (`docs/themes.md`)
 - [x] Themes: make the layout themeable (sizes, spacing, radii, motion)
 - [x] Options › plugins (comes with the plugin engine, see 0.3.0 below)
-- [ ] Options › updates
+- [x] Options › updates
 
 ### Now: equalizer and ReplayGain
 - [x] Equalizer (`docs/steps/08-equalizer-replaygain.md`)
@@ -96,11 +96,14 @@
 - [x] Browse and install plugins, with their permissions shown before install
 - [x] Update notices for installed themes and plugins (startup and every
   30 minutes, a toast, dots on options; Options › updates turns them off)
-- [ ] Plugin publisher: packs a plugin's folder as the zip, fills in its
-  catalog entry (sha256, version and permissions from `plugin.json`) and
-  opens the pull request
-- [ ] Theme creator: "share", the same for themes
-- [ ] Link the catalogs from `docs/themes.md` and `docs/plugins.md`
+- [ ] Plugin publisher (`musica-org/plugin-publisher`, its own program):
+  checks a plugin, edits its `plugin.json`, signs in to GitHub and opens the
+  catalog pull request (first one: musica-org/plugins#3, 14 December 2026).
+  Left (its `PLAN.md`): catalog details filled in from a plugin's existing
+  entry, a Windows zip from CI
+- [ ] Theme creator (`musica-org/theme-creator`): "share", the same for
+  themes; not in its plan yet
+- [x] Link the catalogs from `docs/themes.md` and `docs/plugins.md`
 - [x] Zips unpacked: dropped on Options › plugins, or put in the plugins or
   themes folder (then moved to the trash), with the catalog's checks
   (`Catalog::unpackFile`)
@@ -127,9 +130,10 @@
 ### Linux packages for 0.5
 - [x] Tarball segfaults on start in the `try` job (fixed in `6455bb8`); the
       AppImage starts too
-- [ ] Flatpak doesn't build in CI: `bwrap ... rofiles ... Permission denied`
-      on the FFmpeg module. `--disable-rofiles-fuse` added (`4d26aa5`); see
-      whether the next CI run gets past it
+- [x] Flatpak doesn't build in CI: `bwrap ... Permission denied` on the
+      FFmpeg module, as root even without rofiles-fuse (`4d26aa5`). Built as
+      the runner user now (`b24b1fd`, run 50756164714: the
+      `musica-linux-flatpak` artifact, 7.7 MB); not installed and tried yet
 - [ ] AppImage and Flatpak ship from 0.5, not 0.4.1; the README already
       lists them as downloads
 
