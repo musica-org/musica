@@ -19,15 +19,15 @@
     <name>AlbumPage</name>
     <message>
         <source>%1 sec</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sec</translation>
     </message>
     <message>
         <source>%1 h %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 h %2 min</translation>
     </message>
     <message>
         <source>%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min</translation>
     </message>
     <message>
         <source>single</source>
@@ -35,7 +35,7 @@
     </message>
     <message>
         <source>album</source>
-        <translation type="unfinished"></translation>
+        <translation>album</translation>
     </message>
     <message>
         <source>1 song</source>
@@ -131,6 +131,22 @@
     <message>
         <source>couldn&apos;t write %1: %2</source>
         <translation>impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>the zip is over %1 MB.</source>
+        <translation>lo zip supera i %1 MB.</translation>
+    </message>
+    <message>
+        <source>couldn&apos;t read %1: %2</source>
+        <translation>impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <source>the zip is empty.</source>
+        <translation>lo zip è vuoto.</translation>
+    </message>
+    <message>
+        <source>the zip&apos;s name can&apos;t be a folder&apos;s name.</source>
+        <translation>il nome dello zip non può essere usato come nome di una cartella.</translation>
     </message>
 </context>
 <context>
@@ -321,7 +337,7 @@
     </message>
     <message>
         <source>homepage</source>
-        <translation type="unfinished"></translation>
+        <translation>homepage</translation>
     </message>
     <message>
         <source>replace “%1”?</source>
@@ -381,11 +397,11 @@
     </message>
     <message>
         <source>oops!</source>
-        <translation type="unfinished"></translation>
+        <translation>ops!</translation>
     </message>
     <message>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
     <message>
         <source>“%1” couldn&apos;t be installed. %2</source>
@@ -400,7 +416,7 @@
     </message>
     <message>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
 </context>
 <context>
@@ -458,7 +474,7 @@
     </message>
     <message>
         <source>shuffle on / off</source>
-        <translation type="unfinished"></translation>
+        <translation>riproduzione casuale sì / no</translation>
     </message>
     <message>
         <source>repeat: off / queue / song</source>
@@ -588,11 +604,11 @@
     </message>
     <message>
         <source>oops!</source>
-        <translation type="unfinished"></translation>
+        <translation>ops!</translation>
     </message>
     <message>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
     <message>
         <source>%1 encountered an error and crashed!</source>
@@ -651,7 +667,7 @@
     <name>MetadataPopup</name>
     <message>
         <source>metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>metadata</translation>
     </message>
     <message>
         <source>close</source>
@@ -693,7 +709,7 @@
     </message>
     <message>
         <source>crossfade?</source>
-        <translation type="unfinished"></translation>
+        <translation>crossfade?</translation>
     </message>
     <message>
         <source>how much?</source>
@@ -701,11 +717,11 @@
     </message>
     <message>
         <source>%1s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1s</translation>
     </message>
     <message>
         <source>ReplayGain</source>
-        <translation type="unfinished"></translation>
+        <translation>ReplayGain</translation>
     </message>
     <message>
         <source>off</source>
@@ -717,7 +733,7 @@
     </message>
     <message>
         <source>album</source>
-        <translation type="unfinished"></translation>
+        <translation>album</translation>
     </message>
     <message>
         <source>global</source>
@@ -776,11 +792,11 @@
     </message>
     <message>
         <source>fonts: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>font: %1</translation>
     </message>
     <message>
         <source>Neutral Sans by Barry Shawn</source>
-        <translation type="unfinished"></translation>
+        <translation>Neutral Sans di Barry Shawn</translation>
     </message>
     <message>
         <source>icons: %1</source>
@@ -788,7 +804,7 @@
     </message>
     <message>
         <source>Material Symbols by Google</source>
-        <translation type="unfinished"></translation>
+        <translation>Material Symbols di Google</translation>
     </message>
     <message>
         <source>built with: %1</source>
@@ -820,11 +836,15 @@
     </message>
     <message>
         <source>GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub</translation>
     </message>
     <message>
         <source>and you, of course</source>
         <translation>ed ultimo ma non per importanza, te</translation>
+    </message>
+    <message>
+        <source>Lua.org, for Lua</source>
+        <translation>Lua.org, per Lua</translation>
     </message>
     <message>
         <source>check out the GitHub repository to report bugs, contribute or fork the project!</source>
@@ -913,7 +933,7 @@
     </message>
     <message>
         <source>audio</source>
-        <translation type="unfinished"></translation>
+        <translation>audio</translation>
     </message>
     <message>
         <source>hotkeys</source>
@@ -1031,8 +1051,8 @@
         <translation>plugin installati</translation>
     </message>
     <message>
-        <source>drop a plugin&apos;s folder here to install it, or put it in the plugins folder.</source>
-        <translation>trascina la cartella di un plugin qui per installarlo, o sposta la cartella dentro alla cartella dei plugin.</translation>
+        <source>drop a plugin&apos;s folder or zip here to install it, or put it in the plugins folder.</source>
+        <translation>trascina qui la cartella o lo zip di un plugin per installarlo, oppure mettilo nella cartella dei plugin.</translation>
     </message>
     <message>
         <source>drop to install</source>
@@ -1086,8 +1106,8 @@
         <translation>non hai ancora installato nessun tema!</translation>
     </message>
     <message>
-        <source>put a theme&apos;s folder or .json file in the themes folder, and it shows up here.</source>
-        <translation>metti la cartella o il file .json di un tema nella cartella dei temi, e verrà mostrato qui.</translation>
+        <source>put a theme&apos;s folder, .json file or zip in the themes folder, and it shows up here.</source>
+        <translation>metti la cartella, il file .json o lo zip di un tema nella cartella dei temi, e apparirà qui.</translation>
     </message>
     <message>
         <source>open themes folder</source>
@@ -1125,15 +1145,15 @@
     </message>
     <message>
         <source>bass boost</source>
-        <translation type="unfinished"></translation>
+        <translation>bassi potenziati</translation>
     </message>
     <message>
         <source>bass cut</source>
-        <translation type="unfinished"></translation>
+        <translation>bassi ridotti</translation>
     </message>
     <message>
         <source>treble boost</source>
-        <translation type="unfinished"></translation>
+        <translation>alti potenziati</translation>
     </message>
     <message>
         <source>vocal</source>
@@ -1145,7 +1165,7 @@
     </message>
     <message>
         <source>rock</source>
-        <translation type="unfinished"></translation>
+        <translation>rock</translation>
     </message>
     <message>
         <source>electronic</source>
@@ -1168,11 +1188,11 @@
     <name>PlayerBar</name>
     <message>
         <source>shuffle: on</source>
-        <translation type="unfinished"></translation>
+        <translation>casuale: sì</translation>
     </message>
     <message>
         <source>shuffle: off</source>
-        <translation type="unfinished"></translation>
+        <translation>casuale: no</translation>
     </message>
     <message>
         <source>repeat: this song</source>
@@ -1192,7 +1212,7 @@
     </message>
     <message>
         <source>volume %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>volume %1%</translation>
     </message>
     <message>
         <source>plugins</source>
@@ -1200,7 +1220,7 @@
     </message>
     <message>
         <source>%1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <source>hide queue</source>
@@ -1238,15 +1258,15 @@
     </message>
     <message>
         <source>%1 sec</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sec</translation>
     </message>
     <message>
         <source>%1 h %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 h %2 min</translation>
     </message>
     <message>
         <source>%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min</translation>
     </message>
     <message>
         <source>new playlist</source>
@@ -1324,19 +1344,19 @@
     <name>PlaylistPage</name>
     <message>
         <source>%1 sec</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sec</translation>
     </message>
     <message>
         <source>%1 h %2 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 h %2 min</translation>
     </message>
     <message>
         <source>%1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 min</translation>
     </message>
     <message>
         <source>playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>playlist</translation>
     </message>
     <message>
         <source>1 song</source>
@@ -1482,7 +1502,7 @@
     <name>Plugins</name>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>plugin.json can&apos;t be read: %1</source>
@@ -1517,6 +1537,14 @@
         <translation>impossibile spostare “%1” nel cestino</translation>
     </message>
     <message>
+        <source>couldn&apos;t unpack %1: %2</source>
+        <translation>impossibile estrarre %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 has no plugin in it: a plugin is a folder with a plugin.json file in it</source>
+        <translation>%1 non contiene nessun plugin: un plugin è una cartella con un file plugin.json dentro</translation>
+    </message>
+    <message>
         <source>that isn&apos;t a plugin: a plugin is a folder with a plugin.json file in it</source>
         <translation>questo non è un plugin: un plugin è una cartella con un file .json dentro.</translation>
     </message>
@@ -1527,6 +1555,14 @@
     <message>
         <source>couldn&apos;t copy “%1” into the plugins folder</source>
         <translation>impossibile copiare “%1” nella cartella dei plugin</translation>
+    </message>
+    <message>
+        <source>there&apos;s no plugin in it: a plugin is a folder with a plugin.json file in it</source>
+        <translation>non contiene nessun plugin: un plugin è una cartella con un file plugin.json dentro</translation>
+    </message>
+    <message>
+        <source>couldn&apos;t unpack %1 in the plugins folder: %2</source>
+        <translation>impossibile estrarre %1 nella cartella dei plugin: %2</translation>
     </message>
 </context>
 <context>
@@ -1562,7 +1598,7 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     </message>
     <message>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
     <message>
         <source>welcome to %1.</source>
@@ -1610,7 +1646,7 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     </message>
     <message>
         <source>no</source>
-        <translation type="unfinished"></translation>
+        <translation>no</translation>
     </message>
     <message>
         <source>skip</source>
@@ -1652,7 +1688,7 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     <name>TagReader</name>
     <message>
         <source>codec</source>
-        <translation type="unfinished"></translation>
+        <translation>codec</translation>
     </message>
     <message>
         <source>unknown</source>
@@ -1664,7 +1700,7 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     </message>
     <message>
         <source>%1 Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Hz</translation>
     </message>
     <message>
         <source>channels</source>
@@ -1676,15 +1712,15 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     </message>
     <message>
         <source>%1 bit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 bit</translation>
     </message>
     <message>
         <source>bitrate</source>
-        <translation type="unfinished"></translation>
+        <translation>bitrate</translation>
     </message>
     <message>
         <source>%1 kbps</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kbps</translation>
     </message>
     <message>
         <source>length</source>
@@ -1728,11 +1764,11 @@ fai tasto destro su una canzone o usa i suoi tasti per inserirla in coda.</trans
     </message>
     <message>
         <source>audio</source>
-        <translation type="unfinished"></translation>
+        <translation>audio</translation>
     </message>
     <message>
         <source>file</source>
-        <translation type="unfinished"></translation>
+        <translation>file</translation>
     </message>
 </context>
 <context>

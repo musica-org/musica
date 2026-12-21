@@ -132,6 +132,22 @@
         <source>couldn&apos;t write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>the zip is over %1 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>couldn&apos;t read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the zip is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the zip&apos;s name can&apos;t be a folder&apos;s name.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CatalogPage</name>
@@ -827,6 +843,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Lua.org, for Lua</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>check out the GitHub repository to report bugs, contribute or fork the project!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1031,7 +1051,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>drop a plugin&apos;s folder here to install it, or put it in the plugins folder.</source>
+        <source>drop a plugin&apos;s folder or zip here to install it, or put it in the plugins folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1086,7 +1106,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>put a theme&apos;s folder or .json file in the themes folder, and it shows up here.</source>
+        <source>put a theme&apos;s folder, .json file or zip in the themes folder, and it shows up here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1517,6 +1537,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>couldn&apos;t unpack %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has no plugin in it: a plugin is a folder with a plugin.json file in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>that isn&apos;t a plugin: a plugin is a folder with a plugin.json file in it</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1526,6 +1554,14 @@
     </message>
     <message>
         <source>couldn&apos;t copy “%1” into the plugins folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>there&apos;s no plugin in it: a plugin is a folder with a plugin.json file in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>couldn&apos;t unpack %1 in the plugins folder: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
