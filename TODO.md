@@ -99,8 +99,10 @@
 - [ ] Plugin publisher (`musica-org/plugin-publisher`, its own program):
   checks a plugin, edits its `plugin.json`, signs in to GitHub and opens the
   catalog pull request (first one: musica-org/plugins#3, 14 December 2026).
-  Left (its `PLAN.md`): catalog details filled in from a plugin's existing
-  entry, a Windows zip from CI
+  Its plan is done: catalog details come from a plugin's existing entry, and
+  CI builds a Windows zip (first run on 21 December 2026, not checked yet).
+  Open: remembering the sign-in, sharing the GitHub part with the theme
+  creator
 - [ ] Theme creator (`musica-org/theme-creator`): "share", the same for
   themes; not in its plan yet
 - [x] Link the catalogs from `docs/themes.md` and `docs/plugins.md`
