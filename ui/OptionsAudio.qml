@@ -62,11 +62,13 @@ Flickable {
     }
 
     OptionRow {
+        id: crossfadeRow
         y: root.rowY(2) - height / 2
         label: qsTr("crossfade?")
         OptionCheckBox {
-            // Figma: right after the label (x=238 on the canvas).
-            x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551)
+            // Figma: right after the label (x=238 on the canvas), pushed
+            // right when a translation makes the label longer.
+            x: Math.max(Theme.get("OptionsAudio.checkboxX", 238), crossfadeRow.labelRight + Theme.get("OptionsAudio.checkboxGap", 15)) - Theme.get("OptionRow.slot.x", 551)
             anchors.verticalCenter: parent.verticalCenter
             checked: Player.crossfade
             onToggled: (on) => Player.crossfade = on
@@ -169,10 +171,12 @@ Flickable {
     }
 
     OptionRow {
+        id: equalizerRow
         y: root.rowY(5) - height / 2
         label: qsTr("equalizer?")
         OptionCheckBox {
-            x: Theme.get("OptionsAudio.checkboxX", 238) - Theme.get("OptionRow.slot.x", 551) // like crossfade?: right after the label
+            // like crossfade?: right after the label
+            x: Math.max(Theme.get("OptionsAudio.checkboxX", 238), equalizerRow.labelRight + Theme.get("OptionsAudio.checkboxGap", 15)) - Theme.get("OptionRow.slot.x", 551)
             anchors.verticalCenter: parent.verticalCenter
             checked: Player.equalizer
             onToggled: (on) => Player.equalizer = on

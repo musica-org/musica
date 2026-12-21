@@ -125,10 +125,16 @@ Item {
             color: repoMouse.containsMouse ? Theme.accentHover : Theme.accent
             Text {
                 anchors.centerIn: parent
+                // A longer translation shrinks to fit the button, then is cut short.
+                width: Math.min(implicitWidth, parent.width - Theme.get("OptionsCredits.openRepository.Text.padding", 32))
+                horizontalAlignment: Text.AlignHCenter
                 text: qsTr("open repository")
                 color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.get("OptionsCredits.openRepository.Text.fontSize", 32)
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Theme.get("OptionsCredits.openRepository.Text.minimumPixelSize", 20)
+                elide: Text.ElideRight
             }
             MouseArea {
                 id: repoMouse
