@@ -53,6 +53,22 @@ the UI's text, and commit the result. It needs `lupdate`, from Qt's tools
 cmake --build build --target update_translations
 ```
 
+## Checking layouts with the test language
+Translations are often longer than the English: about a third longer in
+German. To see where text would overflow without waiting for a real
+language, start Musica with `MUSICA_PSEUDO_LANGUAGE=1` (any build):
+```sh
+MUSICA_PSEUDO_LANGUAGE=1 ./build/musica
+```
+Every UI string then comes out about 40% longer, accented and in brackets
+(`[ŷöûr lîbràrý~~~~]`). A missing bracket means text is cut off; text running
+into a control means the layout doesn't make room for it.
+
+Layouts make room for longer text: nothing is placed at a fixed spot right
+after translated text (follow where the text ends, as `OptionRow.labelRight`
+does), and text in a fixed space shrinks to fit (`fontSizeMode`, with a
+`minimumPixelSize`), and only then is cut short with an ellipsis.
+
 ## Writing translatable strings
 - Everything is lowercase, starts of sentences too, except proper names
   (Musica, ReplayGain, GitHub, Neutral Sans) and units or acronyms (MB, API).
