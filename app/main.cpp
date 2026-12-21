@@ -28,10 +28,49 @@
 #include <QQmlEngine>
 
 #include <clocale>
+#include <memory>
 
 extern "C" {
 #include <libavutil/log.h>
 }
+
+namespace {
+
+// Test language for layouts (docs/translations.md): with MUSICA_PSEUDO_LANGUAGE=1
+// every UI string comes out about 40% longer, accented and in brackets, so text
+// that would overflow or be clipped in a longer language shows in any build.
+class PseudoTranslator : public QTranslator
+{
+public:
+    QString translate(const char *context, const char *sourceText,
+                      const char *disambiguation, int n) const override
+    {
+        Q_UNUSED(context) Q_UNUSED(disambiguation) Q_UNUSED(n)
+        if (!sourceText || !*sourceText)
+            return {};
+        static const QString plain = QStringLiteral("aceinosuyzACEINOSUYZ");
+        static const QString accented = QStringLiteral("àçéîñöšûýžÀÇÉÎÑÖŠÛÝŽ");
+        const QString source = QString::fromUtf8(sourceText);
+        QString out;
+        int letters = 0;
+        for (qsizetype i = 0; i < source.size(); ++i) {
+            const QChar c = source.at(i);
+            if (c == QLatin1Char('%') && i + 1 < source.size()) { // %1, %%: kept
+                out += c;
+                out += source.at(++i);
+                continue;
+            }
+            const qsizetype k = plain.indexOf(c);
+            out += k < 0 ? c : accented.at(k);
+            if (c.isLetter())
+                ++letters;
+        }
+        return QLatin1Char('[') + out + QString(qMax(1, letters * 2 / 5), QLatin1Char('~')) + QLatin1Char(']');
+    }
+    bool isEmpty() const override { return false; }
+};
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -130,6 +169,9 @@ int main(int argc, char *argv[])
         languages.append(qm.mid(7, qm.size() - 10)); // musica_<code>.qm
     engine.rootContext()->setContextProperty(QStringLiteral("musicaLanguages"), languages);
     QTranslator translator;
+    std::unique_ptr<PseudoTranslator> pseudo;
+    if (qEnvironmentVariableIntValue("MUSICA_PSEUDO_LANGUAGE") == 1)
+        pseudo = std::make_unique<PseudoTranslator>();
     const auto applyLanguage = [&] {
         QCoreApplication::removeTranslator(&translator);
         const QString code = engine.uiLanguage();
@@ -137,6 +179,10 @@ int main(int argc, char *argv[])
         // Finds musica_<code>.qm for the locale's languages, e.g. pt_BR then pt.
         if (translator.load(locale, QStringLiteral("musica"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&translator);
+        if (pseudo) { // installed last, so asked first: it overrides the language
+            QCoreApplication::removeTranslator(pseudo.get());
+            QCoreApplication::installTranslator(pseudo.get());
+        }
         engine.retranslate();
     };
     engine.setUiLanguage(Settings().value(QStringLiteral("ui/language")).toString());
