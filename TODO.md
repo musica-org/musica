@@ -168,3 +168,5 @@
       footer are restyled with CSS, not replaced
 - [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
 - [X] Confirm Neutral Sans's license (the font files carry none)
+- [x] Special thanks to Lua.org and the Lua logo in options › credits
+      (Figma: Desktop - 18)
