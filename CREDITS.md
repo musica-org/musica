@@ -20,6 +20,10 @@ Third-party assets bundled with Musica.
 - **GitHub mark** (`ui/assets/images/github.png`), from the Figma design, used
   to link to the repository in options › credits, per GitHub's logo usage
   guidelines.
+- **Lua logo** (`ui/assets/images/lua.svg`), from the Figma design, in
+  options › credits, linking to https://www.lua.org/. Copyright © 1998
+  Lua.org, graphic design by Alexandre Nakonechnyj; freely usable, unmodified
+  and in its own proportions (https://www.lua.org/images/).
 
 ## Libraries
 - **Qt 6** (LGPL v3), **FFmpeg** (LGPL v2.1+, or GPL depending on the build),

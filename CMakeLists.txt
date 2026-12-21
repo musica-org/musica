@@ -167,6 +167,7 @@ qt_add_qml_module(musica
         ui/assets/fonts/NeutralSans_Bold.ttf
         ui/assets/fonts/NeutralSans_Black.ttf
         ui/assets/images/github.png
+        ui/assets/images/lua.svg
         ui/assets/images/musica.svg
         ui/assets/images/musica-tray.svg
         # Built-in plugins (Plugins: :/qt/qml/Musica/plugins/<id>)

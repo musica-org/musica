@@ -37,7 +37,7 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
-        anchors.right: githubPanel.left
+        anchors.right: luaLogo.left
         anchors.leftMargin: Theme.pageMargin
         anchors.rightMargin: Theme.get("OptionsCredits.flick.rightMargin", 40)
         contentHeight: column.height
@@ -62,12 +62,12 @@ Item {
                 width: 1
                 height: Math.max(Theme.get("OptionsCredits.push.minHeight", 48), flick.height - column.topPadding
                                   - 2 * Theme.get("OptionsCredits.Heading.height", 72) - 6 * Theme.get("OptionsCredits.Line.lineHeight", 40)
-                                  - 4 * Theme.get("OptionsCredits.thanksLineHeight", 28) - Theme.get("OptionsCredits.push.bottomRoom", 40))
+                                  - 5 * Theme.get("OptionsCredits.thanksLineHeight", 28) - Theme.get("OptionsCredits.push.bottomRoom", 40))
             }
 
             Heading { text: qsTr("special thanks") }
             Repeater {
-                model: [qsTr("Barry Shawn, for Neutral Sans"), qsTr("the contributors"), qsTr("GitHub"), qsTr("and you, of course")]
+                model: [qsTr("Barry Shawn, for Neutral Sans"), qsTr("Lua.org, for Lua"), qsTr("the contributors"), qsTr("GitHub"), qsTr("and you, of course")]
                 delegate: Line {
                     required property string modelData
                     text: modelData
@@ -97,6 +97,7 @@ Item {
         spacing: Theme.get("OptionsCredits.githubPanel.spacing", 16)
 
         Image {
+            id: githubImage
             // 221px as in Figma; smaller when the window is short.
             readonly property real side: Math.max(Theme.get("OptionsCredits.githubImageMinSize", 96), Math.min(Theme.get("OptionsCredits.githubImageSize", 221),
                                                 root.height - githubPanel.y - Theme.get("OptionsCredits.githubRoomBelowImage", 220)))
@@ -143,6 +144,24 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Qt.openUrlExternally(root.repositoryUrl)
             }
+        }
+    }
+
+    // ---- The Lua logo, just left of GitHub's (Figma: Desktop - 18) ----
+    // Lua.org's terms: unmodified, and scaled only as a whole.
+    Image {
+        id: luaLogo
+        readonly property real side: githubImage.side * Theme.get("OptionsCredits.luaLogo.scale", 0.593)
+        x: githubPanel.x + (githubPanel.width - githubImage.side) / 2 - Theme.get("OptionsCredits.luaLogo.gap", 2) - side
+        y: githubPanel.y + (githubImage.side - side) / 2
+        width: side
+        height: side
+        source: "assets/images/lua.svg"
+        sourceSize: Qt.size(side, side)
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Qt.openUrlExternally("https://www.lua.org/")
         }
     }
 
